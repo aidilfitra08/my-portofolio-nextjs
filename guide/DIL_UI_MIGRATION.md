@@ -52,7 +52,8 @@ The sibling showcase's **Portfolio patterns** example (`?example=portfolio`) ver
 - [x] Convert admin login, dashboard, and all six editors (`a5d2668`: `src/app/admin/login/page.tsx`, `src/app/admin/dashboard/page.tsx`, `src/app/admin/components/*`) to dil-ui `Card`, `Label`, `Input`, `TextArea`, `Select`, `FileInput`, `Accordion`, `Button`, `IconButton`, `Badge`, `Spinner`, and `Typewriter` while keeping admin auth and persistence logic untouched. Verified invalid/valid disposable login, all six tabs, legacy single-entry education + missing Bingo data, Accordion expand/collapse, `FileInput`, `Select`, mocked save payload, logout, and mobile non-overlapping sidebar at 1280 px and 390 px in light and dark.
 - [x] Promote `PortfolioThemeProvider` (`636812a`: `src/components/providers/PortfolioThemeProvider.tsx`) into `src/app/layout.tsx` as a **project-wide ThemeProvider** (`theme="retroterminal"`, `mode="system"`), removing all 10 redundant section/page wrappers. Verified exactly one root `[data-dil-theme]` provider across `/`, `/playground`, `/admin/login`, and `/admin/dashboard` at 1280 px and 390 px in light and dark, with live system-mode switching, CV dialog portal rendering, zero console/hydration/page errors, and zero horizontal overflow.
 - [x] Run lint (`0` errors, `0` warnings), native TypeScript 7 typecheck, production build, and desktop/mobile theme smoke checks across public homepage, admin, and playground index.
-- [ ] Push `codex/portfolio-dil-ui-0.2.0-rc.1` for hosted Vercel preview verification and production promotion (including setting `metadataBase` in `src/app/layout.tsx` if desired to clear the Next.js build warning), then inventory and plan the separate Playground rollout.
+- [x] Configure `metadataBase` in `src/app/layout.tsx` (`cc05eb4`), clearing the Next.js production build warning, and push `codex/portfolio-dil-ui-0.2.0-rc.1` to `origin` (`c33b452..cc05eb4`) to trigger a fresh Vercel Preview deployment.
+- [ ] Verify the hosted Vercel preview for `codex/portfolio-dil-ui-0.2.0-rc.1` (public homepage, CV viewer, projects, admin login/dashboard in light & dark at desktop/mobile) and promote to production, then inventory and plan the separate Playground rollout.
 
 ## Future dil-ui backlog (post-portfolio production readiness)
 
@@ -114,19 +115,21 @@ Use the main portfolio checkout on branch `codex/portfolio-dil-ui-0.2.0-rc.1` in
   - `996f1cd` — `docs: record hero, pdf viewer, and navbar dil-ui migration`
   - `a5d2668` — `feat: migrate admin login, dashboard, and editors to dil-ui primitives`
   - `636812a` — `refactor: promote PortfolioThemeProvider to project-wide root layout`
-  - Followed by this documentation handoff commit. Run `git status --short --branch` and `git log -14 --oneline` before resuming.
-- Migration status: **Core portfolio M3 migration is complete locally.**
+  - `4bda038` — `docs: record admin portal and project-wide theme provider completion`
+  - `cc05eb4` — `chore: configure metadataBase in root layout metadata` (pushed to `origin/codex/portfolio-dil-ui-0.2.0-rc.1`, clearing the Next.js build warning)
+  - Followed by this documentation handoff commit (also pushed to `origin`). Run `git status --short --branch` and `git log -16 --oneline` before resuming.
+- Migration status: **Core portfolio M3 migration is complete and pushed to `origin/codex/portfolio-dil-ui-0.2.0-rc.1`.**
   - **100% of public homepage surfaces** (`Navbar`, `HeroSection` + `PDFViewer`, `SkillsSection`, `ExperienceSection`, `EducationSection`, `ProjectsSection`, `BlogSection`, `ContactSection`) are migrated to `dil-ui@0.2.0-rc.1`.
   - **100% of admin routes and editors** (`/admin/login`, `/admin/dashboard`, `EditHeader`, `CVUpload`, `EditSkills`, `EditEducation`, `EditExperience`, `EditProjects`, `EditBingo`, `AccordionItem`) are migrated to `dil-ui@0.2.0-rc.1` with auth and persistence unchanged.
   - **Project-wide `ThemeProvider`**: `PortfolioThemeProvider` (`theme="retroterminal"`, `mode="system"`) now wraps the entire application once in `src/app/layout.tsx` (zero duplicate section/page providers).
   - **Clean `src/` architecture**: routes/API/colocated editors in `src/app/`, shared providers/layout/sections/shared/experimental in `src/components/`, hooks in `src/hooks/`, domain logic in `src/lib/`.
-- Verification (run fresh after `636812a`):
+- Verification (run fresh through `cc05eb4`):
   - `npm run lint` — 0 errors, 0 warnings.
   - `npm run typecheck` (`next typegen && tsc --noEmit`) — passed.
-  - `npm run build` (Next.js 16.4.6 production build) — passed (only existing `metadataBase` unset warning remains).
+  - `npm run build` (Next.js 16.4.6 production build) — passed with **0 warnings** (`metadataBase` configured).
   - Local production Chromium checks passed at `1280×800` and `390×844` in `light` and `dark`: confirmed single root `[data-dil-theme]` provider (`providerCount: 1`) across `/`, `/playground`, `/admin/login`, and `/admin/dashboard`, live `mode="system"` light↔dark switching, real CV PDF canvas + Escape dismissal under the root provider, full admin login/6-tab/save/logout flow (including legacy single-entry education + missing Bingo data), zero console/page errors, and zero horizontal overflow.
-- Release baseline: `dil-ui@0.2.0-rc.1` is pinned. Hosted Vercel checks in this guide apply to commit `5e318f3`; all subsequent cleanup, public, admin, folder-structure, and project-wide ThemeProvider changes are committed locally on `codex/portfolio-dil-ui-0.2.0-rc.1` and ready to push for hosted preview verification and production promotion.
+- Release baseline: `dil-ui@0.2.0-rc.1` is pinned. Earlier hosted Vercel checks in this guide applied to commit `5e318f3`; all subsequent cleanup, public, admin, folder-structure, project-wide ThemeProvider, and `metadataBase` changes are pushed to `origin/codex/portfolio-dil-ui-0.2.0-rc.1` (`cc05eb4`).
 - Commit discipline: commit per clean feature or cohesive refactor batch (`feat:` / `fix:` / `refactor:` separate from `docs:` handoff commits), and update both this guide and Notion after each verified batch so handoffs stay synchronized across agents.
 - Next task:
-  1. Push `codex/portfolio-dil-ui-0.2.0-rc.1` and verify the hosted Vercel preview (public homepage, CV viewer, projects, admin login/dashboard in light & dark at desktop/mobile), then promote the portfolio to production (and optionally add `metadataBase` in `src/app/layout.tsx` to clear the build warning).
+  1. Verify the hosted Vercel Preview deployment for `origin/codex/portfolio-dil-ui-0.2.0-rc.1` (public homepage, CV viewer, projects, admin login/dashboard in light & dark at desktop/mobile), then promote the portfolio to production.
   2. After portfolio production readiness is confirmed, inventory and plan the **Playground** (`src/app/playground/`) migration separately, and tackle the **Future dil-ui backlog** (`Media Carousel`, `Persistent Inline Alert / Status Banner`, `Retro Page Surface & Decorative Chrome`, `Typewriter` width interpolation) in the sibling `dil-ui` repository.
