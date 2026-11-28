@@ -29,7 +29,7 @@ if (password.length < 8) {
 async function generateHash() {
   try {
     // Try to use bcryptjs if available
-    const bcrypt = require("bcryptjs");
+    const bcrypt = await import("bcryptjs");
     const saltRounds = 10;
     const hash = await bcrypt.hash(password, saltRounds);
 
@@ -46,7 +46,7 @@ async function generateHash() {
     console.log("\n⚠️  IMPORTANT: Never commit .env.production to git!");
     console.log("Add .env.production to .gitignore\n");
   } catch (error) {
-    if (error.code === "MODULE_NOT_FOUND") {
+    if (error.code === "ERR_MODULE_NOT_FOUND") {
       console.error("\n❌ Error: bcryptjs is not installed");
       console.log("\nTo install bcryptjs, run:");
       console.log("  npm install bcryptjs");

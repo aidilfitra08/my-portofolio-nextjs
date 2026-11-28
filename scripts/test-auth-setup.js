@@ -43,9 +43,9 @@ if (isDevelopment) {
 
   // Check if bcryptjs is installed
   try {
-    require("bcryptjs");
+    require.resolve("bcryptjs");
     console.log("✅ bcryptjs is installed\n");
-  } catch (error) {
+  } catch {
     console.log("❌ bcryptjs is NOT installed");
     console.log("   Run: npm install bcryptjs\n");
     hasErrors = true;

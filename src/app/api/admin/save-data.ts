@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFileSync, readFileSync } from "fs";
+import { writeFileSync } from "fs";
 import { join } from "path";
 import { execSync } from "child_process";
 
