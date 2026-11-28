@@ -12,16 +12,7 @@ import { useState } from "react";
 import Image from "next/image";
 import AccordionItem from "./AccordionItem";
 
-interface Project {
-  name: string;
-  tech: string;
-  description: string;
-  github: string;
-  live: string;
-  image: string;
-  images?: string[];
-  visible?: boolean;
-}
+import type { Project } from "@/lib/portfolio-types";
 
 interface EditProjectsProps {
   data: Project[];
@@ -55,9 +46,9 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
     onChange(updated);
   };
 
-  const handleFieldChange = (index: number, field: string, value: string) => {
+  const handleFieldChange = (index: number, field: Exclude<keyof Project, "images" | "visible">, value: string) => {
     const updated = [...data];
-    (updated[index] as any)[field] = value;
+    updated[index] = { ...updated[index], [field]: value };
 
     // If manually entering image path and it's not in images array, add it
     if (field === "image" && value) {

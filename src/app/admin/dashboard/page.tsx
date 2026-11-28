@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getAuthToken, clearAuthToken, isAuthenticated } from "@/lib/auth";
 import { loadPortfolioData } from "@/lib/portfolio";
+import type { BingoData, PortfolioData } from "@/lib/portfolio-types";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faSignOut,
@@ -34,11 +35,13 @@ type TabType =
   | "projects"
   | "bingo";
 
+const emptyBingo: BingoData = { texts: [] };
+
 export default function AdminDashboard() {
   const router = useRouter();
   const [isAuthed, setIsAuthed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PortfolioData | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>("header");
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "success" | "error">(
@@ -107,11 +110,11 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleDataChange = (section: string, newData: any) => {
-    setData((prev: any) => ({
-      ...prev,
-      [section]: newData,
-    }));
+  const handleDataChange = <Section extends keyof PortfolioData,>(
+    section: Section,
+    newData: PortfolioData[Section],
+  ) => {
+    setData((previous) => previous ? { ...previous, [section]: newData } : previous);
   };
 
   const listenScrollEvent = (e: Event) => {
@@ -159,7 +162,7 @@ export default function AdminDashboard() {
             isScrolled ? "bg-[#f5f1e8] dark:bg-[#0d0d0d]" : "bg-transparent"
           } transition-all duration-100`}
         >
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <FontAwesomeIcon
                 icon={faTerminal}
@@ -171,7 +174,7 @@ export default function AdminDashboard() {
               <span className="text-xs text-[#a0a0a0]">v1.0</span>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
               {saveStatus !== "idle" && (
                 <div
                   className={`flex items-center gap-2 text-sm px-3 py-1 rounded ${
@@ -216,7 +219,7 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             {/* Sidebar Navigation */}
             <div className="lg:col-span-1">
-              <div className="vintage-card dark:bg-[#1a1a1a] rounded-lg border-2 border-[#2a2a2a] dark:border-accent-green border-opacity-20 dark:border-opacity-20 overflow-hidden sticky top-20">
+              <div className="vintage-card dark:bg-[#1a1a1a] rounded-lg border-2 border-[#2a2a2a] dark:border-accent-green border-opacity-20 dark:border-opacity-20 overflow-hidden lg:sticky lg:top-20">
                 <div className="p-4 border-b border-[#2a2a2a] dark:border-accent-green border-opacity-20">
                   <h3 className="text-sm font-bold text-accent-green flex items-center gap-2">
                     <FontAwesomeIcon icon={faDatabase} className="w-4 h-4" />
@@ -290,7 +293,7 @@ export default function AdminDashboard() {
                 )}
                 {activeTab === "bingo" && (
                   <EditBingo
-                    data={data.bingo}
+                    data={data.bingo ?? emptyBingo}
                     onChange={(updated) => handleDataChange("bingo", updated)}
                   />
                 )}

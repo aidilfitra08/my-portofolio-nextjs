@@ -4,20 +4,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faUser } from "@fortawesome/free-solid-svg-icons";
 import CVUpload from "./CVUpload";
 
+import type { HeaderData } from "@/lib/portfolio-types";
+
 interface EditHeaderProps {
-  data: {
-    greeting: string;
-    name: string;
-    title: string;
-    description: string;
-    location: string;
-    cvUrl?: string;
-  };
-  onChange: (data: any) => void;
+  data: HeaderData;
+  onChange: (data: HeaderData) => void;
 }
 
 export default function EditHeader({ data, onChange }: EditHeaderProps) {
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: keyof HeaderData, value: string) => {
     onChange({
       ...data,
       [field]: value,

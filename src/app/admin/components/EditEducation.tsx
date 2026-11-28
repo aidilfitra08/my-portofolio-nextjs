@@ -5,14 +5,7 @@ import { faEdit, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import AccordionItem from "./AccordionItem";
 
-interface Education {
-  university: string;
-  degree: string;
-  gpa: string;
-  startDate: string;
-  endDate: string;
-  location: string;
-}
+import type { Education } from "@/lib/portfolio-types";
 
 interface EditEducationProps {
   data: Education | Education[];
@@ -41,9 +34,9 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
     onChange(educationList.filter((_, i) => i !== index));
   };
 
-  const handleFieldChange = (index: number, field: string, value: string) => {
+  const handleFieldChange = (index: number, field: keyof Education, value: string) => {
     const updated = [...educationList];
-    (updated[index] as any)[field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     onChange(updated);
   };
 

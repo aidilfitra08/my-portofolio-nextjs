@@ -1,0 +1,61 @@
+﻿export interface HeaderData {
+  greeting: string;
+  name: string;
+  title: string;
+  description: string;
+  location: string;
+  cvUrl?: string;
+}
+
+export interface Skill {
+  category: string;
+  items: string[];
+  color: string;
+  bgColor: string;
+  icon: string;
+}
+
+export interface Education {
+  university: string;
+  degree: string;
+  gpa: string;
+  startDate: string;
+  endDate: string;
+  location: string;
+}
+
+export interface Experience {
+  title: string;
+  company: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  responsibilities: string[];
+}
+
+export interface Project {
+  name: string;
+  tech: string;
+  description: string;
+  github: string;
+  live: string;
+  image: string;
+  images?: string[];
+  visible?: boolean;
+}
+
+export interface BingoData {
+  title?: string;
+  subtitle?: string;
+  defaultThemeId?: string;
+  texts: string[];
+}
+
+export interface PortfolioData {
+  header: HeaderData;
+  skills: Skill[];
+  education: Education | Education[];
+  experience: Experience[];
+  projects: Project[];
+  bingo?: BingoData;
+}

@@ -3,8 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearchPlus, faSearchMinus } from "@fortawesome/free-solid-svg-icons";
 import SimpleBar from "simplebar-react";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
 type FitMode = "page-width" | "page-fit" | "custom";
+
+const PREVIEW_TIMEOUT_MS = 20_000;
 
 interface PDFViewerProps {
   url: string;
@@ -17,58 +20,109 @@ export default function PDFViewer({
   fileName = "Document",
   className = "",
 }: PDFViewerProps) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [pdfDoc, setPdfDoc] = useState<any>(null);
-  const [totalPages, setTotalPages] = useState(0);
+  const [result, setResult] = useState<{
+    url: string;
+    document?: PDFDocumentProxy;
+    error?: string;
+  }>();
+  const pdfDoc = result?.url === url ? result.document : undefined;
+  const error = result?.url === url ? result.error : undefined;
+  const totalPages = pdfDoc?.numPages ?? 0;
+  const loading = !pdfDoc && !error;
   const [currentPage, setCurrentPage] = useState(1);
   const [scale, setScale] = useState(1.0);
   const [fitMode, setFitMode] = useState<FitMode>("page-width");
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRefs = useRef<Map<number, HTMLCanvasElement>>(new Map());
 
-  // Load pdfjs on client and set worker to CDN
   useEffect(() => {
-    let isMounted = true;
-    (async () => {
+    let active = true;
+    let task: PDFDocumentLoadingTask | undefined;
+
+    function stop() {
+      active = false;
+      void task?.destroy().catch(() => {});
+      task = undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      stop();
+      setResult({ url, error: "PDF preview took too long. Use Open PDF to view it directly." });
+    }, PREVIEW_TIMEOUT_MS);
+
+    async function load() {
       try {
-        // Dynamically import to avoid SSR issues
-        const pdfjsLib = await import("pdfjs-dist");
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+        const pdfjs = await import("pdfjs-dist");
+        if (!active) return;
 
-        setLoading(true);
-        setError(null);
-
-        // Load document directly (expects file in public/ or absolute URL)
-        // @ts-ignore
-        const loadingTask = pdfjsLib.getDocument({ url });
-        const pdf = await loadingTask.promise;
-        if (!isMounted) return;
-        setPdfDoc(pdf);
-        setTotalPages(pdf.numPages);
-        setLoading(false);
-      } catch (e) {
-        if (!isMounted) return;
-        setError("Failed to load PDF. Please try again.");
-        console.error("PDF load error:", e);
-        setLoading(false);
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+          "pdfjs-dist/build/pdf.worker.min.mjs",
+          import.meta.url,
+        ).toString();
+        task = pdfjs.getDocument({ url });
+        const document = await task.promise;
+        if (!active) return;
+        setCurrentPage(1);
+        setResult({ url, document });
+      } catch (error) {
+        if (!active) return;
+        console.error("PDF load error:", error);
+        setResult({ url, error: "Failed to load PDF. Use Open PDF to view it directly." });
+      } finally {
+        window.clearTimeout(timeout);
       }
-    })();
+    }
+
+    void load();
     return () => {
-      isMounted = false;
+      window.clearTimeout(timeout);
+      stop();
     };
   }, [url]);
 
-  // Render all pages when doc/scale/mode changes
   useEffect(() => {
-    if (!pdfDoc) return;
-    (async () => {
-      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-        await renderPage(pageNum);
+    const container = containerRef.current;
+    if (!pdfDoc || !container) return;
+
+    let active = true;
+    let task: RenderTask | undefined;
+
+    async function renderPages(document: PDFDocumentProxy, container: HTMLDivElement) {
+      for (let number = 1; number <= document.numPages && active; number++) {
+        try {
+          const page = await document.getPage(number);
+          const canvas = canvasRefs.current.get(number);
+          if (!active || !canvas) continue;
+
+          let zoom = scale;
+          if (fitMode !== "custom") {
+            const pageSize = page.getViewport({ scale: 1 });
+            zoom = Math.max(1, container.clientWidth - 40) / pageSize.width;
+            if (fitMode === "page-fit") {
+              zoom = Math.min(zoom, Math.max(1, container.clientHeight - 40) / pageSize.height);
+            }
+          }
+
+          const viewport = page.getViewport({ scale: zoom });
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.ceil(viewport.width * dpr);
+          canvas.height = Math.ceil(viewport.height * dpr);
+          canvas.style.width = viewport.width + "px";
+          canvas.style.height = viewport.height + "px";
+
+          task = page.render({ canvas, viewport, transform: [dpr, 0, 0, dpr, 0, 0] });
+          await task.promise;
+        } catch (error) {
+          if (active) console.error("PDF page render error:", error);
+        }
       }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }
+
+    void renderPages(pdfDoc, container);
+    return () => {
+      active = false;
+      task?.cancel();
+    };
   }, [pdfDoc, scale, fitMode]);
 
   // Track scroll to update current page
@@ -93,48 +147,6 @@ export default function PDFViewer({
     return () => container.removeEventListener("scroll", onScroll);
   }, [pdfDoc]);
 
-  const renderPage = async (pageNum: number) => {
-    if (!pdfDoc || !containerRef.current) return;
-    const canvas = canvasRefs.current.get(pageNum);
-    if (!canvas) return;
-
-    try {
-      const page = await pdfDoc.getPage(pageNum);
-      let calcScale = scale;
-
-      if (fitMode === "page-width") {
-        const containerWidth = containerRef.current.clientWidth - 40; // padding
-        const viewport = page.getViewport({ scale: 1.0 });
-        calcScale = containerWidth / viewport.width;
-      } else if (fitMode === "page-fit") {
-        const containerWidth = containerRef.current.clientWidth - 40;
-        const containerHeight = containerRef.current.clientHeight - 40;
-        const viewport = page.getViewport({ scale: 1.0 });
-        const widthScale = containerWidth / viewport.width;
-        const heightScale = containerHeight / viewport.height;
-        calcScale = Math.min(widthScale, heightScale);
-      }
-
-      const viewport = await page.getViewport({ scale: calcScale });
-      const context = canvas.getContext("2d");
-      if (!context) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = viewport.width * dpr;
-      canvas.height = viewport.height * dpr;
-      canvas.style.width = `${viewport.width}px`;
-      canvas.style.height = `${viewport.height}px`;
-
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      context.clearRect(0, 0, canvas.width, canvas.height);
-
-      // @ts-ignore
-      await page.render({ canvasContext: context, viewport }).promise;
-    } catch (e) {
-      // per-page render failures are ignored
-    }
-  };
-
   const handleZoomIn = () => {
     setFitMode("custom");
     setScale((s) => Math.min(s + 0.25, 5));
@@ -151,7 +163,7 @@ export default function PDFViewer({
       <div
         className={`w-full h-full flex items-center justify-center ${className}`}
       >
-        <div className="text-sm text-gray-300">{error}</div>
+        <div role="alert" className="text-sm text-gray-300">{error}</div>
       </div>
     );
   }
@@ -162,7 +174,7 @@ export default function PDFViewer({
         <div className="flex items-center justify-center h-full bg-[#525252]">
           <div className="flex flex-col items-center gap-3">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-600 border-t-gray-300" />
-            <span className="text-gray-300 text-sm">Loading PDF...</span>
+            <span role="status" className="text-gray-300 text-sm">Loading PDF...</span>
           </div>
         </div>
       ) : (
@@ -235,6 +247,7 @@ export default function PDFViewer({
                     <canvas
                       ref={(el) => {
                         if (el) canvasRefs.current.set(pageNum, el);
+                        else canvasRefs.current.delete(pageNum);
                       }}
                       className="select-none block"
                       style={{ userSelect: "none" }}

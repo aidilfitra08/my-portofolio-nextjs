@@ -6,14 +6,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { loadPortfolioData } from "@/lib/portfolio";
 
-interface Education {
-  university: string;
-  degree: string;
-  gpa: string;
-  startDate: string;
-  endDate: string;
-  location: string;
-}
+import type { Education } from "@/lib/portfolio-types";
 
 export default async function Education() {
   const data = await loadPortfolioData();

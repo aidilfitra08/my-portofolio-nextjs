@@ -5,13 +5,7 @@ import { faEdit, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import AccordionItem from "./AccordionItem";
 
-interface Skill {
-  category: string;
-  items: string[];
-  color: string;
-  bgColor: string;
-  icon: string;
-}
+import type { Skill } from "@/lib/portfolio-types";
 
 interface EditSkillsProps {
   data: Skill[];
@@ -24,24 +18,14 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
   const handleAddSkillItem = (categoryIndex: number, item: string) => {
     const updated = [...data];
     if (!updated[categoryIndex].items.includes(item) && item.trim()) {
-      updated[categoryIndex].items.push(item);
+      updated[categoryIndex] = { ...updated[categoryIndex], items: [...updated[categoryIndex].items, item] };
       onChange(updated);
     }
   };
 
   const handleRemoveSkillItem = (categoryIndex: number, itemIndex: number) => {
     const updated = [...data];
-    updated[categoryIndex].items.splice(itemIndex, 1);
-    onChange(updated);
-  };
-
-  const handleCategoryChange = (
-    index: number,
-    field: string,
-    value: string
-  ) => {
-    const updated = [...data];
-    (updated[index] as any)[field] = value;
+    updated[categoryIndex] = { ...updated[categoryIndex], items: updated[categoryIndex].items.filter((_, index) => index !== itemIndex) };
     onChange(updated);
   };
 

@@ -1,8 +1,10 @@
+import type { PortfolioData } from "./portfolio-types";
+
 // Utility to load portfolio data
 // Server: read from filesystem to avoid client-only fetch issues
 // Client: fetch from public JSON with no-store to avoid caching stale data
 
-export const loadPortfolioData = async () => {
+export const loadPortfolioData = async (): Promise<PortfolioData | null> => {
   try {
     if (typeof window === "undefined") {
       // Only import fs on the server side
@@ -29,7 +31,7 @@ export const loadPortfolioData = async () => {
   }
 };
 
-export const savePortfolioData = async (data: any) => {
+export const savePortfolioData = async (data: PortfolioData) => {
   try {
     const response = await fetch("/api/admin/save-data", {
       method: "POST",

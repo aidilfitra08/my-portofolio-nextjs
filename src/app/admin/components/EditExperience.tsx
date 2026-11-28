@@ -5,14 +5,7 @@ import { faEdit, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import AccordionItem from "./AccordionItem";
 
-interface Experience {
-  title: string;
-  company: string;
-  location: string;
-  startDate: string;
-  endDate: string;
-  responsibilities: string[];
-}
+import type { Experience } from "@/lib/portfolio-types";
 
 interface EditExperienceProps {
   data: Experience[];
@@ -41,9 +34,9 @@ export default function EditExperience({
     onChange(data.filter((_, i) => i !== index));
   };
 
-  const handleFieldChange = (index: number, field: string, value: any) => {
+  const handleFieldChange = (index: number, field: Exclude<keyof Experience, "responsibilities">, value: string) => {
     const updated = [...data];
-    (updated[index] as any)[field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     onChange(updated);
   };
 
@@ -56,14 +49,14 @@ export default function EditExperience({
       responsibility.trim() &&
       !updated[expIndex].responsibilities.includes(responsibility)
     ) {
-      updated[expIndex].responsibilities.push(responsibility);
+      updated[expIndex] = { ...updated[expIndex], responsibilities: [...updated[expIndex].responsibilities, responsibility] };
       onChange(updated);
     }
   };
 
   const handleRemoveResponsibility = (expIndex: number, respIndex: number) => {
     const updated = [...data];
-    updated[expIndex].responsibilities.splice(respIndex, 1);
+    updated[expIndex] = { ...updated[expIndex], responsibilities: updated[expIndex].responsibilities.filter((_, index) => index !== respIndex) };
     onChange(updated);
   };
 

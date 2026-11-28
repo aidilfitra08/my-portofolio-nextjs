@@ -1,3 +1,4 @@
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faServer,
@@ -8,7 +9,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { loadPortfolioData } from "@/lib/portfolio";
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, IconDefinition | undefined> = {
   faServer,
   faCode,
   faDatabase,
@@ -16,17 +17,11 @@ const iconMap: Record<string, any> = {
   faCubes,
 };
 
-interface SkillGroup {
-  category: string;
-  items: string[];
-  color: string;
-  bgColor: string;
-  icon: string;
-}
+import type { Skill } from "@/lib/portfolio-types";
 
 export default async function Skill() {
   const data = await loadPortfolioData();
-  const skills: SkillGroup[] = data?.skills || [];
+  const skills: Skill[] = data?.skills || [];
 
   return (
     <section className="py-8 md:py-12 px-4" id="skill">

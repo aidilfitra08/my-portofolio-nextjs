@@ -9,22 +9,29 @@ import {
 import PDFViewer from "../../../PDFViewer";
 import SimpleBar from "simplebar-react";
 
-interface HeaderData {
-  greeting: string;
-  name: string;
-  title: string;
-  description: string;
-  location: string;
-}
+import type { HeaderData } from "@/lib/portfolio-types";
 
-export default function PortofolioHeader({ data }: { data: any }) {
+export default function PortofolioHeader({ data }: { data: { header?: HeaderData } | null }) {
   const [typedText, setTypedText] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showCursor, setShowCursor] = useState(true);
   const [commandInput, setCommandInput] = useState("");
   const [terminalLines, setTerminalLines] = useState<
     { type: "cmd" | "out" | "sys"; text: string }[]
-  >([]);
+  >(() => [
+      { type: "sys", text: "Type 'help' to see available commands." },
+      { type: "cmd", text: "whoami" },
+      { type: "out", text: "Aidil Fitra" },
+      { type: "cmd", text: "ls skills/" },
+      {
+        type: "out",
+        text: "• Node.js  • React.js  • Next.js  • Golang  • Flutter  • MySQL  • MongoDB",
+      },
+      { type: "cmd", text: "cat status.txt" },
+      { type: "out", text: "► Ready for new challenges" },
+      { type: "out", text: "► Open to collaboration" },
+      { type: "out", text: "► Building the future" },
+    ]);
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const [showCV, setShowCV] = useState(false);
@@ -41,7 +48,7 @@ export default function PortofolioHeader({ data }: { data: any }) {
     location: "Indonesia",
   };
   const fullText = headerData.title;
-  const cvUrl = (data?.header && (data.header as any).cvUrl) || "/data/cv.pdf"; // place your CV in public/data/cv.pdf
+  const cvUrl = headerData.cvUrl || "/data/cv.pdf";
 
   useEffect(() => {
     if (terminalFocused) return;
@@ -59,24 +66,6 @@ export default function PortofolioHeader({ data }: { data: any }) {
       setShowCursor((prev) => !prev);
     }, 530);
     return () => clearInterval(cursorInterval);
-  }, []);
-
-  // Initialize terminal with help and some sample outputs
-  useEffect(() => {
-    setTerminalLines([
-      { type: "sys", text: "Type 'help' to see available commands." },
-      { type: "cmd", text: "whoami" },
-      { type: "out", text: "Aidil Fitra" },
-      { type: "cmd", text: "ls skills/" },
-      {
-        type: "out",
-        text: "• Node.js  • React.js  • Next.js  • Golang  • Flutter  • MySQL  • MongoDB",
-      },
-      { type: "cmd", text: "cat status.txt" },
-      { type: "out", text: "► Ready for new challenges" },
-      { type: "out", text: "► Open to collaboration" },
-      { type: "out", text: "► Building the future" },
-    ]);
   }, []);
 
   // Auto scroll to bottom on new lines
@@ -385,15 +374,25 @@ export default function PortofolioHeader({ data }: { data: any }) {
           <div className="bg-[#0a0a0a] text-white w-full max-w-5xl rounded-lg border-2 border-accent-green shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-accent-green/30">
               <div className="text-sm text-accent-green">CV Viewer</div>
-              <button
-                onClick={() => {
-                  setCvModalOpen(false);
-                  setShowCV(false);
-                }}
-                className="text-xs px-3 py-1 rounded border border-accent-green text-accent-green hover:bg-accent-green hover:text-black transition-colors"
-              >
-                Close
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs px-3 py-1 rounded border border-accent-green text-accent-green hover:bg-accent-green hover:text-black transition-colors"
+                >
+                  Open PDF
+                </a>
+                <button
+                  onClick={() => {
+                    setCvModalOpen(false);
+                    setShowCV(false);
+                  }}
+                  className="text-xs px-3 py-1 rounded border border-accent-green text-accent-green hover:bg-accent-green hover:text-black transition-colors"
+                >
+                  Close
+                </button>
+              </div>
             </div>
             <div className="h-[70vh] bg-[#121212]">
               <PDFViewer

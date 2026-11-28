@@ -5,12 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faList, faPalette } from "@fortawesome/free-solid-svg-icons";
 import { BINGO_THEMES } from "@/lib/bingo";
 
-interface BingoData {
-  title?: string;
-  subtitle?: string;
-  defaultThemeId?: string;
-  texts: string[];
-}
+import type { BingoData } from "@/lib/portfolio-types";
 
 interface EditBingoProps {
   data: BingoData;
@@ -20,7 +15,7 @@ interface EditBingoProps {
 export default function EditBingo({ data, onChange }: EditBingoProps) {
   const [textValue, setTextValue] = useState(data.texts.join("\n"));
 
-  const handleFieldChange = (field: keyof BingoData, value: string) => {
+  const handleFieldChange = (field: Exclude<keyof BingoData, "texts">, value: string) => {
     onChange({
       ...data,
       [field]: value,

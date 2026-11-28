@@ -13,16 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
-interface Project {
-  name: string;
-  tech: string;
-  description: string;
-  github: string;
-  live: string;
-  image: string;
-  images?: string[];
-  visible?: boolean;
-}
+import type { Project } from "@/lib/portfolio-types";
 
 interface ProjectsProps {
   projects: Project[];

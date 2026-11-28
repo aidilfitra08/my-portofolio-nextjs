@@ -6,14 +6,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { loadPortfolioData } from "@/lib/portfolio";
 
-interface Experience {
-  title: string;
-  company: string;
-  location: string;
-  startDate: string;
-  endDate: string;
-  responsibilities: string[];
-}
+import type { Experience } from "@/lib/portfolio-types";
 
 export default async function Experience() {
   const data = await loadPortfolioData();
