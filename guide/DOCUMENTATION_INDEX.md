@@ -1,5 +1,7 @@
 # Portfolio Admin Panel - Documentation Index
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 ## 📖 Documentation Overview
 
 Welcome! Here's what I built for you and where to find help.

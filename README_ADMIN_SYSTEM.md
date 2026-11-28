@@ -1,5 +1,7 @@
 # ✅ Implementation Complete - Your Portfolio Admin System is Ready!
 
+> Historical guide. For current setup and environment variables, follow [Start here](guide/START_HERE.md) and the [environment reference](guide/ENV_TEMPLATE.md).
+
 ## 🎉 Summary of What Was Built
 
 I've successfully created a **complete, production-ready admin panel** for your Next.js portfolio. Here's everything:

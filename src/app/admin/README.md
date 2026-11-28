@@ -1,5 +1,7 @@
 # 🔐 Portfolio Admin Panel
 
+> Historical guide. For current setup and environment variables, follow [Start here](../../../guide/START_HERE.md) and the [environment reference](../../../guide/ENV_TEMPLATE.md).
+
 A lightweight, Git-based admin panel for editing your portfolio without touching code. Perfect for Vercel deployments!
 
 ## ✨ Features

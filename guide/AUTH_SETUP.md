@@ -1,5 +1,7 @@
 # Setting Up Authentication for Simple AI Agent Page
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 This guide walks you through setting up the login/register flow with Supabase PostgreSQL backing and admin approval workflow.
 
 ## Architecture Overview

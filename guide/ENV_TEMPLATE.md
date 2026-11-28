@@ -1,72 +1,17 @@
-# Environment Variables Reference
+﻿# Environment variables
 
-## Next.js App (my-portofolio-nextjs)
+Create `.env.local` manually at the repository root for local development. Configure deployed values through the hosting platform. List new variables here when adding an integration.
 
-### Local Development (`.env.local`)
+| Variable | Used by |
+| --- | --- |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | Server-side admin credential verification. Use the bcrypt hash produced by `npm run generate-hash`. |
+| `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO` | Vercel admin writes for portfolio data, CVs and project images. |
+| `MEDIUM_URL` | The server-side Medium RSS route. |
+| `AI_BACKEND_URL` | The server-side AI agent route. |
+| `NEXT_PUBLIC_REST_API_URL` | Client-side playground authentication and AI chat requests. |
+| `NEXT_PUBLIC_WEB_SOCKET_URL` | Client-side chat room WebSocket base URL. |
+| `VERCEL` | Hosting platform flag used by the admin routes to choose GitHub storage. |
 
-```
-# Auth API Server URL
-NEXT_PUBLIC_AUTH_API_URL=http://localhost:3001
-```
+Keep admin credentials and the GitHub token on the server. Values with the `NEXT_PUBLIC_` prefix are included in client bundles. Local admin edits can update files under `public/`; inspect the working tree after verification.
 
-### Production (`.env.production`)
-
-```
-# Auth API Server URL
-NEXT_PUBLIC_AUTH_API_URL=https://your-vercel-auth-server.vercel.app
-```
-
----
-
-## Auth Server (vercel-supabase-auth-server)
-
-### Local Development (`.env`)
-
-```
-# Supabase
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-
-# JWT Secret (use a strong random string)
-JWT_SECRET=your-super-secret-jwt-key-change-me-in-production
-
-# Server Port
-PORT=3001
-NODE_ENV=development
-```
-
-### Production (Vercel Secrets)
-
-Set these in Vercel dashboard under Project → Settings → Environment Variables:
-
-```
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-JWT_SECRET=your-production-jwt-secret
-NODE_ENV=production
-```
-
----
-
-## How to Get Supabase Credentials
-
-1. Go to [supabase.com](https://supabase.com)
-2. Sign in and select your project
-3. In the left sidebar: **Settings → API**
-4. Copy:
-   - **Project URL** → `SUPABASE_URL`
-   - **Service Role Secret** → `SUPABASE_SERVICE_ROLE_KEY` (keep this secret!)
-
----
-
-## JWT_SECRET Generation
-
-Generate a strong secret (Linux/Mac):
-
-```bash
-openssl rand -base64 32
-```
-
-Or use an online generator: [randomkeygen.com](https://www.randomkeygen.com/)
-
-**Important:** Use different secrets for dev and production!
+See [Start here](START_HERE.md) for the contributor workflow.

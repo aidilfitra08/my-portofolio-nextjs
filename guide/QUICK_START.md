@@ -1,5 +1,7 @@
 # 🚀 Quick Start - Portfolio Admin Panel
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 Get your admin panel running in 5 minutes!
 
 ## Step 1: Create Environment File (30 seconds)
