@@ -2,6 +2,7 @@
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faUser } from "@fortawesome/free-solid-svg-icons";
+import { Card, Input, Label, TextArea } from "dil-ui";
 import CVUpload from "./CVUpload";
 
 import type { HeaderData } from "@/lib/portfolio-types";
@@ -18,6 +19,7 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
       [field]: value,
     });
   };
+
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
@@ -29,63 +31,82 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
 
       <div className="space-y-6">
         {/* Greeting */}
-        <div>
-          <label className="block text-sm font-bold text-accent-green mb-2">
+        <div className="space-y-2">
+          <Label
+            htmlFor="header-greeting"
+            className="text-sm font-bold text-accent-green"
+          >
             Greeting
-          </label>
-          <input
+          </Label>
+          <Input
+            id="header-greeting"
             type="text"
             value={data.greeting}
             onChange={(e) => handleChange("greeting", e.target.value)}
-            className="w-full px-4 py-2 bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-accent-green border-opacity-30 text-[#2a2a2a] dark:text-[#e0e0e0] rounded font-mono text-sm focus:outline-none focus:border-accent-green focus:shadow-lg focus:shadow-accent-green/30 transition-all duration-200"
+            className="bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-accent-green/40 focus:border-accent-green font-mono text-sm"
           />
         </div>
 
         {/* Name */}
-        <div>
-          <label className="flex text-sm font-bold text-accent-green mb-2 items-center gap-2">
+        <div className="space-y-2">
+          <Label
+            htmlFor="header-name"
+            className="text-sm font-bold text-accent-green"
+          >
             <FontAwesomeIcon icon={faUser} className="w-4 h-4" />
             Full Name
-          </label>
-          <input
+          </Label>
+          <Input
+            id="header-name"
             type="text"
             value={data.name}
             onChange={(e) => handleChange("name", e.target.value)}
-            className="w-full px-4 py-2 bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-accent-green border-opacity-30 text-[#2a2a2a] dark:text-[#e0e0e0] rounded font-mono text-sm focus:outline-none focus:border-accent-green focus:shadow-lg focus:shadow-accent-green/30 transition-all duration-200"
+            className="bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-accent-green/40 focus:border-accent-green font-mono text-sm"
           />
         </div>
 
         {/* Title */}
-        <div>
-          <label className="block text-sm font-bold text-[#00d9ff] mb-2">
+        <div className="space-y-2">
+          <Label
+            htmlFor="header-title"
+            className="text-sm font-bold text-[#0086a8] dark:text-[#00d9ff]"
+          >
             Professional Title
-          </label>
-          <input
+          </Label>
+          <Input
+            id="header-title"
             type="text"
             value={data.title}
             onChange={(e) => handleChange("title", e.target.value)}
-            className="w-full px-4 py-2 bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-[#00d9ff] border-opacity-30 text-[#2a2a2a] dark:text-[#e0e0e0] rounded font-mono text-sm focus:outline-none focus:border-[#00d9ff] focus:shadow-lg focus:shadow-[#00d9ff]/30 transition-all duration-200"
+            className="bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-[#00d9ff]/40 focus:border-[#00d9ff] font-mono text-sm"
           />
         </div>
 
         {/* Description */}
-        <div>
-          <label className="block text-sm font-bold text-[#ffb000] mb-2">
+        <div className="space-y-2">
+          <Label
+            htmlFor="header-description"
+            className="text-sm font-bold text-[#b45309] dark:text-[#ffb000]"
+          >
             Description / Bio
-          </label>
-          <textarea
+          </Label>
+          <TextArea
+            id="header-description"
             value={data.description}
             onChange={(e) => handleChange("description", e.target.value)}
             rows={5}
-            className="w-full px-4 py-2 bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-[#ffb000] border-opacity-30 text-[#2a2a2a] dark:text-[#e0e0e0] rounded font-mono text-sm focus:outline-none focus:border-[#ffb000] focus:shadow-lg focus:shadow-[#ffb000]/30 transition-all duration-200 resize-none"
+            className="bg-[#f5f1e8] dark:bg-[#0a0a0a] border-2 border-[#ffb000]/40 focus:border-[#ffb000] font-mono text-sm resize-none"
           />
         </div>
 
         {/* CV Upload */}
-        <div>
-          <label className="block text-sm font-bold text-accent-green mb-2">
+        <div className="space-y-2">
+          <Label
+            htmlFor="cv-file-input"
+            className="text-sm font-bold text-accent-green"
+          >
             CV (PDF)
-          </label>
+          </Label>
           <CVUpload
             currentUrl={data.cvUrl}
             onUploaded={(url) =>
@@ -98,8 +119,13 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
         </div>
 
         {/* Preview */}
-        <div className="mt-8 p-4 rounded border-4 border-accent-green bg-opacity-5">
-          <p className="text-xs text-white font-bold mb-2">PREVIEW</p>
+        <Card
+          padding="md"
+          className="mt-8 rounded border-2 border-accent-green bg-accent-green/5 dark:bg-[#0a0a0a]"
+        >
+          <p className="text-xs text-accent-green font-bold uppercase tracking-widest mb-2">
+            PREVIEW
+          </p>
           <p className="text-sm">
             <span className="text-[#2a2a2a] dark:text-[#e0e0e0]">
               {data.greeting}
@@ -109,17 +135,19 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
               {data.name}
             </span>
             <br />
-            <span className="text-[#ffb000]">{data.title}</span>
-            {data.cvUrl && (
+            <span className="text-[#b45309] dark:text-[#ffb000] font-semibold">
+              {data.title}
+            </span>
+            {data.cvUrl ? (
               <>
                 <br />
                 <span className="text-xs text-accent-green">
                   CV: {data.cvUrl}
                 </span>
               </>
-            )}
+            ) : null}
           </p>
-        </div>
+        </Card>
       </div>
     </div>
   );

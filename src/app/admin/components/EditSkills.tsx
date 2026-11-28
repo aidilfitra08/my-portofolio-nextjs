@@ -3,6 +3,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
+import { IconButton, Input } from "dil-ui";
 import AccordionItem from "./AccordionItem";
 
 import type { Skill } from "@/lib/portfolio-types";
@@ -12,107 +13,127 @@ interface EditSkillsProps {
   onChange: (data: Skill[]) => void;
 }
 
+const skillGroupBorderMap: Record<string, string> = {
+  backend: "border-accent-green/50",
+  frontend: "border-[#00d9ff]/50",
+  database: "border-[#ffb000]/50",
+  tools: "border-[#ff6b6b]/50",
+  others: "border-[#bd93f9]/50",
+};
+
 export default function EditSkills({ data, onChange }: EditSkillsProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
+  const [draftByCategory, setDraftByCategory] = useState<
+    Record<number, string>
+  >({});
 
-  const handleAddSkillItem = (categoryIndex: number, item: string) => {
+  const handleAddSkillItem = (categoryIndex: number) => {
+    const raw = draftByCategory[categoryIndex] ?? "";
+    const trimmed = raw.trim();
+    if (!trimmed) return;
     const updated = [...data];
-    if (!updated[categoryIndex].items.includes(item) && item.trim()) {
-      updated[categoryIndex] = { ...updated[categoryIndex], items: [...updated[categoryIndex].items, item] };
+    if (!updated[categoryIndex].items.includes(trimmed)) {
+      updated[categoryIndex] = {
+        ...updated[categoryIndex],
+        items: [...updated[categoryIndex].items, trimmed],
+      };
       onChange(updated);
     }
+    setDraftByCategory((prev) => ({ ...prev, [categoryIndex]: "" }));
   };
 
   const handleRemoveSkillItem = (categoryIndex: number, itemIndex: number) => {
     const updated = [...data];
-    updated[categoryIndex] = { ...updated[categoryIndex], items: updated[categoryIndex].items.filter((_, index) => index !== itemIndex) };
+    updated[categoryIndex] = {
+      ...updated[categoryIndex],
+      items: updated[categoryIndex].items.filter(
+        (_, index) => index !== itemIndex
+      ),
+    };
     onChange(updated);
-  };
-
-  const skillGroupColorsMapping = {
-    backend: { color: "accent-green", bgColor: "bg-accent-green" },
-    frontend: { color: "[#00d9ff]", bgColor: "bg-[#00d9ff]" },
-    database: { color: "[#ffb000]", bgColor: "bg-[#ffb000]" },
-    tools: { color: "[#ff6b6b]", bgColor: "bg-[#ff6b6b]" },
-    others: { color: "[#bd93f9]", bgColor: "bg-[#bd93f9]" },
   };
 
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
         <FontAwesomeIcon icon={faEdit} className="text-[#00d9ff] text-xl" />
-        <h2 className="text-2xl font-bold text-[#00d9ff]">Edit Skills</h2>
+        <h2 className="text-2xl font-bold text-[#0086a8] dark:text-[#00d9ff]">
+          Edit Skills
+        </h2>
       </div>
 
       <div className="space-y-4">
         {data.map((skillGroup, categoryIndex) => (
           <AccordionItem
-            key={categoryIndex}
+            key={`${skillGroup.category}-${categoryIndex}`}
             isExpanded={expandedIndex === categoryIndex}
             onToggle={() =>
               setExpandedIndex(
                 expandedIndex === categoryIndex ? null : categoryIndex
               )
             }
-            borderColor={`border-${
-              skillGroupColorsMapping[
-                skillGroup.category.toLowerCase() as keyof typeof skillGroupColorsMapping
-              ]?.color
-            } border-opacity-30`}
-            hoverBgColor={`hover:${
-              skillGroupColorsMapping[
-                skillGroup.category.toLowerCase() as keyof typeof skillGroupColorsMapping
-              ]?.bgColor
-            } hover:bg-opacity-5 hover:text-gray-900`}
-            header={<h3 className="font-bold">{skillGroup.category}</h3>}
+            borderColor={
+              skillGroupBorderMap[skillGroup.category.toLowerCase()] ??
+              "border-accent-green/50"
+            }
+            header={<span className="font-bold">{skillGroup.category}</span>}
             itemCount={skillGroup.items.length}
           >
             <div className="space-y-3">
               {skillGroup.items.map((item, itemIndex) => (
                 <div
-                  key={itemIndex}
-                  className="flex items-center gap-2 group animate-in fade-in slide-in-from-left-2 duration-300"
-                  style={{ animationDelay: `${itemIndex * 50}ms` }}
+                  key={`${item}-${itemIndex}`}
+                  className="flex items-center gap-2 group"
                 >
-                  <span className="text-[#ff6b6b] text-xs">►</span>
+                  <span className="text-[#ff6b6b] text-xs" aria-hidden="true">
+                    ►
+                  </span>
                   <span className="flex-1 text-sm text-[#2a2a2a] dark:text-[#c0c0c0]">
                     {item}
                   </span>
-                  <button
+                  <IconButton
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    aria-label={`Remove ${item}`}
                     onClick={() =>
                       handleRemoveSkillItem(categoryIndex, itemIndex)
                     }
-                    className="p-1 text-[#ff6b6b] hover:bg-[#ff6b6b] hover:bg-opacity-20 rounded opacity-0 group-hover:opacity-100 transition-all duration-200"
-                  >
-                    <FontAwesomeIcon icon={faTrash} className="w-4 h-4" />
-                  </button>
+                    icon={<FontAwesomeIcon icon={faTrash} className="w-3.5 h-3.5" />}
+                    className="text-[#ff6b6b] border-transparent shadow-none hover:bg-[#ff6b6b]/20 hover:text-[#ff6b6b]"
+                  />
                 </div>
               ))}
 
-              <div className="pt-4 flex items-center gap-2 border-t border-black border-opacity-10 dark:border-white dark:border-opacity-10">
-                <input
+              <div className="pt-4 flex items-center gap-2 border-t border-black/10 dark:border-white/10">
+                <Input
                   type="text"
+                  aria-label={`Add new skill to ${skillGroup.category}`}
                   placeholder="Add new skill..."
-                  className="flex-1 px-3 py-1 text-sm bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-opacity-100"
-                  onKeyPress={(e) => {
+                  value={draftByCategory[categoryIndex] ?? ""}
+                  onChange={(e) =>
+                    setDraftByCategory((prev) => ({
+                      ...prev,
+                      [categoryIndex]: e.target.value,
+                    }))
+                  }
+                  onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      const input = e.currentTarget;
-                      handleAddSkillItem(categoryIndex, input.value);
-                      input.value = "";
+                      e.preventDefault();
+                      handleAddSkillItem(categoryIndex);
                     }
                   }}
+                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b] dark:placeholder:text-[#808080]"
                 />
-                <button
-                  onClick={(e) => {
-                    const input = e.currentTarget
-                      .previousElementSibling as HTMLInputElement;
-                    handleAddSkillItem(categoryIndex, input.value);
-                    input.value = "";
-                  }}
-                  className="p-1 text-accent-green hover:bg-accent-green hover:bg-opacity-20 rounded"
-                >
-                  <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
-                </button>
+                <IconButton
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Add skill to ${skillGroup.category}`}
+                  onClick={() => handleAddSkillItem(categoryIndex)}
+                  icon={<FontAwesomeIcon icon={faPlus} className="w-4 h-4" />}
+                  className="text-accent-green border-accent-green/50 hover:bg-accent-green/20 shrink-0"
+                />
               </div>
             </div>
           </AccordionItem>

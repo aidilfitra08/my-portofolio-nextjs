@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, DragEvent } from "react";
+import { useState } from "react";
+import { Button, FileInput, Spinner } from "dil-ui";
 
 interface CVUploadProps {
   onUploaded: (url: string) => void;
@@ -15,11 +16,10 @@ export default function CVUpload({ onUploaded, currentUrl }: CVUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [messageKind, setMessageKind] = useState<MsgKind>(null);
-  const [dragOver, setDragOver] = useState(false);
   const [hasUploadedThisSession, setHasUploadedThisSession] = useState(false);
   const [lastUploadedName, setLastUploadedName] = useState<string | null>(null);
 
-  const handleFiles = async (files: FileList | null) => {
+  const handleFiles = async (files: File[]) => {
     if (!files || files.length === 0) return;
     const file = files[0];
 
@@ -73,92 +73,65 @@ export default function CVUpload({ onUploaded, currentUrl }: CVUploadProps) {
     }
   };
 
-  const onDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragOver(false);
-    void handleFiles(e.dataTransfer.files);
-  };
-
-  const onDragOver = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragOver(true);
-  };
-
-  const onDragLeave = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragOver(false);
-  };
-
   return (
     <div className="space-y-2">
-      <div
-        onDrop={onDrop}
-        onDragOver={onDragOver}
-        onDragLeave={onDragLeave}
-        className={`w-full border-2 border-dashed rounded-md p-4 text-sm cursor-pointer transition-colors ${
-          dragOver
-            ? "border-accent-green bg-accent-green/10"
-            : "border-accent-green border-opacity-50 hover:border-accent-green"
-        } ${uploading ? "opacity-70" : ""}`}
-        onClick={() => document.getElementById("cv-file-input")?.click()}
-      >
-        <p className="text-accent-green font-bold">
-          {hasUploadedThisSession
-            ? "Replace CV (uploaded this session)"
-            : "Drag & drop your CV (PDF, max 5MB)"}
-        </p>
-        <p className="text-[#a0a0a0] mt-1">
-          {hasUploadedThisSession
-            ? "Pick a different file to replace the current upload."
-            : "Click to browse if you prefer."}
-        </p>
-      </div>
-
-      <input
+      <FileInput
         id="cv-file-input"
-        type="file"
         accept="application/pdf"
-        className="hidden"
-        onChange={(e) => {
-          void handleFiles(e.target.files);
-          e.target.value = "";
+        maxFiles={1}
+        showPreview={false}
+        disabled={uploading}
+        label={
+          hasUploadedThisSession
+            ? "Replace CV (uploaded this session)"
+            : "Drag & drop your CV (PDF, max 5MB)"
+        }
+        helperText="Upload replaces the existing CV (stored as /public/data/cv.pdf). PDF only. Max 5MB."
+        errorMessage={messageKind === "error" ? (message ?? undefined) : undefined}
+        onFilesChange={(files) => {
+          void handleFiles(files);
         }}
+        className="border-2 border-dashed border-accent-green/50 hover:border-accent-green bg-[#f5f1e8] dark:bg-[#0a0a0a] min-h-24 text-sm font-mono"
       />
 
       <div className="flex items-center gap-3 text-xs mt-1 flex-wrap">
-        <span className="text-[#a0a0a0]">
+        <span className="text-[#6b6b6b] dark:text-[#a0a0a0]">
           {currentUrl ? "Current CV available." : "No CV uploaded yet."}
         </span>
-        {currentUrl && (
-          <a
+        {currentUrl ? (
+          <Button
+            as="a"
+            variant="outline"
+            size="xs"
             href={currentUrl}
             target="_blank"
-            rel="noreferrer"
-            className="px-2 py-1 border border-accent-green text-accent-green rounded hover:bg-accent-green hover:text-black transition-colors"
+            rel="noopener noreferrer"
+            className="border-accent-green text-accent-green hover:bg-accent-green hover:text-black shadow-none"
           >
             View current CV
-          </a>
-        )}
+          </Button>
+        ) : null}
       </div>
 
-      {uploading && <p className="text-xs text-accent-green">Uploading...</p>}
-      {message && (
+      {uploading ? (
+        <div className="flex items-center gap-2 text-xs text-accent-green">
+          <Spinner size="xs" label="Uploading CV..." />
+          <span>Uploading...</span>
+        </div>
+      ) : null}
+
+      {message && messageKind !== "error" ? (
         <p
+          role="status"
           className={`text-xs ${
-            messageKind === "error"
-              ? "text-[#ff6b6b]"
-              : messageKind === "success"
-              ? "text-accent-green"
-              : "text-[#a0a0a0]"
+            messageKind === "success"
+              ? "text-accent-green font-semibold"
+              : "text-[#6b6b6b] dark:text-[#a0a0a0]"
           }`}
         >
           {message}
         </p>
-      )}
-      <p className="text-[11px] text-[#a0a0a0]">
-        Upload replaces the existing CV (stored as /public/data/cv.pdf). PDF
-        only. Max 5MB.
-      </p>
+      ) : null}
     </div>
   );
 }
