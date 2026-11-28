@@ -15,7 +15,6 @@ import {
   faX,
 } from "@fortawesome/free-solid-svg-icons";
 import { Badge, Button, Card, Spinner } from "dil-ui";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 import EditHeader from "../components/EditHeader";
 import EditSkills from "../components/EditSkills";
 import EditEducation from "../components/EditEducation";
@@ -134,16 +133,14 @@ export default function AdminDashboard() {
 
   if (isLoading) {
     return (
-      <PortfolioThemeProvider>
-        <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] flex items-center justify-center font-mono">
-          <div className="flex flex-col items-center gap-4 text-center">
-            <Spinner size="xl" label="Loading admin panel..." />
-            <p className="text-[#2a2a2a] dark:text-[#e0e0e0]">
-              Loading admin panel...
-            </p>
-          </div>
+      <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] flex items-center justify-center font-mono">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Spinner size="xl" label="Loading admin panel..." />
+          <p className="text-[#2a2a2a] dark:text-[#e0e0e0]">
+            Loading admin panel...
+          </p>
         </div>
-      </PortfolioThemeProvider>
+      </div>
     );
   }
 
@@ -152,8 +149,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <PortfolioThemeProvider>
-      <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] text-[#2a2a2a] dark:text-[#e0e0e0] font-mono">
+    <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] text-[#2a2a2a] dark:text-[#e0e0e0] font-mono">
         {/* Scanline effect */}
         <div className="fixed inset-0 pointer-events-none z-40 opacity-[0.03]">
           <div className="absolute inset-0 bg-linear-to-b from-transparent via-black to-transparent animate-pulse" />
@@ -327,6 +323,5 @@ export default function AdminDashboard() {
           </main>
         </div>
       </div>
-    </PortfolioThemeProvider>
   );
 }

@@ -4,7 +4,6 @@ import { Card } from "dil-ui";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 interface Article {
   title: string;
@@ -40,8 +39,7 @@ export default function BlogPage() {
 
   return (
     <section className="py-6 px-4" id="blog">
-      <PortfolioThemeProvider>
-        <div className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto">
           <h2 className="text-lg font-normal mb-4">
             <span className="text-purple-700 dark:text-purple-400">
               Medium Blog
@@ -85,7 +83,6 @@ export default function BlogPage() {
             ))}
           </div>
         </div>
-      </PortfolioThemeProvider>
     </section>
   );
 }

@@ -18,7 +18,6 @@ import {
   Typewriter,
   type TerminalLine,
 } from "dil-ui";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 import PDFViewer from "@/components/shared/PDFViewer";
 
 import type { HeaderData } from "@/lib/portfolio-types";
@@ -209,8 +208,7 @@ export default function HeroSection({
       className="relative py-12 md:py-20 px-4 overflow-hidden scroll-mt-20"
       id="about-me"
     >
-      <PortfolioThemeProvider>
-        {/* Retro grid background */}
+      {/* Retro grid background */}
         <div className="absolute inset-0 opacity-5 dark:opacity-10 pointer-events-none">
           <div
             className="absolute inset-0"
@@ -360,7 +358,6 @@ export default function HeroSection({
             </div>
           </div>
         </div>
-      </PortfolioThemeProvider>
     </header>
   );
 }

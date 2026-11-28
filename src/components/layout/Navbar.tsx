@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { NeoNavbar, type NeoNavbarItem } from "dil-ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 const SECTION_OFFSET = 100;
 
@@ -104,20 +103,18 @@ export default function Navbar() {
 
   return (
     <div className="fixed inset-x-0 top-0 z-50 w-full">
-      <PortfolioThemeProvider>
-        <NeoNavbar
-          brand={brand}
-          items={navItems}
-          menuLabel="Open menu"
-          menuOpen={menuOpen}
-          onMenuOpenChange={setMenuOpen}
-          className={`min-h-16 md:min-h-20 px-4 md:px-8 lg:px-12 font-mono backdrop-blur-md transition-all duration-300 ${
-            isScrolled
-              ? "bg-[#f5f1e8]/95 dark:bg-[#0d0d0d]/95 shadow-lg border-b-2 border-accent-green/40"
-              : "bg-[#f5f1e8]/80 dark:bg-[#0d0d0d]/80 border-b border-transparent shadow-none"
-          }`}
-        />
-      </PortfolioThemeProvider>
+      <NeoNavbar
+        brand={brand}
+        items={navItems}
+        menuLabel="Open menu"
+        menuOpen={menuOpen}
+        onMenuOpenChange={setMenuOpen}
+        className={`min-h-16 md:min-h-20 px-4 md:px-8 lg:px-12 font-mono backdrop-blur-md transition-all duration-300 ${
+          isScrolled
+            ? "bg-[#f5f1e8]/95 dark:bg-[#0d0d0d]/95 shadow-lg border-b-2 border-accent-green/40"
+            : "bg-[#f5f1e8]/80 dark:bg-[#0d0d0d]/80 border-b border-transparent shadow-none"
+        }`}
+      />
     </div>
   );
 }

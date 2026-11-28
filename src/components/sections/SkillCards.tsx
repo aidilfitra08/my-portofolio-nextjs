@@ -10,7 +10,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Card } from "dil-ui";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 import type { Skill } from "@/lib/portfolio-types";
 
@@ -29,8 +28,7 @@ interface SkillCardsProps {
 export default function SkillCards({ skills }: SkillCardsProps) {
   return (
     <section className="py-8 md:py-12 px-4 scroll-mt-20" id="skill">
-      <PortfolioThemeProvider>
-        <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto">
           {/* Section header with code-style syntax */}
           <div className="mb-8">
             <h2 className="text-2xl md:text-3xl font-bold mb-2">
@@ -115,7 +113,6 @@ export default function SkillCards({ skills }: SkillCardsProps) {
             </span>
           </div>
         </div>
-      </PortfolioThemeProvider>
     </section>
   );
 }

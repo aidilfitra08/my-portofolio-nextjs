@@ -7,7 +7,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Card } from "dil-ui";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 import type { Experience } from "@/lib/portfolio-types";
 
@@ -18,8 +17,7 @@ interface ExperienceCardsProps {
 export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
   return (
     <section className="py-6 px-4" id="experience">
-      <PortfolioThemeProvider>
-        <div className="w-full">
+      <div className="w-full">
           {/* Section Title */}
           <div className="flex items-center gap-3 mb-6">
             <FontAwesomeIcon
@@ -91,7 +89,6 @@ export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
             ))}
           </div>
         </div>
-      </PortfolioThemeProvider>
     </section>
   );
 }

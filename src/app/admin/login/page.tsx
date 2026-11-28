@@ -6,7 +6,6 @@ import { setAuthToken, verifyCredentials, getAuthMode } from "@/lib/auth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faTerminal, faUser } from "@fortawesome/free-solid-svg-icons";
 import { Button, Card, Input, Label, Spinner, Typewriter } from "dil-ui";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -43,8 +42,7 @@ export default function LoginPage() {
   };
 
   return (
-    <PortfolioThemeProvider>
-      <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] text-[#2a2a2a] dark:text-[#e0e0e0] font-mono flex items-center justify-center p-4 relative">
+    <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] text-[#2a2a2a] dark:text-[#e0e0e0] font-mono flex items-center justify-center p-4 relative">
         {/* Scanline effect */}
         <div className="fixed inset-0 pointer-events-none z-40 opacity-[0.03]">
           <div className="absolute inset-0 bg-linear-to-b from-transparent via-black to-transparent animate-pulse" />
@@ -216,6 +214,5 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-    </PortfolioThemeProvider>
   );
 }

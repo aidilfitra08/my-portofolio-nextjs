@@ -7,6 +7,7 @@ import "simplebar-react/dist/simplebar.min.css";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
+import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 config.autoAddCss = false;
 
 const geistSans = Geist({
@@ -42,7 +43,7 @@ export default function RootLayout({
         className={`${geistSans.variable} font-mono antialiased dark:bg-neutral-900 bg-neutral-100`}
       >
         {/* <DynamicFavicon /> */}
-        {children}
+        <PortfolioThemeProvider>{children}</PortfolioThemeProvider>
       </body>
     </html>
   );

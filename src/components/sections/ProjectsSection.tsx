@@ -12,7 +12,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Button, Card, IconButton } from "dil-ui";
 import Image from "next/image";
 import { useState, type KeyboardEvent } from "react";
-import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 import type { Project } from "@/lib/portfolio-types";
 
@@ -232,8 +231,7 @@ export default function Projects({ projects }: ProjectsProps) {
 
   return (
     <section className="py-8 md:py-12 px-4 scroll-mt-20" id="projects">
-      <PortfolioThemeProvider>
-        <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto">
           {/* Section Title */}
           <div className="flex items-center gap-3 mb-8">
             <FontAwesomeIcon
@@ -256,7 +254,6 @@ export default function Projects({ projects }: ProjectsProps) {
             ))}
           </div>
         </div>
-      </PortfolioThemeProvider>
     </section>
   );
 }
