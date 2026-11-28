@@ -29,7 +29,7 @@ const INITIAL_TERMINAL_LINES: TerminalLine[] = [
   { type: "command", text: "ls skills/" },
   {
     type: "output",
-    text: "• Node.js  • React.js  • Next.js  • Golang  • Flutter  • MySQL  • MongoDB",
+    text: "• Java (Spring Boot)  • Go  • Node.js  • React.js  • Next.js  • PostgreSQL  • MySQL  • Docker",
   },
   { type: "command", text: "cat status.txt" },
   { type: "output", text: "► Ready for new challenges" },
@@ -147,7 +147,7 @@ export default function HeroSection({
         { type: "command", text: normalizedCmd },
         {
           type: "output",
-          text: "• Node.js  • React.js  • Next.js  • Golang  • Flutter  • MySQL  • MongoDB",
+          text: "• Java (Spring Boot)  • Go  • Node.js  • React.js  • Next.js  • PostgreSQL  • MySQL  • Docker",
         }
       );
       return;
