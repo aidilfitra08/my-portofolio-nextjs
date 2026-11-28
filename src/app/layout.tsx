@@ -49,7 +49,16 @@ export default function RootLayout({
   );
 }
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://www.aidildev.space");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   // 🟩 Basic SEO
   title: "AidilDev", // Can be string or { default, template }
   description: "Aidil Personal Portfolio – Full Stack Developer",
