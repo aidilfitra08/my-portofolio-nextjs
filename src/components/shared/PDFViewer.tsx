@@ -1,9 +1,15 @@
 "use client";
+
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearchPlus, faSearchMinus } from "@fortawesome/free-solid-svg-icons";
+import { faSearchMinus, faSearchPlus } from "@fortawesome/free-solid-svg-icons";
+import { Button, IconButton, Spinner } from "dil-ui";
 import SimpleBar from "simplebar-react";
-import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import type {
+  PDFDocumentLoadingTask,
+  PDFDocumentProxy,
+  RenderTask,
+} from "pdfjs-dist";
 
 type FitMode = "page-width" | "page-fit" | "custom";
 
@@ -47,7 +53,10 @@ export default function PDFViewer({
 
     const timeout = window.setTimeout(() => {
       stop();
-      setResult({ url, error: "PDF preview took too long. Use Open PDF to view it directly." });
+      setResult({
+        url,
+        error: "PDF preview took too long. Use Open PDF to view it directly.",
+      });
     }, PREVIEW_TIMEOUT_MS);
 
     async function load() {
@@ -57,17 +66,20 @@ export default function PDFViewer({
 
         pdfjs.GlobalWorkerOptions.workerSrc = new URL(
           "pdfjs-dist/build/pdf.worker.min.mjs",
-          import.meta.url,
+          import.meta.url
         ).toString();
         task = pdfjs.getDocument({ url });
         const document = await task.promise;
         if (!active) return;
         setCurrentPage(1);
         setResult({ url, document });
-      } catch (error) {
+      } catch (loadError) {
         if (!active) return;
-        console.error("PDF load error:", error);
-        setResult({ url, error: "Failed to load PDF. Use Open PDF to view it directly." });
+        console.error("PDF load error:", loadError);
+        setResult({
+          url,
+          error: "Failed to load PDF. Use Open PDF to view it directly.",
+        });
       } finally {
         window.clearTimeout(timeout);
       }
@@ -87,7 +99,10 @@ export default function PDFViewer({
     let active = true;
     let task: RenderTask | undefined;
 
-    async function renderPages(document: PDFDocumentProxy, container: HTMLDivElement) {
+    async function renderPages(
+      document: PDFDocumentProxy,
+      scrollContainer: HTMLDivElement
+    ) {
       for (let number = 1; number <= document.numPages && active; number++) {
         try {
           const page = await document.getPage(number);
@@ -97,9 +112,13 @@ export default function PDFViewer({
           let zoom = scale;
           if (fitMode !== "custom") {
             const pageSize = page.getViewport({ scale: 1 });
-            zoom = Math.max(1, container.clientWidth - 40) / pageSize.width;
+            zoom =
+              Math.max(1, scrollContainer.clientWidth - 40) / pageSize.width;
             if (fitMode === "page-fit") {
-              zoom = Math.min(zoom, Math.max(1, container.clientHeight - 40) / pageSize.height);
+              zoom = Math.min(
+                zoom,
+                Math.max(1, scrollContainer.clientHeight - 40) / pageSize.height
+              );
             }
           }
 
@@ -110,10 +129,14 @@ export default function PDFViewer({
           canvas.style.width = viewport.width + "px";
           canvas.style.height = viewport.height + "px";
 
-          task = page.render({ canvas, viewport, transform: [dpr, 0, 0, dpr, 0, 0] });
+          task = page.render({
+            canvas,
+            viewport,
+            transform: [dpr, 0, 0, dpr, 0, 0],
+          });
           await task.promise;
-        } catch (error) {
-          if (active) console.error("PDF page render error:", error);
+        } catch (renderError) {
+          if (active) console.error("PDF page render error:", renderError);
         }
       }
     }
@@ -161,9 +184,11 @@ export default function PDFViewer({
   if (error) {
     return (
       <div
-        className={`w-full h-full flex items-center justify-center ${className}`}
+        className={`w-full h-full flex items-center justify-center p-4 ${className}`}
       >
-        <div role="alert" className="text-sm text-gray-300">{error}</div>
+        <div role="alert" className="text-sm text-gray-300 text-center">
+          {error}
+        </div>
       </div>
     );
   }
@@ -173,58 +198,74 @@ export default function PDFViewer({
       {loading ? (
         <div className="flex items-center justify-center h-full bg-[#525252]">
           <div className="flex flex-col items-center gap-3">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-600 border-t-gray-300" />
-            <span role="status" className="text-gray-300 text-sm">Loading PDF...</span>
+            <Spinner size="xl" label="Loading PDF..." />
+            <span className="text-gray-300 text-sm">Loading PDF...</span>
           </div>
         </div>
       ) : (
         <>
-          <div className="flex items-center justify-between px-4 py-2 bg-[#323639] text-white shrink-0 border-b border-gray-700 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#323639] text-white shrink-0 border-b border-gray-700 shadow-md">
             <div className="text-sm text-gray-300">
               Page {currentPage} / {totalPages}
             </div>
             <div className="flex items-center gap-1">
-              <button
+              <IconButton
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleZoomOut}
                 disabled={scale <= 0.5}
-                className="p-2 rounded hover:bg-gray-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                icon={
+                  <FontAwesomeIcon icon={faSearchMinus} className="w-4 h-4" />
+                }
+                aria-label="Zoom out"
                 title="Zoom out"
-              >
-                <FontAwesomeIcon icon={faSearchMinus} className="w-4 h-4" />
-              </button>
-              <button
+                className="text-white border-transparent shadow-none hover:bg-gray-600 hover:text-white disabled:opacity-30"
+              />
+              <IconButton
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleZoomIn}
                 disabled={scale >= 5}
-                className="p-2 rounded hover:bg-gray-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                icon={
+                  <FontAwesomeIcon icon={faSearchPlus} className="w-4 h-4" />
+                }
+                aria-label="Zoom in"
                 title="Zoom in"
-              >
-                <FontAwesomeIcon icon={faSearchPlus} className="w-4 h-4" />
-              </button>
+                className="text-white border-transparent shadow-none hover:bg-gray-600 hover:text-white disabled:opacity-30"
+              />
               <span className="text-sm min-w-[50px] text-center text-gray-300 mx-1">
                 {Math.round(scale * 100)}%
               </span>
-              <button
+              <Button
+                type="button"
+                variant={fitMode === "page-width" ? "secondary" : "ghost"}
+                size="xs"
                 onClick={handleFitWidth}
-                className={`px-3 py-1 rounded text-xs transition-colors ${
-                  fitMode === "page-width"
-                    ? "bg-gray-600 text-white"
-                    : "bg-transparent text-gray-300 hover:bg-gray-600"
-                }`}
                 title="Fit to width"
+                className={
+                  fitMode === "page-width"
+                    ? "border-transparent shadow-none"
+                    : "text-gray-200 border-transparent shadow-none hover:bg-gray-600 hover:text-white"
+                }
               >
                 Fit Width
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant={fitMode === "page-fit" ? "secondary" : "ghost"}
+                size="xs"
                 onClick={handleFitPage}
-                className={`px-3 py-1 rounded text-xs transition-colors ${
-                  fitMode === "page-fit"
-                    ? "bg-gray-600 text-white"
-                    : "bg-transparent text-gray-300 hover:bg-gray-600"
-                }`}
                 title="Fit to page"
+                className={
+                  fitMode === "page-fit"
+                    ? "border-transparent shadow-none"
+                    : "text-gray-200 border-transparent shadow-none hover:bg-gray-600 hover:text-white"
+                }
               >
                 Fit Page
-              </button>
+              </Button>
             </div>
             <div className="text-sm text-gray-300 truncate max-w-[200px]">
               {fileName}
