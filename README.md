@@ -32,73 +32,15 @@ A modern, responsive portfolio website built with Next.js 14, TypeScript, and Ta
 - **Contact Forms** - Multiple ways to get in touch
 - **Resume Download** - PDF resume download functionality
 
-## 🚀 Getting Started
+## Getting started
 
-### Prerequisites
-
-- Node.js 18+
-- npm, yarn, pnpm, or bun
-- Git
-
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/yourusername/my-portofolio-nextjs-xx.git
-   cd my-portofolio-nextjs-xx
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   # or
-   yarn install
-   # or
-   pnpm install
-   # or
-   bun install
-   ```
-
-3. **Set up environment variables**
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-   Configure your environment variables:
-
-   ```env
-   # API Configuration
-   NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
-   NEXT_PUBLIC_WEB_SOCKET_URL=ws://localhost:8080/api/v1/ws
-
-   # Optional: Analytics, etc.
-   GOOGLE_ANALYTICS_ID=your_ga_id
-   ```
-
-4. **Run the development server**
-
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   # or
-   pnpm dev
-   # or
-   bun dev
-   ```
-
-5. **Open your browser**
-
-   Navigate to [http://localhost:3000](http://localhost:3000) to see the portfolio.
+Follow the [contributor setup guide](guide/START_HERE.md) to install from the lockfile and run the app. See the [environment variables reference](guide/ENV_TEMPLATE.md) for feature-specific configuration.
 
 ## 🛠️ Tech Stack
 
 ### **Frontend**
 
-- **Framework:** Next.js 14 (App Router)
+- **Framework:** Next.js App Router
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS
 - **Icons:** FontAwesome
@@ -117,25 +59,12 @@ A modern, responsive portfolio website built with Next.js 14, TypeScript, and Ta
 
 - **Linting:** ESLint
 - **Type Checking:** TypeScript
-- **Package Manager:** npm/yarn/pnpm/bun
+- **Package Manager:** npm
 - **Version Control:** Git
 
-## 📁 Project Structure
+## Project structure
 
-```
-src/
-├── app/                    # Next.js App Router
-│   ├── components/         # Reusable UI components
-│   ├── contexts/          # React contexts (Auth, Chat)
-│   ├── playground/        # Interactive demos
-│   │   ├── simple-ai-agent/   # AI chat feature
-│   │   └── chat-room/         # Real-time chat
-│   ├── globals.css        # Global styles
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx          # Homepage
-├── public/               # Static assets
-└── README.md            # This file
-```
+The [contributor setup guide](guide/START_HERE.md#where-to-make-changes) maps the main routes, data files and visual entry points.
 
 ## 🌐 Pages & Features
 
@@ -150,42 +79,15 @@ src/
 - **AI Agent** (`/playground/simple-ai-agent`) - Chat with AI assistant
 - **Chat Room** (`/playground/chat-room`) - Real-time multi-user chat
 
-## 🔧 Configuration
+## Configuration
 
-### **Environment Variables**
-
-```env
-# Backend API (required for AI and chat features)
-NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1
-
-# WebSocket server (required for chat rooms)
-NEXT_PUBLIC_WEB_SOCKET_URL=ws://localhost:8080/api/v1/ws
-
-# Optional configurations
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
-
-### **Backend Requirements**
-
-For full functionality, you'll need a backend server with:
-
-**AI Agent API:**
-
-- `POST /auth/login` - User authentication
-- `POST /auth/register` - User registration
-- `POST /simple-ai-agent` - AI chat endpoint
-
-**WebSocket Chat:**
-
-- WebSocket server at `/api/v1/ws/{roomId}`
-- Message broadcasting and room management
-- User presence tracking
+Use the [environment variables reference](guide/ENV_TEMPLATE.md) for admin, blog, AI and chat configuration.
 
 ## 🎨 Customization
 
 ### **Colors & Themes**
 
-Edit `tailwind.config.js` and `globals.css` to customize:
+Edit `src/app/globals.css` to customize:
 
 - Color schemes
 - Dark/light mode colors
@@ -196,7 +98,7 @@ Edit `tailwind.config.js` and `globals.css` to customize:
 
 Update personal information in:
 
-- `src/app/page.tsx` - Homepage content
+- `public/data/portfolio.json` - Portfolio content
 - `src/app/components/` - Individual components
 - `public/` - Images and resume
 
@@ -236,13 +138,9 @@ npm run build
 npm start
 ```
 
-## 🤝 Contributing
+## Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [dil-ui migration plan](guide/DIL_UI_MIGRATION.md).
 
 ## 📄 License
 

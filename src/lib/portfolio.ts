@@ -1,35 +1,35 @@
-// Utility to load portfolio data
-// Server: read from filesystem to avoid client-only fetch issues
-// Client: fetch from public JSON with no-store to avoid caching stale data
+import type { PortfolioData } from "./portfolio-types";
 
-export const loadPortfolioData = async () => {
+// Utility to load portfolio data
+// Server: reads from the configured store (json, supabase, or custom backend)
+// Client: fetches /api/portfolio with no-store (falling back to /data/portfolio.json)
+
+export const loadPortfolioData = async (): Promise<PortfolioData | null> => {
   try {
     if (typeof window === "undefined") {
-      // Only import fs on the server side
-      const fs = await import("fs/promises");
-      const path = await import("path");
-      const filePath = path.default.join(
-        process.cwd(),
-        "public",
-        "data",
-        "portfolio.json"
-      );
-      const file = await fs.readFile(filePath, "utf-8");
-      return JSON.parse(file);
+      const { readPortfolioDataFromStore } = await import("./portfolio-store");
+      return await readPortfolioDataFromStore();
     }
 
-    const response = await fetch("/data/portfolio.json", { cache: "no-store" });
-    if (!response.ok) {
+    const apiResponse = await fetch("/api/portfolio", { cache: "no-store" });
+    if (apiResponse.ok) {
+      return (await apiResponse.json()) as PortfolioData;
+    }
+
+    const fallbackResponse = await fetch("/data/portfolio.json", {
+      cache: "no-store",
+    });
+    if (!fallbackResponse.ok) {
       throw new Error("Failed to load portfolio data");
     }
-    return await response.json();
+    return (await fallbackResponse.json()) as PortfolioData;
   } catch (error) {
     console.error("Error loading portfolio data:", error);
     return null;
   }
 };
 
-export const savePortfolioData = async (data: any) => {
+export const savePortfolioData = async (data: PortfolioData) => {
   try {
     const response = await fetch("/api/admin/save-data", {
       method: "POST",

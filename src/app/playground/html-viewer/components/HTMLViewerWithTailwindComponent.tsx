@@ -114,7 +114,7 @@ export default function HTMLViewerWithTailwindComponent() {
               </strong>{" "}
               (e.g.,{" "}
               <code className="text-blue-400">
-                class="bg-blue-500 text-white p-4"
+                class=&quot;bg-blue-500 text-white p-4&quot;
               </code>
               )
             </li>

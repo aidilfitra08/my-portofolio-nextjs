@@ -1,5 +1,7 @@
 # Portfolio Admin System - Implementation Summary
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 ## ✅ What's Been Implemented
 
 ### 1. **JSON-Based Data Storage** ✓

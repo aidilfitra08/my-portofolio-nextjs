@@ -1,5 +1,7 @@
 # 📋 Complete Implementation Checklist
 
+> Historical guide. For current setup and environment variables, follow [Start here](guide/START_HERE.md) and the [environment reference](guide/ENV_TEMPLATE.md).
+
 ## ✅ All Files Created & Updated
 
 ### 📄 Documentation (New)

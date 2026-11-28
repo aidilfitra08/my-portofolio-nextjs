@@ -4,28 +4,25 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+const REDIRECT_SECONDS = 10;
+
 const NotFound = () => {
   const router = useRouter();
-  const [countdown, setCountdown] = useState(10);
-  const [mounted, setMounted] = useState(false);
+  const [countdown, setCountdown] = useState(REDIRECT_SECONDS);
 
   useEffect(() => {
-    setMounted(true);
+    let remaining = REDIRECT_SECONDS;
     const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          router.push("/");
-          return 0;
-        }
-        return prev - 1;
-      });
+      remaining -= 1;
+      setCountdown(remaining);
+      if (remaining === 0) {
+        clearInterval(timer);
+        router.push("/");
+      }
     }, 1000);
 
     return () => clearInterval(timer);
   }, [router]);
-
-  if (!mounted) return null;
 
   return (
     <div className="min-h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] text-[#2a2a2a] dark:text-[#e0e0e0] font-mono relative overflow-hidden">

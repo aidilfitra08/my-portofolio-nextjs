@@ -23,26 +23,28 @@ type BingoData = {
 	texts?: string[];
 };
 
-const THEME_STYLES: Record<string, any> = {
-	"retro-terminal": {
-		page: "bg-[#f5f1e8] text-[#2a2a2a] dark:bg-[#0d0d0d] dark:text-[#e0e0e0]",
-		frame:
-			"vintage-card border-2 border-[#2a2a2a] border-opacity-20 dark:border-accent-green dark:border-opacity-20 bg-[#faf8f3] dark:bg-[#1a1a1a]",
-		panel:
-			"border-2 border-[#2a2a2a] border-opacity-20 dark:border-accent-green dark:border-opacity-20 bg-[#fffdf8] dark:bg-[#0a0a0a]",
-		tile:
-			"border-2 border-[#2a2a2a] border-opacity-15 dark:border-accent-green/20 bg-white dark:bg-[#0f0f0f] text-[#2a2a2a] dark:text-[#e0e0e0]",
-		tileHover:
-			"hover:border-accent-green hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_6px_18px_rgba(0,255,65,0.08)]",
-		tileMarked:
-			"bg-accent-green/10 text-[#0d0d0d] border-accent-green shadow-[0_0_0_2px_rgba(0,255,65,0.2)]",
-		tileWinning:
-			"ring-2 ring-[#ffb000] ring-offset-2 ring-offset-[#f5f1e8] dark:ring-offset-[#0d0d0d]",
-		accent: "text-accent-green",
-		muted: "text-[#6b6b6b] dark:text-[#a0a0a0]",
-		overlay: "bg-[#0d0d0d]/88",
-		badge: "bg-accent-green/15 text-accent-green",
-	},
+const RETRO_TERMINAL_STYLES = {
+	page: "bg-[#f5f1e8] text-[#2a2a2a] dark:bg-[#0d0d0d] dark:text-[#e0e0e0]",
+	frame:
+		"vintage-card border-2 border-[#2a2a2a] border-opacity-20 dark:border-accent-green dark:border-opacity-20 bg-[#faf8f3] dark:bg-[#1a1a1a]",
+	panel:
+		"border-2 border-[#2a2a2a] border-opacity-20 dark:border-accent-green dark:border-opacity-20 bg-[#fffdf8] dark:bg-[#0a0a0a]",
+	tile:
+		"border-2 border-[#2a2a2a] border-opacity-15 dark:border-accent-green/20 bg-white dark:bg-[#0f0f0f] text-[#2a2a2a] dark:text-[#e0e0e0]",
+	tileHover:
+		"hover:border-accent-green hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_6px_18px_rgba(0,255,65,0.08)]",
+	tileMarked:
+		"bg-accent-green/10 text-[#0d0d0d] border-accent-green shadow-[0_0_0_2px_rgba(0,255,65,0.2)]",
+	tileWinning:
+		"ring-2 ring-[#ffb000] ring-offset-2 ring-offset-[#f5f1e8] dark:ring-offset-[#0d0d0d]",
+	accent: "text-accent-green",
+	muted: "text-[#6b6b6b] dark:text-[#a0a0a0]",
+	overlay: "bg-[#0d0d0d]/88",
+	badge: "bg-accent-green/15 text-accent-green",
+};
+
+const THEME_STYLES: Partial<Record<string, typeof RETRO_TERMINAL_STYLES>> = {
+	"retro-terminal": RETRO_TERMINAL_STYLES,
 };
 
 const EMPTY_MARKED = Array.from({ length: 25 }, () => false);
@@ -58,16 +60,16 @@ export default function BingoGamePage() {
 	);
 	const [board, setBoard] = useState<string[]>([]);
 	const [marked, setMarked] = useState<boolean[]>(EMPTY_MARKED);
-	const [winningLine, setWinningLine] = useState<number[] | null>(null);
-	const [hasBingo, setHasBingo] = useState(false);
 
 	const bingoConfig = portfolio?.bingo;
 	const activeTheme =
 		BINGO_THEMES.find((theme) => theme.id === selectedThemeId) ??
 		BINGO_THEMES[0];
 	const theme =
-		THEME_STYLES[activeTheme.id] ?? THEME_STYLES[BINGO_THEMES[0].id];
+		THEME_STYLES[activeTheme.id] ?? RETRO_TERMINAL_STYLES;
 	const markedCount = marked.filter(Boolean).length;
+	const winningLine = getWinningLine(marked);
+	const hasBingo = Boolean(winningLine);
 
 	useEffect(() => {
 		let isMounted = true;
@@ -80,6 +82,7 @@ export default function BingoGamePage() {
 			}
 
 			setPortfolio(data);
+			setBoard(buildBingoBoard(data?.bingo?.texts ?? []));
 			setSelectedThemeId(data?.bingo?.defaultThemeId || BINGO_THEMES[0].id);
 			setIsLoading(false);
 		};
@@ -91,17 +94,6 @@ export default function BingoGamePage() {
 		};
 	}, []);
 
-	useEffect(() => {
-		if (!bingoConfig?.texts) {
-			return;
-		}
-
-		setBoard(buildBingoBoard(bingoConfig.texts));
-		setMarked(EMPTY_MARKED);
-		setWinningLine(null);
-		setHasBingo(false);
-	}, [bingoConfig?.texts]);
-
 	const handleTileClick = (index: number) => {
 		if (hasBingo) {
 			return;
@@ -110,10 +102,6 @@ export default function BingoGamePage() {
 		setMarked((current) => {
 			const next = [...current];
 			next[index] = !next[index];
-
-			const line = getWinningLine(next);
-			setWinningLine(line);
-			setHasBingo(Boolean(line));
 
 			return next;
 		});
@@ -124,8 +112,6 @@ export default function BingoGamePage() {
 
 		setBoard(buildBingoBoard(texts));
 		setMarked(EMPTY_MARKED);
-		setWinningLine(null);
-		setHasBingo(false);
 	};
 
 	if (isLoading) {

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import "dil-ui/styles.css";
 import "./globals.css";
 import "simplebar-react/dist/simplebar.min.css";
 // import DynamicFavicon from "./components/DynamicFavicon";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
+import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 config.autoAddCss = false;
 
 const geistSans = Geist({
@@ -41,13 +43,22 @@ export default function RootLayout({
         className={`${geistSans.variable} font-mono antialiased dark:bg-neutral-900 bg-neutral-100`}
       >
         {/* <DynamicFavicon /> */}
-        {children}
+        <PortfolioThemeProvider>{children}</PortfolioThemeProvider>
       </body>
     </html>
   );
 }
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://www.aidildev.space");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   // 🟩 Basic SEO
   title: "AidilDev", // Can be string or { default, template }
   description: "Aidil Personal Portfolio – Full Stack Developer",

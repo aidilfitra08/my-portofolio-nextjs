@@ -17,6 +17,74 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 
+type DelimitedRow = Record<string, string | string[] | undefined>;
+type XmlValue = string | { [key: string]: XmlValue | XmlValue[] };
+
+function parseDelimited(text: string, delimiter?: string): DelimitedRow[] {
+  return Papa.parse<DelimitedRow>(text, {
+    header: true,
+    delimiter,
+    skipEmptyLines: true,
+  }).data;
+}
+
+function parseXML(text: string): XmlValue {
+  const parser = new DOMParser();
+  const xml = parser.parseFromString(text, "text/xml");
+  const parserErrors = xml.getElementsByTagName("parsererror");
+  if (parserErrors.length > 0) {
+    // Browsers render XML diagnostics in different namespaces.
+    const sampleError = parser
+      .parseFromString("<", "text/xml")
+      .getElementsByTagName("parsererror")[0];
+    if (Array.from(parserErrors).some((node) => node.namespaceURI === sampleError?.namespaceURI)) {
+      throw new Error("Invalid XML");
+    }
+  }
+
+  function xmlToJson(element: Element): XmlValue {
+    const children = Array.from(element.children);
+    const textContent = Array.from(element.childNodes)
+      .filter((child) => child.nodeType === Node.TEXT_NODE)
+      .map((child) => child.textContent?.trim() ?? "")
+      .join("");
+    if (textContent && children.length === 0) return textContent;
+
+    const fields: Record<string, XmlValue | XmlValue[]> = Object.create(null);
+    for (const attribute of element.attributes) {
+      fields["@" + attribute.name] = attribute.value;
+    }
+    for (const child of children) {
+      const name = child.nodeName;
+      const value = xmlToJson(child);
+      const previous = fields[name];
+      if (Array.isArray(previous)) {
+        previous.push(value);
+      } else {
+        fields[name] = previous === undefined ? value : [previous, value];
+      }
+    }
+    return fields;
+  }
+
+  return xmlToJson(xml.documentElement);
+}
+
+function jsonToXML(value: unknown): string {
+  function toXML(data: unknown, name: string): string {
+    if (Array.isArray(data)) {
+      return data.map((item: unknown) => toXML(item, name)).join("");
+    }
+
+    const content = typeof data === "object" && data !== null
+      ? Object.entries(data).map(([key, item]) => toXML(item, key)).join("")
+      : String(data).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    return "<" + name + ">" + content + "</" + name + ">";
+  }
+
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + toXML(value, "root");
+}
+
 export default function FileConverter() {
   const [inputFormat, setInputFormat] = useState("csv");
   const [outputFormat, setOutputFormat] = useState("json");
@@ -41,115 +109,18 @@ export default function FileConverter() {
     }
   };
 
-  const parseCSV = (text: any) => {
-    return new Promise((resolve, reject) => {
-      Papa.parse(text, {
-        header: true,
-        skipEmptyLines: true,
-        complete: (results: any) => resolve(results.data),
-        error: (error: any) => reject(error),
-      });
-    });
-  };
-
-  const parseTSV = (text: any) => {
-    return new Promise((resolve, reject) => {
-      Papa.parse(text, {
-        header: true,
-        delimiter: "\t",
-        skipEmptyLines: true,
-        complete: (results: any) => resolve(results.data),
-        error: (error: any) => reject(error),
-      });
-    });
-  };
-
-  const parseXML = (text: any) => {
-    const parser = new DOMParser();
-    const xml = parser.parseFromString(text, "text/xml");
-
-    const xmlToJson = (node: any) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        return node.textContent.trim();
-      }
-
-      const obj: any = {};
-
-      if (node.attributes) {
-        for (let attr of node.attributes) {
-          obj[`@${attr.name}`] = attr.value;
-        }
-      }
-
-      const children: any = Array.from(node.childNodes);
-      const textContent = children
-        .filter((child: any) => child.nodeType === Node.TEXT_NODE)
-        .map((child: any) => child.textContent.trim())
-        .join("");
-
-      if (
-        textContent &&
-        !children.some((child: any) => child.nodeType === Node.ELEMENT_NODE)
-      ) {
-        return textContent;
-      }
-
-      for (let child of children) {
-        if (child.nodeType === Node.ELEMENT_NODE) {
-          const name = child.nodeName;
-          const value = xmlToJson(child);
-
-          if (obj[name]) {
-            if (Array.isArray(obj[name])) {
-              obj[name].push(value);
-            } else {
-              obj[name] = [obj[name], value];
-            }
-          } else {
-            obj[name] = value;
-          }
-        }
-      }
-
-      return obj;
-    };
-
-    return xmlToJson(xml.documentElement);
-  };
-
-  const jsonToXML = (obj: any, rootName = "root") => {
-    const toXML: (data: any, name: any) => string = (data: any, name: any) => {
-      if (Array.isArray(data)) {
-        return data.map((item: any) => toXML(item, name)).join("");
-      }
-
-      if (typeof data === "object" && data !== null) {
-        let xml = `<${name}>`;
-        for (let key in data) {
-          xml += toXML(data[key], key);
-        }
-        xml += `</${name}>`;
-        return xml;
-      }
-
-      return `<${name}>${data}</${name}>`;
-    };
-
-    return `<?xml version="1.0" encoding="UTF-8"?>\n${toXML(obj, rootName)}`;
-  };
-
-  const convert = async () => {
+  const convert = () => {
     try {
       setError("");
-      let data;
+      let data: unknown;
 
       // Parse input
       switch (inputFormat) {
         case "csv":
-          data = await parseCSV(inputData);
+          data = parseDelimited(inputData);
           break;
         case "tsv":
-          data = await parseTSV(inputData);
+          data = parseDelimited(inputData, "\t");
           break;
         case "json":
         case "json-compact":
@@ -169,7 +140,7 @@ export default function FileConverter() {
       }
 
       // Convert to output
-      let result;
+      let result: string | undefined;
       switch (outputFormat) {
         case "json":
           result = JSON.stringify(data, null, 2);
@@ -198,9 +169,11 @@ export default function FileConverter() {
           throw new Error("Unsupported output format");
       }
 
+      if (result === undefined) throw new Error("Input has no value to convert");
       setOutputData(result);
-    } catch (err: any) {
-      setError(`Conversion error: ${err.message}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not convert this input";
+      setError("Conversion error: " + message);
       setOutputData("");
     }
   };

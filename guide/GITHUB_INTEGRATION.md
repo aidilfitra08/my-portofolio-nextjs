@@ -1,5 +1,7 @@
 # GitHub Integration Quick Reference
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 ## Environment Variables Required
 
 ```env

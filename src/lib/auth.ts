@@ -7,10 +7,6 @@ const isDevelopment = process.env.NODE_ENV === "development";
 const DEV_USERNAME = "admin";
 const DEV_PASSWORD = "password";
 
-// Production credentials (from environment variables)
-const PROD_USERNAME = process.env.ADMIN_USERNAME;
-const PROD_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH;
-
 /**
  * Verify credentials based on environment
  * In development: simple username/password check

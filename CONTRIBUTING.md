@@ -5,7 +5,7 @@ Thank you for your interest in contributing to this project! Here are some guide
 ## 🚀 Getting Started
 
 1. Fork the repository
-2. Clone your fork locally
+2. Clone your fork locally and follow the [setup guide](guide/START_HERE.md)
 3. Create a new branch for your feature/fix
 4. Make your changes
 5. Test your changes
@@ -38,8 +38,8 @@ Example: `feat: add dark mode toggle to navigation`
 
 1. Update the README.md if needed
 2. Ensure your code follows the project's style guidelines
-3. Test your changes thoroughly
-4. Write a clear description of your changes
+3. Run the [verification checks](guide/START_HERE.md#verification) and report any baseline failures
+4. Describe the change and include light and dark screenshots for visual updates. Use the [dil-ui migration plan](guide/DIL_UI_MIGRATION.md) for shared UI work.
 
 ## 🐛 Bug Reports
 

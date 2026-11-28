@@ -1,13 +1,29 @@
 import { useState, useRef, useEffect } from "react";
 
 const AI_BASE = process.env.NEXT_PUBLIC_REST_API_URL || "http://localhost:3001";
-const TOKEN_KEY = "user_auth_token";
+const PERSONAL_INFO_KEY = "ai-chat-personal-info";
 
 interface Message {
   id: string;
   text: string;
   sender: "user" | "ai";
   timestamp: Date;
+}
+
+function readHistoryMessage(entry: unknown, index: number): Message | null {
+  if (!entry || typeof entry !== "object" || !("timestamp" in entry)) return null;
+
+  const { timestamp } = entry;
+  if (typeof timestamp !== "string" && typeof timestamp !== "number") return null;
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return {
+    id: "history-" + index,
+    text: "content" in entry && typeof entry.content === "string" ? entry.content : "",
+    sender: "role" in entry && entry.role === "assistant" ? "ai" : "user",
+    timestamp: date,
+  };
 }
 
 interface PersonalInfo {
@@ -35,16 +51,16 @@ interface SpeechRecognition extends EventTarget {
   start(): void;
   stop(): void;
   abort(): void;
-  onaudiostart: ((this: SpeechRecognition, ev: Event) => any) | null;
-  onaudioend: ((this: SpeechRecognition, ev: Event) => any) | null;
-  onend: ((this: SpeechRecognition, ev: Event) => any) | null;
+  onaudiostart: ((this: SpeechRecognition, ev: Event) => void) | null;
+  onaudioend: ((this: SpeechRecognition, ev: Event) => void) | null;
+  onend: ((this: SpeechRecognition, ev: Event) => void) | null;
   onerror:
-    | ((this: SpeechRecognition, ev: SpeechRecognitionErrorEvent) => any)
+    | ((this: SpeechRecognition, ev: SpeechRecognitionErrorEvent) => void)
     | null;
   onresult:
-    | ((this: SpeechRecognition, ev: SpeechRecognitionEvent) => any)
+    | ((this: SpeechRecognition, ev: SpeechRecognitionEvent) => void)
     | null;
-  onstart: ((this: SpeechRecognition, ev: Event) => any) | null;
+  onstart: ((this: SpeechRecognition, ev: Event) => void) | null;
 }
 
 declare global {
@@ -54,7 +70,20 @@ declare global {
   }
 }
 
-export function useChatLogic() {
+function readPersonalInfo(): PersonalInfo {
+  try {
+    const saved = sessionStorage.getItem(PERSONAL_INFO_KEY);
+    const info = saved ? JSON.parse(saved) : null;
+    if (info && typeof info === "object" && !Array.isArray(info)) {
+      return info;
+    }
+  } catch {
+    // A browser that blocks storage can still use the chat.
+  }
+  return {};
+}
+
+export function useChatLogic(token: string) {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
@@ -65,92 +94,72 @@ export function useChatLogic() {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({});
-  const [token, setToken] = useState<string | null>(null);
+  const [personalInfo, setPersonalInfo] = useState(readPersonalInfo);
   const [autoRetrieve, setAutoRetrieve] = useState(true);
   const [retrieveLimit, setRetrieveLimit] = useState(3);
   const [useStreaming, setUseStreaming] = useState(true);
   const [isListening, setIsListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
+  const [Recognition] = useState(
+    () => window.SpeechRecognition || window.webkitSpeechRecognition
+  );
+  const speechSupported = Boolean(Recognition);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
-  // Initialize token from localStorage
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const existing = localStorage.getItem(TOKEN_KEY);
-      setToken(existing);
-    }
-  }, []);
+    if (!Recognition) return;
 
-  // Initialize speech recognition
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
-      setSpeechSupported(!!SpeechRecognition);
+    const recognition = new Recognition();
+    recognitionRef.current = recognition;
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
 
-      if (SpeechRecognition) {
-        recognitionRef.current = new SpeechRecognition();
-        const recognition = recognitionRef.current;
-
-        recognition.continuous = false;
-        recognition.interimResults = true;
-        recognition.lang = "en-US";
-
-        recognition.onstart = () => {
-          setIsListening(true);
-        };
-
-        recognition.onresult = (event: SpeechRecognitionEvent) => {
-          let transcript = "";
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-          }
-          setInput(transcript);
-        };
-
-        recognition.onend = () => {
-          setIsListening(false);
-        };
-
-        recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-          console.error("Speech recognition error:", event.error);
-          setIsListening(false);
-        };
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
       }
-    }
-  }, []);
+      setInput(transcript);
+    };
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      console.error("Speech recognition error:", event.error);
+      setIsListening(false);
+    };
 
-  // Load personal info from session storage
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedPersonalInfo = sessionStorage.getItem("ai-chat-personal-info");
-      if (savedPersonalInfo) {
-        setPersonalInfo(JSON.parse(savedPersonalInfo));
-      }
-    }
-  }, []);
+    return () => {
+      recognition.onstart = null;
+      recognition.onend = null;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognitionRef.current = null;
+      recognition.abort();
+    };
+  }, [Recognition]);
 
   // Load chat history from backend
   useEffect(() => {
+    const controller = new AbortController();
     const loadHistory = async () => {
-      if (!token) return;
       try {
         const response = await fetch(`${AI_BASE}/ai/history`, {
           method: "GET",
+          signal: controller.signal,
           headers: { Authorization: `Bearer ${token}` },
         });
         if (response.ok) {
-          const data = await response.json();
-          if (data.history && Array.isArray(data.history)) {
-            const historyMessages: Message[] = data.history.map(
-              (msg: any, idx: number) => ({
-                id: `history-${idx}`,
-                text: msg.content || "",
-                sender: msg.role === "assistant" ? "ai" : "user",
-                timestamp: new Date(msg.timestamp),
-              })
-            );
+          const data: unknown = await response.json();
+          if (
+            !controller.signal.aborted &&
+            data &&
+            typeof data === "object" &&
+            "history" in data &&
+            Array.isArray(data.history)
+          ) {
+            const historyMessages = data.history
+              .map(readHistoryMessage)
+              .filter((message) => message !== null);
             setMessages(
               historyMessages.length > 0
                 ? historyMessages
@@ -166,19 +175,18 @@ export function useChatLogic() {
           }
         }
       } catch (e) {
-        console.error("Failed to load history:", e);
+        if (!controller.signal.aborted) console.error("Failed to load history:", e);
       }
     };
-    loadHistory();
+    void loadHistory();
+    return () => controller.abort();
   }, [token]);
 
-  // Save personal info to session storage
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem(
-        "ai-chat-personal-info",
-        JSON.stringify(personalInfo)
-      );
+    try {
+      sessionStorage.setItem(PERSONAL_INFO_KEY, JSON.stringify(personalInfo));
+    } catch {
+      // Keep personal info in memory if browser storage is unavailable.
     }
   }, [personalInfo]);
 
@@ -318,10 +326,6 @@ export function useChatLogic() {
 
   const sendMessage = async () => {
     if (!input.trim() || isLoading) return;
-    if (!token) {
-      alert("You must be authenticated to chat.");
-      return;
-    }
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -422,7 +426,7 @@ export function useChatLogic() {
                         return updated;
                       });
                     }
-                  } catch (e) {
+                  } catch {
                     continue;
                   }
                 }
@@ -487,7 +491,6 @@ export function useChatLogic() {
   };
 
   const clearHistory = async () => {
-    if (!token) return;
     try {
       const res = await fetch(`${AI_BASE}/ai/history`, {
         method: "DELETE",
@@ -505,13 +508,6 @@ export function useChatLogic() {
       }
     } catch (e) {
       console.error("Failed to clear history", e);
-    }
-  };
-
-  const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("user_auth_token");
-      window.location.reload();
     }
   };
 
@@ -542,7 +538,6 @@ export function useChatLogic() {
     setInput,
     isLoading,
     personalInfo,
-    token,
     autoRetrieve,
     setAutoRetrieve,
     retrieveLimit,
@@ -553,7 +548,6 @@ export function useChatLogic() {
     speechSupported,
     sendMessage,
     clearHistory,
-    handleLogout,
     toggleListening,
     handleKeyPress,
   };

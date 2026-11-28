@@ -1,5 +1,7 @@
 # Vercel Deployment Setup Guide
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 This portfolio is configured to work seamlessly with Vercel's deployment platform using GitHub integration for data persistence.
 
 ## 🚀 Quick Setup

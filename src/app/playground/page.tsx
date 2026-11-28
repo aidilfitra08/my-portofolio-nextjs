@@ -5,7 +5,6 @@ import {
   faImage,
   faGlobe,
   faSquare,
-  faCode,
   faRobot,
   faComments,
   faFileCode,
@@ -18,7 +17,7 @@ import {
   faLock,
   faBorderAll,
 } from "@fortawesome/free-solid-svg-icons";
-import { HoloHelp } from "../components/HoloHelpComponent";
+import { HoloHelp } from "@/components/shared/HoloHelp";
 
 const playgroundLinks = [
   { name: "Clock Playground", url: "/playground/clock", icon: faClock },
@@ -29,7 +28,6 @@ const playgroundLinks = [
     url: "/playground/trial-input-box",
     icon: faSquare,
   },
-  // { name: "VSCode Clone", url: "/playground/vscode-clone", icon: faCode },
   {
     name: "Simple Ai Agent",
     url: "/playground/simple-ai-agent",

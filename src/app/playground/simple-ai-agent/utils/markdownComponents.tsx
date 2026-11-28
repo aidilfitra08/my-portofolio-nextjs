@@ -1,5 +1,13 @@
-export const markdownComponents = {
-  code: ({ className, children, ...props }: any) => {
+import type { Components } from "react-markdown";
+
+function htmlProps<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
+  const attributes = { ...props };
+  delete attributes.node;
+  return attributes;
+}
+
+export const markdownComponents: Components = {
+  code: ({ className, children, ...props }) => {
     const match = /language-(\w+)/.exec(className || "");
     const isInline = !match;
 
@@ -7,7 +15,7 @@ export const markdownComponents = {
       return (
         <code
           className="bg-neutral-100 dark:bg-neutral-800 px-1 py-0.5 rounded-sm text-sm font-mono text-[#ff6b6b] dark:text-[#ff6b6b]"
-          {...props}
+          {...htmlProps(props)}
         >
           {children}
         </code>
@@ -15,105 +23,105 @@ export const markdownComponents = {
     }
 
     return (
-      <code className={className} {...props}>
+      <code className={className} {...htmlProps(props)}>
         {children}
       </code>
     );
   },
-  pre: ({ children, ...props }: any) => (
+  pre: ({ children, ...props }) => (
     <pre
       className="bg-neutral-900 dark:bg-neutral-800 rounded-lg p-4 overflow-x-auto my-3 border-2 border-neutral-700 dark:border-accent-green"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </pre>
   ),
-  blockquote: ({ children, ...props }: any) => (
+  blockquote: ({ children, ...props }) => (
     <blockquote
       className="border-l-4 border-accent-green pl-4 py-2 my-3 bg-neutral-50 dark:bg-accent-green/10 italic"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </blockquote>
   ),
-  h1: ({ children, ...props }: any) => (
+  h1: ({ children, ...props }) => (
     <h1
       className="text-xl font-bold mb-3 mt-4 text-neutral-900 dark:text-[#e0e0e0]"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </h1>
   ),
-  h2: ({ children, ...props }: any) => (
+  h2: ({ children, ...props }) => (
     <h2
       className="text-lg font-bold mb-2 mt-3 text-neutral-900 dark:text-[#e0e0e0]"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </h2>
   ),
-  h3: ({ children, ...props }: any) => (
+  h3: ({ children, ...props }) => (
     <h3
       className="text-base font-bold mb-2 mt-3 text-neutral-900 dark:text-[#e0e0e0]"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </h3>
   ),
-  ul: ({ children, ...props }: any) => (
-    <ul className="list-disc pl-6 my-2 space-y-1" {...props}>
+  ul: ({ children, ...props }) => (
+    <ul className="list-disc pl-6 my-2 space-y-1" {...htmlProps(props)}>
       {children}
     </ul>
   ),
-  ol: ({ children, ...props }: any) => (
-    <ol className="list-decimal pl-6 my-2 space-y-1" {...props}>
+  ol: ({ children, ...props }) => (
+    <ol className="list-decimal pl-6 my-2 space-y-1" {...htmlProps(props)}>
       {children}
     </ol>
   ),
-  li: ({ children, ...props }: any) => (
-    <li className="mb-1" {...props}>
+  li: ({ children, ...props }) => (
+    <li className="mb-1" {...htmlProps(props)}>
       {children}
     </li>
   ),
-  table: ({ children, ...props }: any) => (
+  table: ({ children, ...props }) => (
     <div className="overflow-x-auto my-3">
       <table
         className="min-w-full border-2 border-neutral-300 dark:border-neutral-700"
-        {...props}
+        {...htmlProps(props)}
       >
         {children}
       </table>
     </div>
   ),
-  th: ({ children, ...props }: any) => (
+  th: ({ children, ...props }) => (
     <th
       className="border border-neutral-300 dark:border-neutral-700 px-3 py-2 bg-neutral-100 dark:bg-neutral-800 font-semibold text-left"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </th>
   ),
-  td: ({ children, ...props }: any) => (
+  td: ({ children, ...props }) => (
     <td
       className="border border-neutral-300 dark:border-neutral-700 px-3 py-2"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </td>
   ),
-  a: ({ children, href, ...props }: any) => (
+  a: ({ children, href, ...props }) => (
     <a
       href={href}
       className="text-accent-green dark:text-accent-green hover:text-[#00ff41] dark:hover:text-[#00ff41] underline"
       target="_blank"
       rel="noopener noreferrer"
-      {...props}
+      {...htmlProps(props)}
     >
       {children}
     </a>
   ),
-  p: ({ children, ...props }: any) => (
-    <p className="mb-2 leading-relaxed" {...props}>
+  p: ({ children, ...props }) => (
+    <p className="mb-2 leading-relaxed" {...htmlProps(props)}>
       {children}
     </p>
   ),

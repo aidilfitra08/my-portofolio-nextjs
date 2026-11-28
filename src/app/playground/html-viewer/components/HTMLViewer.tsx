@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import TwoPanelResizable from "@/app/components/resizable/TwoPanelResizable";
+import TwoPanelResizable from "@/components/shared/TwoPanelResizable";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,

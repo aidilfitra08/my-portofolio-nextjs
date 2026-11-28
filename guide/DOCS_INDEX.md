@@ -1,5 +1,7 @@
 # 📖 All Documentation Files - Quick Navigation
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 ## 🚀 START HERE
 
 ### **[START_HERE.md](./START_HERE.md)** ⭐ READ THIS FIRST!

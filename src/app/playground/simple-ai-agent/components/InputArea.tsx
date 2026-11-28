@@ -14,12 +14,6 @@ interface InputAreaProps {
   speechSupported: boolean;
   isListening: boolean;
   onToggleListening: () => void;
-  useStreaming: boolean;
-  onStreamingChange: (value: boolean) => void;
-  autoRetrieve: boolean;
-  onAutoRetrieveChange: (value: boolean) => void;
-  retrieveLimit: number;
-  onRetrieveLimitChange: (value: number) => void;
   onKeyPress: (e: React.KeyboardEvent) => void;
 }
 
@@ -31,12 +25,6 @@ export default function InputArea({
   speechSupported,
   isListening,
   onToggleListening,
-  useStreaming,
-  onStreamingChange,
-  autoRetrieve,
-  onAutoRetrieveChange,
-  retrieveLimit,
-  onRetrieveLimitChange,
   onKeyPress,
 }: InputAreaProps) {
   return (
@@ -107,39 +95,6 @@ export default function InputArea({
               </>
             )}
           </div>
-
-          {/* Chat Options - Commented for now, uncomment when needed */}
-          {/* <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-            <label className="flex items-center gap-2 text-xs font-mono text-neutral-700 dark:text-[#999]">
-              <input
-                type="checkbox"
-                checked={useStreaming}
-                onChange={(e) => onStreamingChange(e.target.checked)}
-              />
-              STREAMING
-            </label>
-            <label className="flex items-center gap-2 text-xs font-mono text-neutral-700 dark:text-[#999]">
-              <input
-                type="checkbox"
-                checked={autoRetrieve}
-                onChange={(e) => onAutoRetrieveChange(e.target.checked)}
-              />
-              AUTO_RETRIEVE
-            </label>
-            <label className="flex items-center gap-2 text-xs font-mono text-neutral-700 dark:text-[#999]">
-              LIMIT
-              <input
-                type="number"
-                min={1}
-                max={10}
-                value={retrieveLimit}
-                onChange={(e) =>
-                  onRetrieveLimitChange(parseInt(e.target.value) || 3)
-                }
-                className="w-16 px-2 py-1 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] font-mono text-xs focus:outline-none"
-              />
-            </label>
-          </div> */}
 
           {/* Corner decorations */}
           <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />

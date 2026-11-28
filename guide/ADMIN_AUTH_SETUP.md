@@ -1,5 +1,7 @@
 # Admin Authentication Setup
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 This portfolio uses environment-based authentication for secure access to the admin panel.
 
 ## Development Mode

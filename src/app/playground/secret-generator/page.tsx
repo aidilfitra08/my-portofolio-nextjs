@@ -1,15 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowLeft,
-  faCopy,
-  faCheck,
-  faEye,
-  faEyeSlash,
-  faRotate,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import SecretCard from "./components/SecretCard";
 
@@ -24,13 +17,14 @@ interface Secret {
   value: string;
   length: number;
   isVisible: boolean;
-  copiedAt?: number;
+  copyId?: number;
 }
 
 export default function SecretGeneratorPage() {
   const [secrets, setSecrets] = useState<Secret[]>([]);
   const [secretType, setSecretType] = useState<Secret["type"]>("api-key");
   const [length, setLength] = useState(32);
+  const copySequence = useRef(0);
 
   const generateSecret = (
     type: Secret["type"],
@@ -79,19 +73,28 @@ export default function SecretGeneratorPage() {
     );
   };
 
-  const handleCopy = (id: string) => {
-    const secret = secrets.find((s) => s.id === id);
-    if (secret) {
-      navigator.clipboard.writeText(secret.value);
-      setSecrets((prev) =>
-        prev.map((s) => (s.id === id ? { ...s, copiedAt: Date.now() } : s))
-      );
-      setTimeout(() => {
-        setSecrets((prev) =>
-          prev.map((s) => (s.id === id ? { ...s, copiedAt: undefined } : s))
-        );
-      }, 2000);
+  const handleCopy = async (id: string) => {
+    const secret = secrets.find((item) => item.id === id);
+    if (!secret) return;
+
+    try {
+      await navigator.clipboard.writeText(secret.value);
+    } catch (error) {
+      console.error("Failed to copy the secret:", error);
+      return;
     }
+
+    const copyId = ++copySequence.current;
+    setSecrets((current) => current.map((item) =>
+      item.id === id && item.value === secret.value ? { ...item, copyId } : item
+    ));
+    setTimeout(() => {
+      setSecrets((current) => current.map((item) =>
+        item.id === id && item.copyId === copyId
+          ? { ...item, copyId: undefined }
+          : item
+      ));
+    }, 2000);
   };
 
   const handleRegenerate = (id: string) => {
@@ -104,7 +107,7 @@ export default function SecretGeneratorPage() {
                 ...s,
                 value: generateSecret(s.type, s.length),
                 isVisible: false,
-                copiedAt: undefined,
+                copyId: undefined,
               }
             : s
         )

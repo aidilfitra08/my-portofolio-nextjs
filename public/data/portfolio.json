@@ -2,8 +2,8 @@
   "header": {
     "greeting": "Hello,",
     "name": "Aidil",
-    "title": "Software Engineer",
-    "description": "Software Engineer focused on building scalable backend systems, event-driven workflows, and modern web applications.",
+    "title": "Backend Software Engineer",
+    "description": "Backend software engineer building Java and Spring Boot microservices and REST APIs in enterprise banking. Brings earlier Go backend and full-stack experience, with strengths in SQL optimization, asynchronous services, and observability.",
     "location": "Indonesia",
     "cvUrl": "/data/cv.pdf"
   },
@@ -11,12 +11,10 @@
     {
       "category": "Backend",
       "items": [
-        "Node.js",
-        "Golang",
-        "CodeIgniter",
-        "Express.js",
-        "Java",
-        "Laravel",
+        "Java (Spring Boot)",
+        "Go (Gin, Fiber)",
+        "Node.js (Express.js)",
+        "Laravel (PHP)",
         "Python (FastAPI)"
       ],
       "color": "text-accent-green",
@@ -25,7 +23,13 @@
     },
     {
       "category": "Frontend",
-      "items": ["React.js", "Next.js", "Flutter", "TypeScript"],
+      "items": [
+        "React.js",
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Flutter"
+      ],
       "color": "text-[#00d9ff]",
       "bgColor": "bg-[#00d9ff]",
       "icon": "faCode"
@@ -33,11 +37,11 @@
     {
       "category": "Database",
       "items": [
+        "PostgreSQL",
         "MySQL",
         "MongoDB",
-        "PostgreSQL",
         "Redis",
-        "Vector Database: Qdrant"
+        "RabbitMQ"
       ],
       "color": "text-[#ffb000]",
       "bgColor": "bg-[#ffb000]",
@@ -45,7 +49,15 @@
     },
     {
       "category": "Tools",
-      "items": ["Git", "Docker", "AWS", "Vercel", "n8n"],
+      "items": [
+        "Docker",
+        "AWS",
+        "Argo CD",
+        "Prometheus & Grafana",
+        "Loki & Tempo",
+        "Git",
+        "Postman"
+      ],
       "color": "text-[#ff6b6b]",
       "bgColor": "bg-[#ff6b6b]",
       "icon": "faTools"
@@ -53,10 +65,11 @@
     {
       "category": "Others",
       "items": [
-        "RabbitMQ",
         "Microservices",
-        "Security: JWT, OAuth, API security basics",
-        "LLMs API"
+        "Distributed Systems",
+        "SQL Optimization",
+        "CI/CD & Observability",
+        "REST APIs & RBAC"
       ],
       "color": "text-[#bd93f9]",
       "bgColor": "bg-[#bd93f9]",
@@ -73,43 +86,78 @@
   },
   "experience": [
     {
-      "title": "Back End Developer Intern",
-      "company": "Vocasia",
-      "location": "Indonesia",
-      "startDate": "Feb 2022",
-      "endDate": "July 2022",
+      "title": "Backend Developer, CIPTA IT Developer Program (Contract)",
+      "company": "PT Bank CIMB Niaga Tbk",
+      "location": "Jakarta, Indonesia",
+      "startDate": "Mar 2026",
+      "endDate": "Present",
       "responsibilities": [
-        "Developed and integrated 15 new APIs for Vocasia's website and mobile applications using CodeIgniter 4 and MySQL",
-        "Resolved frontend API fetching issues for both React.js (web) and Flutter (mobile) applications",
-        "Debugged and fixed existing APIs, ensuring seamless functionality across platforms",
-        "Collaborated with the frontend team to ensure smooth integration between backend and frontend systems"
+        "Develop Java and Spring Boot microservices and REST APIs for internal HR workflows, including employee performance assessments and bonus-related processes.",
+        "Work with MySQL queries and stored procedures, investigating join logic, pagination, data consistency, and query performance for HR reporting workflows.",
+        "Support employee relations and sanction-related modules, troubleshooting API access, role-based access control, and integration issues.",
+        "Collaborate with frontend, QA, DevOps, and business stakeholders on feature delivery, production issue analysis, and cross-service integration.",
+        "Contribute to CI/CD and Argo CD deployment troubleshooting for internal services."
       ]
     },
     {
-      "title": "Fullstack Developer",
-      "company": "Peepl (PT. ASI Asia Pacific)",
+      "title": "Full-stack Engineer (Contract)",
+      "company": "ASI Asia Pacific (Peepl)",
       "location": "Jakarta, Indonesia",
-      "startDate": "June 2025",
-      "endDate": "present",
+      "startDate": "Jun 2025",
+      "endDate": "Feb 2026",
       "responsibilities": [
-        "Led the redesign and delivery of v2 internal collaboration platform (Next.js) used by multiple internal teams, improving performance, responsiveness, and usability.",
-        "Decoupled a Laravel monolith into a standalone REST API, enabling independent scaling, clearer service boundaries, and easier future feature expansion.",
-        "Architected and optimized backend systems using Laravel, Go, Redis, RabbitMQ, and PostgreSQL, supporting asynchronous processing and cross-system data synchronization.",
-        "Designed and maintained microservice-based integrations, including an automated report generation service to reduce manual operational workflows.",
-        "Built an AI-powered assistant that allows internal users to retrieve assessor-graded candidate reports using natural language queries.",
-        "Mentored 2 Full-Stack Developer interns, leading architecture decisions, code reviews, and production delivery."
+        "Contributed to the redevelopment of a collaboration platform, helping evolve a Laravel monolith toward REST-based services and a Next.js/React application.",
+        "Reduced a Go API's response time from approximately 700 ms to 100-200 ms through backend optimization.",
+        "Developed Go backend services using PostgreSQL and RabbitMQ, and supported asynchronous workflows and report generation with Redis and Laravel Jobs.",
+        "Implemented and supported service monitoring, logging, and distributed tracing using Prometheus, Grafana, Tempo, and Loki.",
+        "Contributed to an AI assistant for assessor-report retrieval and mentored two interns over approximately three months."
+      ]
+    },
+    {
+      "title": "Freelance Web Developer",
+      "company": "Self-employed",
+      "location": "Indonesia",
+      "startDate": "Aug 2024",
+      "endDate": "May 2025",
+      "responsibilities": [
+        "Developed a full-stack e-commerce platform using Next.js and PostgreSQL for a local business.",
+        "Integrated third-party APIs and implemented secure data handling between frontend and backend systems.",
+        "Collaborated directly with clients to gather requirements, propose technical solutions, and deliver projects on schedule."
+      ]
+    },
+    {
+      "title": "Back End Developer Intern",
+      "company": "Vocasia",
+      "location": "Jakarta, Indonesia",
+      "startDate": "Feb 2022",
+      "endDate": "Jul 2022",
+      "responsibilities": [
+        "Developed and integrated 15+ REST APIs, improving response time and enabling seamless communication between web (React.js) and mobile (Flutter) applications.",
+        "Resolved frontend API integration issues and debugged production bugs to ensure cross-platform stability.",
+        "Collaborated closely with frontend engineers to optimize API structure and data contracts."
       ]
     }
   ],
   "projects": [
     {
+      "name": "dil-ui — React UI Component Library",
+      "tech": "React, TypeScript, Vite, Tailwind CSS v4",
+      "description": "Published dil-ui, a reusable React component library built with TypeScript and Vite, featuring configurable theme presets and Tailwind CSS v4 integration.",
+      "github": "https://github.com/aidilfitra08/dil-ui",
+      "live": "https://www.npmjs.com/package/dil-ui",
+      "image": "",
+      "images": [],
+      "visible": true
+    },
+    {
       "name": "DigimaLearn (Learning Management System)",
-      "tech": "React.js, Javascript, PosgreSQL, Express.js, AWS, Alibaba Cloud",
-      "description": "Final year project about Learning Management System for digital marketing training. This project aims to develop digital marketing for Universitas Padjadjaran students.",
+      "tech": "Node.js, Express.js, React.js, Redux, PostgreSQL, Tailwind CSS, AWS, Alibaba Cloud",
+      "description": "University-level digital marketing Learning Management System built as a final-year project for Padjadjaran University, with RESTful APIs and relational schema supporting courses, video modules, quizzes, scheduling, discussion forums, and video conferencing.",
       "github": "https://github.com/aidilfitra08/lms-front-end",
       "live": "http://digimalearn.online",
       "image": "/lms.png",
-      "images": ["/lms.png"]
+      "images": ["/lms.png"],
+      "visible": true
     },
     {
       "name": "Vitour",
@@ -117,7 +165,8 @@
       "description": "Virtual tour web application that allows users to explore tourist destinations virtually. The user can navigate 360-degree views of various locations, providing an immersive experience from the comfort of their homes. Also includes features such as destination information, user reviews, booking options for real-life visits, and merchandise marketplace.",
       "github": "https://github.com/aidilfitra08/Vitour-web-main",
       "live": "https://vitour-web-main.vercel.app/",
-      "image": "/project/vitour.png"
+      "image": "/project/vitour.png",
+      "visible": true
     },
     {
       "name": "API Gateway Service",
@@ -134,7 +183,8 @@
       "description": "Backend service for managing orders and customer data. Includes features such as order tracking, customer profiles, and reporting.",
       "github": "https://github.com/aidilfitra08/client-order-backend",
       "live": "#",
-      "image": ""
+      "image": "",
+      "visible": true
     },
     {
       "name": "RSVP Form",
@@ -142,12 +192,13 @@
       "description": "A simple and elegant RSVP form for events, built with Next.js and TypeScript. It features a responsive design using Tailwind CSS and stores responses in Google Spreadsheets via the Google Sheets API.",
       "github": "https://github.com/aidilfitra08/rsvp-form",
       "live": "https://rsvp-form-orpin.vercel.app",
-      "image": "/project/rsvp.png"
+      "image": "/project/rsvp.png",
+      "visible": true
     },
     {
       "name": "Streamline",
-      "tech": "Laravel, Next.js, RabbitMQ, Event-Driven Architecture, Microservices, Stateless API",
-      "description": "Internal assessment platform for managing assessor workflows, automated grading, and report generation. Built using Laravel, Next.js, and RabbitMQ with a microservice-oriented architecture. (NDA-protected project at Peepl)",
+      "tech": "Laravel, Go, Next.js, RabbitMQ, Redis, PostgreSQL, Prometheus, Grafana",
+      "description": "Internal collaboration and assessment platform for managing assessor workflows, asynchronous report generation, and natural-language report retrieval. Built using Laravel, Go, Next.js, RabbitMQ, and Redis. (NDA-protected project at Peepl)",
       "github": "#",
       "live": "#",
       "image": "",

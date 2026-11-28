@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFileSync } from "fs";
 import { join } from "path";
 import { execSync } from "child_process";
+import {
+  getPortfolioDataSource,
+  writePortfolioDataToRemoteStore,
+} from "@/lib/portfolio-store";
+import type { PortfolioData } from "@/lib/portfolio-types";
 
 // Verify admin token
 function verifyToken(request: NextRequest): boolean {
@@ -22,7 +27,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const data = await request.json();
+    const data = (await request.json()) as PortfolioData;
+    const dataSource = getPortfolioDataSource();
+
+    if (dataSource === "supabase" || dataSource === "backend") {
+      const result = await writePortfolioDataToRemoteStore(data);
+      return NextResponse.json({
+        success: true,
+        message: result.message,
+        platform: result.source,
+      });
+    }
+
     const filePath = "public/data/portfolio.json";
 
     if (isVercel) {

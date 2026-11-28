@@ -6,16 +6,16 @@ import {
   faTerminal,
   faShieldHalved,
 } from "@fortawesome/free-solid-svg-icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/hooks/useHydrated";
+
+function BrowserTime() {
+  const [currentTime] = useState(() => new Date().toLocaleTimeString());
+  return currentTime;
+}
 
 export default function RickRolled() {
-  const [currentTime, setCurrentTime] = useState("");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    setCurrentTime(new Date().toLocaleTimeString());
-  }, []);
+  const hydrated = useHydrated();
   return (
     <div className="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
       {/* Scanlines effect */}
@@ -99,8 +99,8 @@ export default function RickRolled() {
                 Looking for credentials? 🔐
               </p>
               <p className="dark:text-[#c0c0c0] text-gray-700 leading-relaxed">
-                You've triggered our security system. But don't worry, we
-                appreciate your curiosity. Here's a classic for your trouble...
+                You&apos;ve triggered our security system. But don&apos;t worry, we
+                appreciate your curiosity. Here&apos;s a classic for your trouble...
               </p>
             </div>
 
@@ -121,7 +121,7 @@ export default function RickRolled() {
 
             {/* Video embed */}
             <div className="border-2 border-[#ff6b6b] rounded-lg overflow-hidden shadow-lg">
-              {mounted && (
+              {hydrated && (
                 <iframe
                   width="100%"
                   height="400"
@@ -139,7 +139,7 @@ export default function RickRolled() {
             <div className="flex items-center justify-between pt-6 border-t border-[#ff6b6b] border-opacity-30">
               <div className="text-sm text-[#999] font-mono">
                 <span className="text-[#ff6b6b]">[!]</span> Incident logged at{" "}
-                {mounted ? currentTime : "Loading..."}
+                {hydrated ? <BrowserTime /> : "Loading..."}
               </div>
               <div className="text-sm text-accent-green font-mono animate-pulse">
                 System Status: TROLLED ✓

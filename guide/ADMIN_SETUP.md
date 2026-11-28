@@ -1,5 +1,7 @@
 # Portfolio Admin Panel Setup Guide
 
+> Historical guide. For current setup and environment variables, follow [Start here](START_HERE.md) and the [environment reference](ENV_TEMPLATE.md).
+
 ## Overview
 
 This admin panel allows you to edit your portfolio data without touching the code. All data is stored in JSON files and can be automatically committed to Git.

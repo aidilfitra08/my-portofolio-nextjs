@@ -1,3 +1,4 @@
+import { compare } from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -6,15 +7,24 @@ import { NextRequest, NextResponse } from "next/server";
  */
 export async function POST(request: NextRequest) {
   try {
-    const { username, password } = await request.json();
-
-    if (!username || !password) {
+    const credentials: unknown = await request.json().catch(() => null);
+    if (
+      !credentials ||
+      typeof credentials !== "object" ||
+      !("username" in credentials) ||
+      typeof credentials.username !== "string" ||
+      !credentials.username ||
+      !("password" in credentials) ||
+      typeof credentials.password !== "string" ||
+      !credentials.password
+    ) {
       return NextResponse.json(
         { valid: false, error: "Missing credentials" },
         { status: 400 }
       );
     }
 
+    const { username, password } = credentials;
     const ADMIN_USERNAME = process.env.ADMIN_USERNAME;
     const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH;
 
@@ -33,24 +43,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ valid: false });
     }
 
-    // Use bcrypt to compare passwords
     try {
-      const bcrypt = require("bcryptjs");
-      const isValid = await bcrypt.compare(password, ADMIN_PASSWORD_HASH);
-
+      const isValid = await compare(password, ADMIN_PASSWORD_HASH);
       return NextResponse.json({ valid: isValid });
-    } catch (error: any) {
-      if (error.code === "MODULE_NOT_FOUND") {
-        console.error(
-          "bcryptjs is not installed. Please run: npm install bcryptjs"
-        );
-        // Fallback to direct comparison (NOT SECURE - only for initial setup)
-        const isValid = password === ADMIN_PASSWORD_HASH;
-        console.warn(
-          "WARNING: Using direct password comparison. Install bcryptjs for production!"
-        );
-        return NextResponse.json({ valid: isValid });
-      }
+    } catch (error) {
       console.error("Password verification error:", error);
       return NextResponse.json(
         { valid: false, error: "Verification failed" },

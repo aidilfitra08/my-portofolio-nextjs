@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import VSCodeActivityBar from "../../components/vscode/VSCodeActivityBar";
-import VSCodeSidebar from "../../components/vscode/VSCodeSidebar";
-import VSCodeEditor from "../../components/vscode/VSCodeEditor-new";
-import VSCodeSearchPanel from "../../components/vscode/VSCodeSearchPanel";
+import VSCodeActivityBar from "./components/VSCodeActivityBar";
+import VSCodeSidebar from "./components/VSCodeSidebar";
+import VSCodeEditor from "./components/VSCodeEditor";
+import VSCodeSearchPanel from "./components/VSCodeSearchPanel";
 
 // Mock file structure
 const mockFileStructure = [
@@ -576,7 +576,7 @@ export default function VSCodePage() {
 
   // Get current file content (either modified or original)
   const getCurrentFileContent = (file: FileItem) => {
-    return fileContents[file.name] || file.content || "";
+    return fileContents[file.name] ?? file.content ?? "";
   };
 
   // Update selected file with current content

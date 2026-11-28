@@ -119,8 +119,8 @@ export async function DELETE(request: NextRequest) {
           message: "Image deleted successfully",
           platform: "local",
         });
-      } catch (error: any) {
-        if (error.code === "ENOENT") {
+      } catch (error) {
+        if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") {
           return NextResponse.json({
             success: true,
             message: "Image already deleted or doesn't exist",

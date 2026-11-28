@@ -3,16 +3,10 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
+import { Button, IconButton, Input, Label } from "dil-ui";
 import AccordionItem from "./AccordionItem";
 
-interface Experience {
-  title: string;
-  company: string;
-  location: string;
-  startDate: string;
-  endDate: string;
-  responsibilities: string[];
-}
+import type { Experience } from "@/lib/portfolio-types";
 
 interface EditExperienceProps {
   data: Experience[];
@@ -24,6 +18,7 @@ export default function EditExperience({
   onChange,
 }: EditExperienceProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
+  const [draftByExp, setDraftByExp] = useState<Record<number, string>>({});
 
   const handleAddExperience = () => {
     const newExperience: Experience = {
@@ -41,29 +36,39 @@ export default function EditExperience({
     onChange(data.filter((_, i) => i !== index));
   };
 
-  const handleFieldChange = (index: number, field: string, value: any) => {
+  const handleFieldChange = (
+    index: number,
+    field: Exclude<keyof Experience, "responsibilities">,
+    value: string
+  ) => {
     const updated = [...data];
-    (updated[index] as any)[field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     onChange(updated);
   };
 
-  const handleAddResponsibility = (
-    expIndex: number,
-    responsibility: string
-  ) => {
+  const handleAddResponsibility = (expIndex: number) => {
+    const raw = draftByExp[expIndex] ?? "";
+    const trimmed = raw.trim();
+    if (!trimmed) return;
     const updated = [...data];
-    if (
-      responsibility.trim() &&
-      !updated[expIndex].responsibilities.includes(responsibility)
-    ) {
-      updated[expIndex].responsibilities.push(responsibility);
+    if (!updated[expIndex].responsibilities.includes(trimmed)) {
+      updated[expIndex] = {
+        ...updated[expIndex],
+        responsibilities: [...updated[expIndex].responsibilities, trimmed],
+      };
       onChange(updated);
     }
+    setDraftByExp((prev) => ({ ...prev, [expIndex]: "" }));
   };
 
   const handleRemoveResponsibility = (expIndex: number, respIndex: number) => {
     const updated = [...data];
-    updated[expIndex].responsibilities.splice(respIndex, 1);
+    updated[expIndex] = {
+      ...updated[expIndex],
+      responsibilities: updated[expIndex].responsibilities.filter(
+        (_, index) => index !== respIndex
+      ),
+    };
     onChange(updated);
   };
 
@@ -71,7 +76,9 @@ export default function EditExperience({
     <div>
       <div className="flex items-center gap-3 mb-6">
         <FontAwesomeIcon icon={faEdit} className="text-[#ffb000] text-xl" />
-        <h2 className="text-2xl font-bold text-[#ffb000]">Edit Experience</h2>
+        <h2 className="text-2xl font-bold text-[#b45309] dark:text-[#ffb000]">
+          Edit Experience
+        </h2>
       </div>
 
       <div className="space-y-4 mb-6">
@@ -84,146 +91,180 @@ export default function EditExperience({
             }
             onDelete={() => handleRemoveExperience(index)}
             borderColor="border-[#ffb000]"
-            hoverBgColor="hover:bg-neutral-300 dark:hover:bg-neutral-800"
             header={
-              <div className="text-left">
-                <p className="font-bold text-[#00d9ff]">{exp.title}</p>
-              </div>
+              <span className="font-bold text-[#0086a8] dark:text-[#00d9ff]">
+                {exp.title}
+              </span>
             }
             subtitle={exp.company}
-            showChevron={false}
           >
             <div className="space-y-4">
               {/* Title */}
-              <div>
-                <label className="text-xs font-bold text-[#00d9ff]">
+              <div className="space-y-1">
+                <Label
+                  htmlFor={`exp-title-${index}`}
+                  className="text-xs font-bold text-[#0086a8] dark:text-[#00d9ff]"
+                >
                   Job Title
-                </label>
-                <input
+                </Label>
+                <Input
+                  id={`exp-title-${index}`}
                   type="text"
                   value={exp.title}
                   onChange={(e) =>
                     handleFieldChange(index, "title", e.target.value)
                   }
-                  className="w-full mt-1 px-3 py-1 text-sm bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-[#00d9ff]"
+                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
                 />
               </div>
 
               {/* Company */}
-              <div>
-                <label className="text-xs font-bold text-accent-green">
+              <div className="space-y-1">
+                <Label
+                  htmlFor={`exp-company-${index}`}
+                  className="text-xs font-bold text-accent-green"
+                >
                   Company
-                </label>
-                <input
+                </Label>
+                <Input
+                  id={`exp-company-${index}`}
                   type="text"
                   value={exp.company}
                   onChange={(e) =>
                     handleFieldChange(index, "company", e.target.value)
                   }
-                  className="w-full mt-1 px-3 py-1 text-sm bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-accent-green"
+                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* Location */}
-                <div>
-                  <label className="text-xs font-bold text-[#ff6b6b]">
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`exp-location-${index}`}
+                    className="text-xs font-bold text-[#dc2626] dark:text-[#ff6b6b]"
+                  >
                     Location
-                  </label>
-                  <input
+                  </Label>
+                  <Input
+                    id={`exp-location-${index}`}
                     type="text"
                     value={exp.location}
                     onChange={(e) =>
                       handleFieldChange(index, "location", e.target.value)
                     }
-                    className="w-full mt-1 px-3 py-1 text-sm bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-[#ff6b6b]"
+                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
                   />
                 </div>
 
                 {/* Start Date */}
-                <div>
-                  <label className="text-xs font-bold text-[#ffb000]">
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`exp-start-${index}`}
+                    className="text-xs font-bold text-[#b45309] dark:text-[#ffb000]"
+                  >
                     Start Date
-                  </label>
-                  <input
+                  </Label>
+                  <Input
+                    id={`exp-start-${index}`}
                     type="text"
                     value={exp.startDate}
                     onChange={(e) =>
                       handleFieldChange(index, "startDate", e.target.value)
                     }
-                    className="w-full mt-1 px-3 py-1 text-sm bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-[#ffb000]"
+                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
                   />
                 </div>
 
                 {/* End Date */}
-                <div>
-                  <label className="text-xs font-bold text-[#ffb000]">
+                <div className="space-y-1">
+                  <Label
+                    htmlFor={`exp-end-${index}`}
+                    className="text-xs font-bold text-[#b45309] dark:text-[#ffb000]"
+                  >
                     End Date
-                  </label>
-                  <input
+                  </Label>
+                  <Input
+                    id={`exp-end-${index}`}
                     type="text"
                     value={exp.endDate}
                     onChange={(e) =>
                       handleFieldChange(index, "endDate", e.target.value)
                     }
-                    className="w-full mt-1 px-3 py-1 text-sm bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-[#ffb000]"
+                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
                   />
                 </div>
               </div>
 
               {/* Responsibilities */}
-              <div className="border-t border-black border-opacity-10 dark:border-white dark:border-opacity-10 pt-3">
-                <label className="text-xs font-bold text-accent-green block mb-2">
+              <div className="border-t border-black/10 dark:border-white/10 pt-3">
+                <Label
+                  htmlFor={`exp-resp-input-${index}`}
+                  className="text-xs font-bold text-accent-green mb-2"
+                >
                   Responsibilities
-                </label>
+                </Label>
                 <div className="space-y-2 mb-3">
                   {exp.responsibilities.map((resp, respIndex) => (
                     <div
                       key={respIndex}
                       className="flex items-start gap-2 group"
                     >
-                      <span className="text-[#ff6b6b] text-xs mt-1 shrink-0">
+                      <span
+                        className="text-[#ff6b6b] text-xs mt-1 shrink-0"
+                        aria-hidden="true"
+                      >
                         ►
                       </span>
                       <span className="flex-1 text-xs text-[#2a2a2a] dark:text-[#c0c0c0] wrap-break-word">
                         {resp}
                       </span>
-                      <button
+                      <IconButton
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        aria-label={`Remove responsibility ${respIndex + 1}`}
                         onClick={() =>
                           handleRemoveResponsibility(index, respIndex)
                         }
-                        className="p-1 text-[#ff6b6b] hover:bg-[#ff6b6b] hover:bg-opacity-20 rounded opacity-0 group-hover:opacity-100 transition-all duration-200 shrink-0"
-                      >
-                        <FontAwesomeIcon icon={faTrash} className="w-3 h-3" />
-                      </button>
+                        icon={
+                          <FontAwesomeIcon icon={faTrash} className="w-3 h-3" />
+                        }
+                        className="text-[#ff6b6b] border-transparent shadow-none hover:bg-[#ff6b6b]/20 hover:text-[#ff6b6b] shrink-0"
+                      />
                     </div>
                   ))}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <input
+                  <Input
+                    id={`exp-resp-input-${index}`}
                     type="text"
                     placeholder="Add responsibility..."
-                    className="flex-1 px-2 py-1 text-xs bg-[#ffffff] dark:bg-[#1a1a1a] border border-black dark:border-white border-opacity-20 rounded focus:outline-none focus:border-opacity-100"
-                    onKeyPress={(e) => {
+                    value={draftByExp[index] ?? ""}
+                    onChange={(e) =>
+                      setDraftByExp((prev) => ({
+                        ...prev,
+                        [index]: e.target.value,
+                      }))
+                    }
+                    onKeyDown={(e) => {
                       if (e.key === "Enter") {
-                        const input = e.currentTarget;
-                        handleAddResponsibility(index, input.value);
-                        input.value = "";
+                        e.preventDefault();
+                        handleAddResponsibility(index);
                       }
                     }}
+                    className="h-9 text-xs bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b] dark:placeholder:text-[#808080]"
                   />
-                  <button
-                    onClick={(e) => {
-                      const input = e.currentTarget
-                        .previousElementSibling as HTMLInputElement;
-                      handleAddResponsibility(index, input.value);
-                      input.value = "";
-                    }}
-                    className="p-1 text-accent-green hover:bg-accent-green hover:bg-opacity-20 rounded"
-                  >
-                    <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
-                  </button>
+                  <IconButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label="Add responsibility"
+                    onClick={() => handleAddResponsibility(index)}
+                    icon={<FontAwesomeIcon icon={faPlus} className="w-4 h-4" />}
+                    className="text-accent-green border-accent-green/50 hover:bg-accent-green/20 shrink-0"
+                  />
                 </div>
               </div>
             </div>
@@ -231,13 +272,16 @@ export default function EditExperience({
         ))}
       </div>
 
-      <button
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
         onClick={handleAddExperience}
-        className="w-full py-3 px-4 border-2 border-dashed border-[#ffb000] text-[#ffb000] rounded font-bold hover:bg-[#ffb000] hover:bg-opacity-10 hover:text-white transition-all duration-200 flex items-center justify-center gap-2"
+        className="w-full border-2 border-dashed border-[#ffb000] text-[#b45309] dark:text-[#ffb000] font-bold hover:bg-[#ffb000]/15"
       >
         <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
         Add Experience
-      </button>
+      </Button>
     </div>
   );
 }
