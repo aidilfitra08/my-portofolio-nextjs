@@ -7,7 +7,7 @@ import {
   faShieldHalved,
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import { useHydrated } from "@/app/hooks/useHydrated";
+import { useHydrated } from "@/hooks/useHydrated";
 
 function BrowserTime() {
   const [currentTime] = useState(() => new Date().toLocaleTimeString());

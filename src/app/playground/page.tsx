@@ -17,7 +17,7 @@ import {
   faLock,
   faBorderAll,
 } from "@fortawesome/free-solid-svg-icons";
-import { HoloHelp } from "../components/HoloHelpComponent";
+import { HoloHelp } from "@/components/shared/HoloHelp";
 
 const playgroundLinks = [
   { name: "Clock Playground", url: "/playground/clock", icon: faClock },

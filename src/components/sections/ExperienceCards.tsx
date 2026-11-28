@@ -6,7 +6,8 @@ import {
   faCalendarDays,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge, Card, ThemeProvider } from "dil-ui";
+import { Badge, Card } from "dil-ui";
+import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 import type { Experience } from "@/lib/portfolio-types";
 
@@ -17,7 +18,7 @@ interface ExperienceCardsProps {
 export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
   return (
     <section className="py-6 px-4" id="experience">
-      <ThemeProvider theme="retroterminal" mode="system">
+      <PortfolioThemeProvider>
         <div className="w-full">
           {/* Section Title */}
           <div className="flex items-center gap-3 mb-6">
@@ -90,7 +91,7 @@ export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
             ))}
           </div>
         </div>
-      </ThemeProvider>
+      </PortfolioThemeProvider>
     </section>
   );
 }

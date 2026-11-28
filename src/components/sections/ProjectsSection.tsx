@@ -9,9 +9,10 @@ import {
   faLaptopCode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge, Button, Card, IconButton, ThemeProvider } from "dil-ui";
+import { Badge, Button, Card, IconButton } from "dil-ui";
 import Image from "next/image";
 import { useState, type KeyboardEvent } from "react";
+import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 import type { Project } from "@/lib/portfolio-types";
 
@@ -231,7 +232,7 @@ export default function Projects({ projects }: ProjectsProps) {
 
   return (
     <section className="py-8 md:py-12 px-4" id="projects">
-      <ThemeProvider theme="retroterminal" mode="system">
+      <PortfolioThemeProvider>
         <div className="max-w-7xl mx-auto">
           {/* Section Title */}
           <div className="flex items-center gap-3 mb-8">
@@ -255,7 +256,7 @@ export default function Projects({ projects }: ProjectsProps) {
             ))}
           </div>
         </div>
-      </ThemeProvider>
+      </PortfolioThemeProvider>
     </section>
   );
 }

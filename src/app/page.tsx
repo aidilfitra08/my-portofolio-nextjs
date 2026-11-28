@@ -1,5 +1,5 @@
-import { EasterEggOverlay } from "./components/easter-egg/EasterEggOverlay";
-import Homepage from "./components/Homepage/homepage";
+import { EasterEggOverlay } from "@/components/shared/EasterEggOverlay";
+import Homepage from "@/components/layout/Homepage";
 
 export default function Home() {
   return (

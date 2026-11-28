@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useState, useEffect, useRef } from "react";
-import { useHydrated } from "@/app/hooks/useHydrated";
+import { useHydrated } from "@/hooks/useHydrated";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {

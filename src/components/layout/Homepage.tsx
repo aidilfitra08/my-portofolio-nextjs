@@ -1,14 +1,14 @@
 // "use client";
 import React from "react";
-import PortofolioHeader from "../landing-page/section/header/portofolioHeader";
-import Education from "../landing-page/section/education/education";
-import Experience from "../landing-page/section/experience/experience";
-import ContactMe from "../landing-page/section/contact-me/contactMe";
-import Projects from "../landing-page/section/projects/projects";
-import BlogPage from "../blog/blog";
-import Skill from "../landing-page/section/skill/skill";
-import Navbar from "../navbar/navbar";
-import Footer from "../footer/footer";
+import HeroSection from "@/components/sections/HeroSection";
+import EducationSection from "@/components/sections/EducationSection";
+import ExperienceSection from "@/components/sections/ExperienceSection";
+import ContactSection from "@/components/sections/ContactSection";
+import ProjectsSection from "@/components/sections/ProjectsSection";
+import BlogSection from "@/components/sections/BlogSection";
+import SkillsSection from "@/components/sections/SkillsSection";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 import { loadPortfolioData } from "@/lib/portfolio";
 
 const Homepage = async () => {
@@ -28,27 +28,27 @@ const Homepage = async () => {
         <div className="relative z-10 pt-16 md:pt-20">
           {/* Header Section - Full width hero */}
           <div className="w-full">
-            <PortofolioHeader data={data} />
+            <HeroSection data={data} />
           </div>
 
           {/* Main content grid - utilize full space */}
           <div className="w-full px-4 md:px-8 lg:px-12 xl:px-16 space-y-8 md:space-y-12">
             {/* Skills Section - Grid layout for better space usage */}
-            <Skill />
+            <SkillsSection />
 
             {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8"> */}
-            <Experience />
-            <Education />
+            <ExperienceSection />
+            <EducationSection />
             {/* </div> */}
 
             {/* Projects Section - Full width with grid */}
-            <Projects projects={projects} />
+            <ProjectsSection projects={projects} />
 
             {/* Blog Section */}
-            <BlogPage />
+            <BlogSection />
 
             {/* Contact Section - Centered but full width background */}
-            <ContactMe />
+            <ContactSection />
           </div>
         </div>
 

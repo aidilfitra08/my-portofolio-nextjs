@@ -1,7 +1,7 @@
 "use client";
 
 import "highlight.js/styles/github-dark.css";
-import AuthGate from "../../../components/AuthGate";
+import AuthGate from "@/components/shared/AuthGate";
 import ChatHeader from "./components/ChatHeader";
 import ChatMessages from "./components/ChatMessages";
 import InputArea from "./components/InputArea";

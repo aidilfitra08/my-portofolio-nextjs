@@ -9,7 +9,8 @@ import {
   faTools,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge, Card, ThemeProvider } from "dil-ui";
+import { Badge, Card } from "dil-ui";
+import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 import type { Skill } from "@/lib/portfolio-types";
 
@@ -28,7 +29,7 @@ interface SkillCardsProps {
 export default function SkillCards({ skills }: SkillCardsProps) {
   return (
     <section className="py-8 md:py-12 px-4" id="skill">
-      <ThemeProvider theme="retroterminal" mode="system">
+      <PortfolioThemeProvider>
         <div className="max-w-7xl mx-auto">
           {/* Section header with code-style syntax */}
           <div className="mb-8">
@@ -114,7 +115,7 @@ export default function SkillCards({ skills }: SkillCardsProps) {
             </span>
           </div>
         </div>
-      </ThemeProvider>
+      </PortfolioThemeProvider>
     </section>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import VSCodeActivityBar from "../../components/vscode/VSCodeActivityBar";
-import VSCodeSidebar from "../../components/vscode/VSCodeSidebar";
-import VSCodeEditor from "../../components/vscode/VSCodeEditor-new";
-import VSCodeSearchPanel from "../../components/vscode/VSCodeSearchPanel";
+import VSCodeActivityBar from "./components/VSCodeActivityBar";
+import VSCodeSidebar from "./components/VSCodeSidebar";
+import VSCodeEditor from "./components/VSCodeEditor";
+import VSCodeSearchPanel from "./components/VSCodeSearchPanel";
 
 // Mock file structure
 const mockFileStructure = [

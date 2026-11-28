@@ -3,12 +3,13 @@
 import { faGithub, faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { faHandshake, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Button, Card, ThemeProvider } from "dil-ui";
+import { Button, Card } from "dil-ui";
+import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
 
 export default function ContactMe() {
   return (
     <section className="py-12 md:py-16 px-4 mb-8" id="contact-me">
-      <ThemeProvider theme="retroterminal" mode="system">
+      <PortfolioThemeProvider>
         <div className="max-w-4xl mx-auto">
           {/* Section Title */}
           <div className="flex items-center justify-center gap-3 mb-6">
@@ -105,7 +106,7 @@ export default function ContactMe() {
             <span className="text-accent-green animate-pulse">▊</span>
           </div>
         </div>
-      </ThemeProvider>
+      </PortfolioThemeProvider>
     </section>
   );
 }

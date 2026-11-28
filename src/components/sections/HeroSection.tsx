@@ -6,7 +6,7 @@ import {
   faCode,
   faLocationDot,
 } from "@fortawesome/free-solid-svg-icons";
-import PDFViewer from "../../../PDFViewer";
+import PDFViewer from "@/components/shared/PDFViewer";
 import SimpleBar from "simplebar-react";
 
 import type { HeaderData } from "@/lib/portfolio-types";

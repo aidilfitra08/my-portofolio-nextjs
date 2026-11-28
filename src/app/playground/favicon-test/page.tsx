@@ -1,4 +1,4 @@
-import FaviconTester from "../../components/FaviconTester";
+import FaviconTester from "@/components/shared/FaviconTester";
 
 export default function FaviconTestPage() {
   return (
