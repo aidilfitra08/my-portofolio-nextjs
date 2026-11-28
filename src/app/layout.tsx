@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import "dil-ui/styles.css";
 import "./globals.css";
 import "simplebar-react/dist/simplebar.min.css";
 // import DynamicFavicon from "./components/DynamicFavicon";
