@@ -8,7 +8,7 @@ import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemePro
 
 export default function ContactMe() {
   return (
-    <section className="py-12 md:py-16 px-4 mb-8" id="contact-me">
+    <section className="py-12 md:py-16 px-4 mb-8 scroll-mt-20" id="contact-me">
       <PortfolioThemeProvider>
         <div className="max-w-4xl mx-auto">
           {/* Section Title */}

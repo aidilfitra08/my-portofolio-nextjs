@@ -231,7 +231,7 @@ export default function Projects({ projects }: ProjectsProps) {
   );
 
   return (
-    <section className="py-8 md:py-12 px-4" id="projects">
+    <section className="py-8 md:py-12 px-4 scroll-mt-20" id="projects">
       <PortfolioThemeProvider>
         <div className="max-w-7xl mx-auto">
           {/* Section Title */}

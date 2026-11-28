@@ -28,7 +28,7 @@ interface SkillCardsProps {
 
 export default function SkillCards({ skills }: SkillCardsProps) {
   return (
-    <section className="py-8 md:py-12 px-4" id="skill">
+    <section className="py-8 md:py-12 px-4 scroll-mt-20" id="skill">
       <PortfolioThemeProvider>
         <div className="max-w-7xl mx-auto">
           {/* Section header with code-style syntax */}
