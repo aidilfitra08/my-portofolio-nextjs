@@ -21,7 +21,7 @@ interface Secret {
   value: string;
   length: number;
   isVisible: boolean;
-  copiedAt?: number;
+  copyId?: number;
 }
 
 interface SecretCardProps {
@@ -76,7 +76,7 @@ export default function SecretCard({
   onRegenerate,
   onDelete,
 }: SecretCardProps) {
-  const isCopied = secret.copiedAt && Date.now() - secret.copiedAt < 2000;
+  const isCopied = secret.copyId !== undefined;
 
   return (
     <div className="vintage-card bg-white dark:bg-[#1a1a1a] border-2 border-neutral-900 dark:border-accent-green p-4 relative group">

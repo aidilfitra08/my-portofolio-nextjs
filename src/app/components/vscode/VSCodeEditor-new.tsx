@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faPlay, faEye } from "@fortawesome/free-solid-svg-icons";
 
@@ -15,7 +15,7 @@ interface FileItem {
 interface VSCodeEditorProps {
   file: FileItem | null;
   onCloseFile?: () => void;
-  onContentChange?: (content: string) => void;
+  onContentChange: (content: string) => void;
 }
 
 const VSCodeEditor: React.FC<VSCodeEditorProps> = ({
@@ -23,23 +23,10 @@ const VSCodeEditor: React.FC<VSCodeEditorProps> = ({
   onCloseFile,
   onContentChange,
 }) => {
-  const [content, setContent] = useState("");
+  const content = file?.content ?? "";
   const [showPreview, setShowPreview] = useState(false);
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (file?.content) {
-      setContent(file.content);
-    }
-  }, [file]);
-
-  const handleContentChange = (newContent: string) => {
-    setContent(newContent);
-    if (onContentChange) {
-      onContentChange(newContent);
-    }
-  };
 
   const executeCode = () => {
     if (!file) return;
@@ -333,7 +320,7 @@ const VSCodeEditor: React.FC<VSCodeEditorProps> = ({
             <div className="flex-1 p-4 overflow-auto">
               <textarea
                 value={content}
-                onChange={(e) => handleContentChange(e.target.value)}
+                onChange={(e) => onContentChange(e.target.value)}
                 className="w-full h-full bg-transparent text-gray-800 dark:text-gray-200 font-mono text-sm resize-none outline-hidden"
                 style={{
                   fontFamily: "'Courier New', monospace",

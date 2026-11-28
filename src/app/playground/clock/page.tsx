@@ -14,7 +14,6 @@ export default function ClockPage() {
   const [time, setTime] = useState<Date | null>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showControls, setShowControls] = useState<boolean>(true);
-  const [mounted, setMounted] = useState(false);
 
   // Memoized time formatting for better performance
   const formattedTime = useMemo(() => {
@@ -43,12 +42,9 @@ export default function ClockPage() {
   }, [time]);
 
   useEffect(() => {
-    setMounted(true);
-    setTime(new Date());
-
     // Use requestAnimationFrame for better performance
     let animationFrameId: number;
-    let lastUpdate = Date.now();
+    let lastUpdate = 0;
 
     const updateTime = () => {
       const now = Date.now();
@@ -61,7 +57,10 @@ export default function ClockPage() {
     };
 
     animationFrameId = requestAnimationFrame(updateTime);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, []);
 
+  useEffect(() => {
     // Check fullscreen state changes
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
@@ -84,7 +83,6 @@ export default function ClockPage() {
     document.addEventListener("touchstart", handleUserActivity);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
       clearTimeout(controlsTimeout);
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
       document.removeEventListener("mousemove", handleUserActivity);
@@ -104,7 +102,7 @@ export default function ClockPage() {
     }
   }, [isFullscreen]);
 
-  if (!mounted) {
+  if (!time) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[#f5f5f0] dark:bg-[#0a0a0a]">
         <div className="text-neutral-900 dark:text-accent-green text-2xl font-mono animate-pulse">

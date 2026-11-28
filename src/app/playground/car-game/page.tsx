@@ -9,7 +9,8 @@ export default function CarGamePage() {
   const [distance, setDistance] = useState(0);
 
   useEffect(() => {
-    if (!mountRef.current) return;
+    const mount = mountRef.current;
+    if (!mount) return;
 
     // Scene setup
     const scene = new THREE.Scene();
@@ -26,7 +27,7 @@ export default function CarGamePage() {
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    mountRef.current.appendChild(renderer.domElement);
+    mount.appendChild(renderer.domElement);
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -209,8 +210,6 @@ export default function CarGamePage() {
 
     // Animation loop
     const animate = () => {
-      requestAnimationFrame(animate);
-
       // Car controls
       if (keys["arrowup"] || keys["w"]) {
         carSpeed = Math.min(carSpeed + acceleration, maxSpeed);
@@ -289,7 +288,7 @@ export default function CarGamePage() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    renderer.setAnimationLoop(animate);
 
     // Handle window resize
     const handleResize = () => {
@@ -305,7 +304,23 @@ export default function CarGamePage() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", handleResize);
-      mountRef.current?.removeChild(renderer.domElement);
+      renderer.setAnimationLoop(null);
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
+      scene.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        geometries.add(object.geometry);
+        if (Array.isArray(object.material)) {
+          object.material.forEach((material) => materials.add(material));
+        } else {
+          materials.add(object.material);
+        }
+      });
+      geometries.forEach((geometry) => geometry.dispose());
+      materials.forEach((material) => material.dispose());
+      directionalLight.shadow.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
 

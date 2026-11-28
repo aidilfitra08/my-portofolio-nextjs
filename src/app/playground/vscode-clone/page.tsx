@@ -576,7 +576,7 @@ export default function VSCodePage() {
 
   // Get current file content (either modified or original)
   const getCurrentFileContent = (file: FileItem) => {
-    return fileContents[file.name] || file.content || "";
+    return fileContents[file.name] ?? file.content ?? "";
   };
 
   // Update selected file with current content

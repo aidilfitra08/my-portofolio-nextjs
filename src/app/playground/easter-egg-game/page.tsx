@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
+import { useHydrated } from "@/app/hooks/useHydrated";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -15,90 +16,82 @@ import {
   // faSparkles,
 } from "@fortawesome/free-solid-svg-icons";
 
-export default function EasterEggPlayground() {
-  const [points, setPoints] = useState<number>(0);
-  const [foundEggs, setFoundEggs] = useState<Set<string>>(new Set());
-  const [showCongrats, setShowCongrats] = useState<boolean>(false);
-  const [congratsMessage, setCongratsMessage] = useState<string>("");
-  const [secretSequence, setSecretSequence] = useState<string>("");
-  const [showHiddenButton, setShowHiddenButton] = useState<boolean>(false);
-  const [clicks, setClicks] = useState<number>(0);
-  const [isMobile, setIsMobile] = useState<boolean>(false);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const konami = useRef<string>("");
-  const lastClickTime = useRef<number>(0);
+const MILESTONE_MESSAGES: Readonly<Partial<Record<number, string>>> = {
+  3: "?? Wow! You found 3 eggs! Keep exploring!",
+  5: "?? Amazing! 5 eggs found! You're getting good at this!",
+  8: "?? MASTER EGG HUNTER! You found all 8 Easter eggs! ??",
+};
 
-  useEffect(() => {
-    setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+export default function EasterEggPlayground() {
+  const [{ points, foundEggs, congratsMessage }, setProgress] = useState(() => ({
+    points: 0,
+    foundEggs: new Set<string>(),
+    congratsMessage: "",
+  }));
+  const [showHiddenButton, setShowHiddenButton] = useState(false);
+  const [clicks, setClicks] = useState(0);
+  const hydrated = useHydrated();
+  const isMobile = hydrated && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const lastClickTime = useRef(0);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const addEgg = useCallback((eggId: string, eggPoints = 1) => {
+    setProgress((current) => {
+      if (current.foundEggs.has(eggId)) return current;
+
+      const points = current.points + eggPoints;
+      return {
+        points,
+        foundEggs: new Set([...current.foundEggs, eggId]),
+        congratsMessage: MILESTONE_MESSAGES[points] ?? current.congratsMessage,
+      };
+    });
   }, []);
 
-  const addEgg = (eggId: string, eggPoints: number = 1) => {
-    if (!foundEggs.has(eggId)) {
-      const newFoundEggs = new Set(foundEggs);
-      newFoundEggs.add(eggId);
-      setFoundEggs(newFoundEggs);
-      const newPoints = points + eggPoints;
-      setPoints(newPoints);
-
-      // Check for milestones
-      if (newPoints === 3) {
-        showCongratsPopup("🎉 Wow! You found 3 eggs! Keep exploring!");
-      } else if (newPoints === 5) {
-        showCongratsPopup(
-          "🌟 Amazing! 5 eggs found! You're getting good at this!",
-        );
-      } else if (newPoints === 8) {
-        showCongratsPopup(
-          "🏆 MASTER EGG HUNTER! You found all 8 Easter eggs! 🎊",
-        );
-      }
-    }
-  };
-
-  const showCongratsPopup = (message: string) => {
-    setCongratsMessage(message);
-    setShowCongrats(true);
-    setTimeout(() => setShowCongrats(false), 4000);
-  };
-
-  // Easter Egg 1: Secret keystroke word "EASTER" (desktop only)
   useEffect(() => {
-    if (isMobile) return;
+    if (!congratsMessage) return;
+    const timer = setTimeout(() => {
+      setProgress((current) => current.congratsMessage === congratsMessage
+        ? { ...current, congratsMessage: "" }
+        : current
+      );
+    }, 4000);
 
-    const handleKeyPress = (e: KeyboardEvent) => {
-      const newSequence = (secretSequence + e.key.toUpperCase()).slice(-6);
-      setSecretSequence(newSequence);
+    return () => clearTimeout(timer);
+  }, [congratsMessage]);
 
-      if (newSequence === "EASTER") {
+  useEffect(() => {
+    if (!hydrated || isMobile) return;
+
+    let secretSequence = "";
+    let konamiSequence = "";
+    const konamiCode =
+      "ArrowUpArrowUpArrowDownArrowDownArrowLeftArrowRightArrowLeftArrowRight";
+
+    const handleKeyPress = (event: KeyboardEvent) => {
+      secretSequence = (secretSequence + event.key.toUpperCase()).slice(-6);
+      if (secretSequence === "EASTER") {
         addEgg("keystroke");
-        setSecretSequence("");
+        secretSequence = "";
+      }
+    };
+
+    const handleKonami = (event: KeyboardEvent) => {
+      konamiSequence = (konamiSequence + event.key).slice(-konamiCode.length);
+      if (konamiSequence === konamiCode) {
+        addEgg("konami", 2);
+        konamiSequence = "";
       }
     };
 
     window.addEventListener("keypress", handleKeyPress);
-    return () => window.removeEventListener("keypress", handleKeyPress);
-  }, [secretSequence, foundEggs, isMobile]);
-
-  // Easter Egg 2: Konami Code (desktop only)
-  useEffect(() => {
-    if (isMobile) return;
-
-    const konamiCode =
-      "ArrowUpArrowUpArrowDownArrowDownArrowLeftArrowRightArrowLeftArrowRight";
-
-    const handleKonami = (e: KeyboardEvent) => {
-      konami.current += e.key;
-      konami.current = konami.current.slice(-konamiCode.length);
-
-      if (konami.current === konamiCode) {
-        addEgg("konami", 2);
-        konami.current = "";
-      }
-    };
-
     window.addEventListener("keydown", handleKonami);
-    return () => window.removeEventListener("keydown", handleKonami);
-  }, [foundEggs, isMobile]);
+    return () => {
+      window.removeEventListener("keypress", handleKeyPress);
+      window.removeEventListener("keydown", handleKonami);
+    };
+  }, [addEgg, hydrated, isMobile]);
 
   // Easter Egg 3: Triple click on title
   const handleTitleClick = () => {
@@ -128,20 +121,19 @@ export default function EasterEggPlayground() {
   };
 
   // Easter Egg 6: Long press on emoji (mobile friendly)
-  const [pressTimer, setPressTimer] = useState<NodeJS.Timeout | null>(null);
+  const handleEmojiPressEnd = useCallback(() => {
+    if (pressTimer.current !== null) clearTimeout(pressTimer.current);
+    pressTimer.current = null;
+  }, []);
+
+  useEffect(() => handleEmojiPressEnd, [handleEmojiPressEnd]);
 
   const handleEmojiPressStart = () => {
-    const timer = setTimeout(() => {
+    handleEmojiPressEnd();
+    pressTimer.current = setTimeout(() => {
+      pressTimer.current = null;
       addEgg("long-press");
     }, 2000);
-    setPressTimer(timer);
-  };
-
-  const handleEmojiPressEnd = () => {
-    if (pressTimer) {
-      clearTimeout(pressTimer);
-      setPressTimer(null);
-    }
   };
 
   // Easter Egg 7: Click corner sparkle
@@ -223,7 +215,7 @@ export default function EasterEggPlayground() {
         <div className="text-center mb-8">
           {!isMobile && (
             <p className="text-neutral-600 dark:text-[#999] text-sm font-mono">
-              💡 Hint: Try typing "EASTER" or clicking around...
+              💡 Hint: Try typing &quot;EASTER&quot; or clicking around...
             </p>
           )}
           {isMobile && (
@@ -255,6 +247,7 @@ export default function EasterEggPlayground() {
               onMouseLeave={handleEmojiPressEnd}
               onTouchStart={handleEmojiPressStart}
               onTouchEnd={handleEmojiPressEnd}
+              onTouchCancel={handleEmojiPressEnd}
               className="border-2 border-green-500 bg-green-50 dark:bg-green-900/20 p-6 text-center cursor-pointer active:scale-95 transition-transform"
             >
               <FontAwesomeIcon
@@ -306,7 +299,7 @@ export default function EasterEggPlayground() {
             )}
             <div className="flex items-center justify-center h-full text-center p-4">
               <p className="text-lg font-mono text-neutral-900 dark:text-[#e0e0e0]">
-                There's something hidden in this box... try hovering around the
+                There&apos;s something hidden in this box... try hovering around the
                 left side! 🤔
               </p>
             </div>
@@ -365,7 +358,7 @@ export default function EasterEggPlayground() {
       </div>
 
       {/* Congrats popup */}
-      {showCongrats && (
+      {congratsMessage && (
         <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
           <div className="border-4 border-accent-green bg-white dark:bg-[#1a1a1a] shadow-2xl p-8 max-w-md animate-bounce pointer-events-auto">
             <div className="text-center">
