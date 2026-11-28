@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useHydrated } from "@/app/hooks/useHydrated";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -12,7 +13,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 interface AuthGateProps {
-  children: React.ReactNode;
+  children: (token: string, logout: () => void) => React.ReactNode;
 }
 
 type MeResponse = {
@@ -26,8 +27,46 @@ const API_BASE =
   process.env.NEXT_PUBLIC_REST_API_URL || "http://localhost:3002";
 const TOKEN_KEY = "user_auth_token";
 
-export default function AuthGate({ children }: AuthGateProps) {
-  const [loading, setLoading] = useState(true);
+function readStoredToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function AuthLoading() {
+  return (
+    <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] flex items-center justify-center relative">
+      <div className="scanlines pointer-events-none" />
+      <div className="vintage-card border-2 border-neutral-900 dark:border-accent-green p-8 bg-white dark:bg-[#1a1a1a] relative">
+        <div className="flex flex-col items-center gap-4">
+          <FontAwesomeIcon
+            icon={faSpinner}
+            className="text-3xl text-neutral-900 dark:text-accent-green animate-spin"
+          />
+          <p className="font-mono text-neutral-700 dark:text-[#c0c0c0]">
+            Verifying credentials...
+          </p>
+        </div>
+        <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
+        <div className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
+        <div className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
+        <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
+      </div>
+    </div>
+  );
+}
+
+export default function AuthGate(props: AuthGateProps) {
+  const hydrated = useHydrated();
+
+  return hydrated ? <AuthForm {...props} /> : <AuthLoading />;
+}
+
+function AuthForm({ children }: AuthGateProps) {
+  const [initialToken] = useState(readStoredToken);
+  const [loading, setLoading] = useState(Boolean(initialToken));
   const [token, setToken] = useState<string | null>(null);
   const [approved, setApproved] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,29 +78,32 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [name, setName] = useState<string>("");
 
   useEffect(() => {
-    const existing =
-      typeof window !== "undefined" ? localStorage.getItem(TOKEN_KEY) : null;
-    if (!existing) {
-      setLoading(false);
-      return;
-    }
-    setToken(existing);
-    (async () => {
+    if (!initialToken) return;
+
+    const controller = new AbortController();
+    const verify = async () => {
       try {
-        const res = await fetch(`${API_BASE}/me`, {
-          headers: { Authorization: `Bearer ${existing}` },
+        const res = await fetch(API_BASE + "/me", {
+          headers: { Authorization: "Bearer " + initialToken },
+          signal: controller.signal,
         });
         if (!res.ok) throw new Error("Token invalid");
         const me = (await res.json()) as MeResponse;
+        if (controller.signal.aborted) return;
+        setToken(initialToken);
         setApproved(me.approved);
-      } catch (e: any) {
-        setToken(null);
-        localStorage.removeItem(TOKEN_KEY);
+      } catch {
+        if (!controller.signal.aborted && readStoredToken() === initialToken) {
+          localStorage.removeItem(TOKEN_KEY);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    })();
-  }, []);
+    };
+    void verify();
+
+    return () => controller.abort();
+  }, [initialToken]);
 
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,8 +128,8 @@ export default function AuthGate({ children }: AuthGateProps) {
         setToken(data.token);
         setApproved(true);
       }
-    } catch (err: any) {
-      const errorMsg = err.message || "Login failed";
+    } catch (err) {
+      const errorMsg = err instanceof Error && err.message ? err.message : "Login failed";
       if (
         errorMsg.includes("Failed to fetch") ||
         errorMsg.includes("NetworkError")
@@ -115,8 +157,8 @@ export default function AuthGate({ children }: AuthGateProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
       setMode("login");
-    } catch (err: any) {
-      const errorMsg = err.message || "Registration failed";
+    } catch (err) {
+      const errorMsg = err instanceof Error && err.message ? err.message : "Registration failed";
       if (
         errorMsg.includes("Failed to fetch") ||
         errorMsg.includes("NetworkError")
@@ -136,28 +178,7 @@ export default function AuthGate({ children }: AuthGateProps) {
     setApproved(null);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] flex items-center justify-center relative">
-        <div className="scanlines pointer-events-none" />
-        <div className="vintage-card border-2 border-neutral-900 dark:border-accent-green p-8 bg-white dark:bg-[#1a1a1a] relative">
-          <div className="flex flex-col items-center gap-4">
-            <FontAwesomeIcon
-              icon={faSpinner}
-              className="text-3xl text-neutral-900 dark:text-accent-green animate-spin"
-            />
-            <p className="font-mono text-neutral-700 dark:text-[#c0c0c0]">
-              Verifying credentials...
-            </p>
-          </div>
-          <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-          <div className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-          <div className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-          <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <AuthLoading />;
 
   if (!approved && approved !== null) {
     return (
@@ -488,5 +509,5 @@ export default function AuthGate({ children }: AuthGateProps) {
     );
   }
 
-  return <>{children}</>;
+  return <>{children(token, logout)}</>;
 }
