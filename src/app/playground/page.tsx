@@ -5,7 +5,6 @@ import {
   faImage,
   faGlobe,
   faSquare,
-  faCode,
   faRobot,
   faComments,
   faFileCode,
@@ -29,7 +28,6 @@ const playgroundLinks = [
     url: "/playground/trial-input-box",
     icon: faSquare,
   },
-  // { name: "VSCode Clone", url: "/playground/vscode-clone", icon: faCode },
   {
     name: "Simple Ai Agent",
     url: "/playground/simple-ai-agent",

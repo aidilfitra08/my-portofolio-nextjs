@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCircleQuestion,
   faXmark,
-  faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
 
 export function HoloHelp() {
@@ -136,27 +135,6 @@ export function HoloHelp() {
                 </span>
               </p>
             </div>
-
-            {/* <div className="relative bg-white/50 dark:bg-[#1a1a1a]/50 border border-accent-green/30 rounded p-3 backdrop-blur-sm">
-              <p className="flex items-start gap-2">
-                <span className="text-accent-green">►</span>
-                <span>
-                  Need more? Visit the{" "}
-                  <a
-                    className="inline-flex items-center gap-1 text-accent-green hover:text-[#00ff41] underline decoration-dotted transition-colors"
-                    href="https://your-domain.com/docs"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    docs page
-                    <FontAwesomeIcon
-                      icon={faArrowUpRightFromSquare}
-                      size="xs"
-                    />
-                  </a>
-                </span>
-              </p>
-            </div> */}
 
             {/* Status bar */}
             <div className="pt-2 border-t border-accent-green/30 flex items-center justify-between text-[10px] text-neutral-600 dark:text-[#888]">

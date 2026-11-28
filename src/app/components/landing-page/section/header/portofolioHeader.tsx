@@ -33,7 +33,7 @@ export default function PortofolioHeader({ data }: { data: { header?: HeaderData
       { type: "out", text: "► Building the future" },
     ]);
   const [history, setHistory] = useState<string[]>([]);
-  const [historyIndex, setHistoryIndex] = useState<number>(-1);
+  const historyIndex = useRef(-1);
   const [showCV, setShowCV] = useState(false);
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [terminalFocused, setTerminalFocused] = useState(false);
@@ -109,7 +109,7 @@ export default function PortofolioHeader({ data }: { data: { header?: HeaderData
       text: cmd.startsWith("$") ? cmd.slice(1).trim() : cmd,
     });
     setHistory((h) => [...h, cmd]);
-    setHistoryIndex(-1);
+    historyIndex.current = -1;
 
     // parse commands
     const lower = cmd.toLowerCase();
@@ -198,21 +198,18 @@ export default function PortofolioHeader({ data }: { data: { header?: HeaderData
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowUp") {
       e.preventDefault();
-      setHistoryIndex((idx) => {
-        const next = idx < 0 ? history.length - 1 : Math.max(0, idx - 1);
-        const val = history[next] ?? commandInput;
-        setCommandInput(val || "");
-        return next;
-      });
+      const current = historyIndex.current;
+      const next = current < 0 ? history.length - 1 : Math.max(0, current - 1);
+      historyIndex.current = next;
+      setCommandInput(history[next] ?? commandInput);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setHistoryIndex((idx) => {
-        if (idx < 0) return -1;
-        const next = Math.min(history.length - 1, idx + 1);
-        const val = history[next] ?? "";
-        setCommandInput(val);
-        return next;
-      });
+      const current = historyIndex.current;
+      if (current < 0) return;
+
+      const next = Math.min(history.length - 1, current + 1);
+      historyIndex.current = next;
+      setCommandInput(history[next] ?? "");
     }
   };
 

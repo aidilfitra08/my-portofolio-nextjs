@@ -8,7 +8,6 @@ import { useEffect, useState } from "react";
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [navMobile, setNavMobile] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
 
   const listenScrollEvent = (e: Event) => {
     const window = e.currentTarget as Window;

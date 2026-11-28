@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  faCalculator,
   faDollarSign,
   faFileLines,
   faArrowLeft,
