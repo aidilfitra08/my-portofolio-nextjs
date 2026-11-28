@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "generate-hash": "node scripts/generate-password-hash.js",
     "test-auth": "node scripts/test-auth-setup.js",
+    "migrate:data": "node scripts/migrate-portfolio-data.mjs",
+    "test:migration": "node --test scripts/migrate-portfolio-data.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
