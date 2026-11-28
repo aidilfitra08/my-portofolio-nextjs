@@ -54,17 +54,27 @@ The sibling showcase's **Portfolio patterns** example (`?example=portfolio`) ver
 - [x] Run lint (`0` errors, `0` warnings), native TypeScript 7 typecheck, production build, and desktop/mobile theme smoke checks across public homepage, admin, and playground index.
 - [x] Configure `metadataBase` in `src/app/layout.tsx` (`cc05eb4`), clearing the Next.js production build warning, and push `codex/portfolio-dil-ui-0.2.0-rc.1` to `origin` (`c33b452..cc05eb4`) to trigger a fresh Vercel Preview deployment.
 - [x] Verify the hosted Vercel preview for `codex/portfolio-dil-ui-0.2.0-rc.1` (`dpl_E5bm8P2Wh4n9YiDvwM91nHbYuBXF`, [commit preview](https://my-portofolio-nextjs-6q8ss6chx-aidilfitra08s-projects.vercel.app/) and [branch preview](https://my-portofolio-nextjs-git-codex-po-278745-aidilfitra08s-projects.vercel.app/)) at 1280 px and 390 px in light and dark: HTTP 200 on `/` and `/data/cv.pdf`, single root `[data-dil-theme]` provider across `/`, `/playground`, and `/admin/login`, live system-mode switching, interactive Terminal + real hosted CV PDF rendering/zoom/Escape focus return, desktop `/playground` navigation, mobile drawer open/Escape/Contact scroll, zero horizontal overflow, and zero page errors.
-- [ ] Promote `codex/portfolio-dil-ui-0.2.0-rc.1` to production (merge to `main` / promote Vercel deployment) and run a post-deploy production smoke check on `www.aidildev.space`, then inventory and plan the separate Playground rollout.
+- [x] Sync portfolio content (`ba732fa`: `public/data/portfolio.json`, `public/data/cv.pdf`, `HeroSection.tsx` terminal skill summary) with the canonical LaTeX CV (`D:/Projekan New Phase/latex-cv/main.tex` and `aidil_fitra_cv_agent_context.md`), adding PT Bank CIMB Niaga Tbk, updating ASI Asia Pacific (Peepl) dates/metrics, adding Freelance Web Developer and the `dil-ui` project, and updating `cv.pdf` to the Nov 24, 2026 compiled build.
+- [x] Add pluggable **Supabase / Custom Backend** portfolio data store (`src/lib/portfolio-store.ts`, `GET /api/portfolio`, updated `src/lib/portfolio.ts` and `POST /api/admin/save-data`, `supabase/migrations/001_portfolio_documents.sql`, `guide/ENV_TEMPLATE.md`) plus the **Migration CLI** (`scripts/migrate-portfolio-data.mjs`, `npm run migrate:data`, verified with 6/6 TDD unit tests in `scripts/migrate-portfolio-data.test.mjs`). Default remains `PORTFOLIO_DATA_SOURCE=json` with zero breaking changes.
+- [ ] Merge `codex/portfolio-dil-ui-0.2.0-rc.1` to `main` (manual merge by owner) and run a post-deploy production smoke check on `www.aidildev.space`, then inventory and plan the separate Playground rollout.
+
+## Post-production portfolio backlog (next phase after `main` merge)
+
+1. **Dynamic Theme & Typography Switching (Admin-configurable)** — Replace hardcoded terminal-only typography (`font-mono`) and fixed retro-terminal palette overrides with theme-driven tokens from `PortfolioThemeProvider`. Add a **Theme Settings** option in the Admin dashboard (`theme`: `retroterminal` / `neobrutalism` / `glassmorphism`, `mode`: `system` / `light` / `dark`), persisted in portfolio data (JSON / Supabase / custom backend) so styling and typography change dynamically with the chosen theme.
+2. **Safe Rich-Text / Typography Formatting in Admin Editors** — Add support for **bold**, *italic*, inline code, links, and lists in bio, experience, and project descriptions using a restricted, injection-safe format (Markdown or structured rich-text AST rendered without raw HTML execution, strict `http:`/`https:`/`mailto:` URL allowlist, and server-side validation/sanitization before writing to JSON, Supabase, or a custom backend so XSS/HTML/SQL injection cannot occur).
+3. **Landing Page UI/UX Craft Review (Anti-"AI Slop" Polish)** — Run an editorial UI/UX design review of the public landing page (Hero, Skills, Experience, Education, Projects, Blog, Contact) to sharpen visual hierarchy, typography rhythm, spacing, and personal character so it reads as handcrafted rather than formulaic/template-generated. Keep portfolio-specific art direction and section layouts in this repository while keeping `dil-ui` general-purpose.
 
 ## Future dil-ui backlog (post-portfolio production readiness)
 
-Focus first on making this portfolio production-ready using the verified primitives already shipped in `dil-ui@0.2.0-rc.1`. Patterns not yet supported natively by `dil-ui` stay portfolio-owned for now and are tracked here for future `dil-ui` library work:
+Focus first on making this portfolio production-ready using the verified primitives already shipped in `dil-ui@0.2.0-rc.1`, while keeping `dil-ui` generic and reusable across any project or public consumer. Patterns not yet supported natively by `dil-ui` stay portfolio-owned for now and are tracked here for future `dil-ui` library work:
 
 - **Media Carousel** — keyboard-accessible multi-image carousel for project showcases (currently a gap; `IconButton` covers controls while carousel state remains portfolio-owned).
 - **Persistent Inline Alert / Status Banner** — inline validation and status feedback with consistent ARIA live-region semantics (currently partial; `Toast` exists for transient notices).
 - **Retro Page Surface & Decorative Chrome** — full-page CRT scanline / corner-frame helper with verified reduced-motion parity (currently partial via `PatternBackground` and tokens).
 - **Typewriter width interpolation** — `Typewriter.css` currently animates `from { width: 0 }` against implicit `width: auto`, which stays at `0px` until the final frame unless the consumer supplies an explicit width (the portfolio passes `style={{ width: `${fullText.length}ch` }}` as a workaround); add explicit `ch`/intrinsic sizing in `dil-ui` later.
-- Append any newly discovered component gaps from Admin or Playground migrations here rather than blocking the portfolio's production rollout.
+- **Distinct Multi-Theme Typography & Surface Tokens** — strengthen each `dil-ui` preset (`neobrutalism`, `glassmorphism`, `retroterminal`, plus future neutral/editorial presets) with complete heading/body font stacks, spacing rhythm, and clean non-gimmicky defaults so consumer apps get authentic, non-"AI slop" aesthetics simply by switching themes.
+- **Reusable Safe Formatted-Text / Rich-Text Input (optional)** — evaluate adding a generic, sanitization-conscious formatted text editor primitive to `dil-ui` once the portfolio validates the exact authoring ergonomics and security boundaries.
+- Append any newly discovered component gaps from Playground or post-production work here rather than blocking the portfolio's production rollout.
 
 ## Baseline observed
 
@@ -120,7 +130,10 @@ Use the main portfolio checkout on branch `codex/portfolio-dil-ui-0.2.0-rc.1` in
   - `636812a` — `refactor: promote PortfolioThemeProvider to project-wide root layout`
   - `4bda038` — `docs: record admin portal and project-wide theme provider completion`
   - `cc05eb4` — `chore: configure metadataBase in root layout metadata` (pushed to `origin/codex/portfolio-dil-ui-0.2.0-rc.1`, clearing the Next.js build warning)
-  - Followed by this documentation handoff commit (also pushed to `origin`). Run `git status --short --branch` and `git log -16 --oneline` before resuming.
+  - `e41225a` — `docs: record hosted vercel preview verification for full m3 migration`
+  - `ba732fa` — `feat: sync portfolio data and cv pdf with latest latex-cv`
+  - `34e8abc` — `feat: add pluggable supabase/backend portfolio store and migration cli`
+  - Followed by this documentation handoff commit (also pushed to `origin`). Run `git status --short --branch` and `git log -10 --oneline` before resuming.
 - Migration status: **Core portfolio M3 migration is complete and pushed to `origin/codex/portfolio-dil-ui-0.2.0-rc.1`.**
   - **100% of public homepage surfaces** (`Navbar`, `HeroSection` + `PDFViewer`, `SkillsSection`, `ExperienceSection`, `EducationSection`, `ProjectsSection`, `BlogSection`, `ContactSection`) are migrated to `dil-ui@0.2.0-rc.1`.
   - **100% of admin routes and editors** (`/admin/login`, `/admin/dashboard`, `EditHeader`, `CVUpload`, `EditSkills`, `EditEducation`, `EditExperience`, `EditProjects`, `EditBingo`, `AccordionItem`) are migrated to `dil-ui@0.2.0-rc.1` with auth and persistence unchanged.
