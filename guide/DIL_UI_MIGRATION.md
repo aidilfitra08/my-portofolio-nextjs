@@ -41,9 +41,22 @@ The sibling showcase's **Portfolio patterns** example (`?example=portfolio`) ver
 
 - [x] Introduce a scoped Retro Terminal provider for Contact. Keep the portfolio layout and verify system light and dark modes.
 - [x] Convert the Contact card and action links to dil-ui. Verify original link destinations, keyboard focus and desktop/mobile layout.
-- [ ] Convert the remaining public card surfaces and badges. Retest the CV viewer, terminal, project carousel and navbar before adopting their adapters.
+- [x] Convert the Education section (`2a71397`) to dil-ui `Card` and `Badge` (`variant="secondary"` for GPA) under a scoped Retro Terminal `ThemeProvider`, keeping server-side `loadPortfolioData()` and legacy single-entry normalization in `education.tsx` behind `EducationCards.tsx`. Verified at 1280 px and 390 px in light and dark with live system-mode switching, 11.46:1 badge contrast, single-line badge rendering, and zero horizontal overflow.
+- [x] Convert the Experience section (`de033be`) to dil-ui `Card` and `Badge` (`variant="outline"` for date ranges) under a scoped Retro Terminal `ThemeProvider`, keeping server-side `loadPortfolioData()` in `experience.tsx` behind `ExperienceCards.tsx`. Verified at 1280 px and 390 px in light and dark with live system-mode switching, 13.52:1 (light) / 17.4:1 (dark) badge contrast, single-line date badges, and zero horizontal overflow.
+- [x] Convert the Skills section (`cc89007`) to dil-ui `Card` and `Badge` (`variant="outline"` for skill counts) under a scoped Retro Terminal `ThemeProvider`, keeping server-side `loadPortfolioData()` in `skill.tsx` behind `SkillCards.tsx` and restoring Tailwind v4 20% tinted icon containers. Verified at 1280 px and 390 px in light and dark with live system-mode switching, 13.52:1 (light) / 17.4:1 (dark) badge contrast, aligned card footers, and zero horizontal overflow.
+- [ ] Convert the remaining public card/badge surfaces in small batches: **Blog** cards (`src/app/components/blog/blog.tsx`) and **Projects** cards/tech badges (`src/app/components/landing-page/section/projects/projects.tsx`, retaining app-owned carousel and using `IconButton` for controls). Retest the CV viewer, terminal, project carousel and navbar before adopting their adapters.
 - [ ] Convert admin forms, file inputs and accordion controls after verifying validation, save state and auth/navigation flows. Keep admin auth and persistence changes independent of UI work.
+- [ ] Promote `dil-ui`'s `ThemeProvider` (`theme="retroterminal"`, `mode="system"`) from per-section scoped wrappers to a **project-wide ThemeProvider** (via a lightweight client wrapper in `src/app/layout.tsx`) once public and admin routes are migrated, removing redundant section-level providers and re-verifying SSR hydration and system light/dark switching across routes.
 - [ ] Run lint, typecheck and a production build. Repeat mobile and desktop theme smoke checks. Retest the next most reused primitives in the playground before planning its own rollout.
+
+## Future dil-ui backlog (post-portfolio production readiness)
+
+Focus first on making this portfolio production-ready using the verified primitives already shipped in `dil-ui@0.2.0-rc.1`. Patterns not yet supported natively by `dil-ui` stay portfolio-owned for now and are tracked here for future `dil-ui` library work:
+
+- **Media Carousel** — keyboard-accessible multi-image carousel for project showcases (currently a gap; `IconButton` covers controls while carousel state remains portfolio-owned).
+- **Persistent Inline Alert / Status Banner** — inline validation and status feedback with consistent ARIA live-region semantics (currently partial; `Toast` exists for transient notices).
+- **Retro Page Surface & Decorative Chrome** — full-page CRT scanline / corner-frame helper with verified reduced-motion parity (currently partial via `PatternBackground` and tokens).
+- Append any newly discovered component gaps from Experience, Skills, Projects, Blog, Admin, or Playground migrations here rather than blocking the portfolio's production rollout.
 
 ## Baseline observed
 
@@ -81,7 +94,21 @@ Use the main portfolio checkout on branch `codex/portfolio-dil-ui-0.2.0-rc.1` in
 
 ### Current handoff checkpoint
 
-- Workspace: `D:/Projekan New Phase/my-portofolio-nextjs`, branch `codex/portfolio-dil-ui-0.2.0-rc.1`, verified source checkpoint `23613df`. The cleanup is committed in four local changesets, and the documentation commit records this handoff. Run `git status --short --branch` and `git log -5 --oneline` before resuming.
-- Verification: ESLint passed with zero errors and zero warnings. Native TypeScript 7 and the production build passed. Browser smoke checks covered terminal history with Up and Down, the three Contact links under the dil-ui theme provider, and the AI playground sign-in screen. The build still warns that `metadataBase` is unset. The local server also logged a refused connection to port 80 during smoke checks. Its source remains unconfirmed.
-- Release baseline: `dil-ui@0.2.0-rc.1` is pinned. The Contact pilot is the integrated portfolio example. Hosted Vercel checks in this guide apply to commit `5e318f3`. The subsequent cleanup was verified locally.
-- Next task: start M3 with one small public card or badge migration. Consider the Experience or Education section before the interactive project carousel. Read the sibling library's `docs/production-readiness.md` and the existing Contact provider before changing styles. Use the local `ui-ux-pro-max/SKILL.md` for visual work. Verify the chosen section in light and dark at desktop and mobile widths and update this guide and Notion with the results.
+- Workspace: `D:/Projekan New Phase/my-portofolio-nextjs`, branch `codex/portfolio-dil-ui-0.2.0-rc.1`. Verified feature commits on top of `c33b452`:
+  - `2a71397` — `feat: migrate education section to dil-ui card and badge`
+  - `de033be` — `feat: migrate experience section to dil-ui card and badge`
+  - `cc89007` — `feat: migrate skills section to dil-ui card and badge`
+  - Followed by this documentation handoff commit. Run `git status --short --branch` and `git log -5 --oneline` before resuming.
+- Completed in this session (Education, Experience, Skills M3 batches):
+  - **Education** (`EducationCards.tsx` + `education.tsx`): `dil-ui` `Card` (`padding="none"`) + `Badge` (`variant="secondary"` for GPA, 11.46:1 contrast), preserving `loadPortfolioData()` and legacy single-entry normalization; fixed mobile bracket and location wrapping at 390 px.
+  - **Experience** (`ExperienceCards.tsx` + `experience.tsx`): `dil-ui` `Card` (`padding="none"`) + `Badge` (`variant="outline"` for date ranges, 13.52:1 light / 17.4:1 dark contrast), preserving `loadPortfolioData()`.
+  - **Skills** (`SkillCards.tsx` + `skill.tsx`): `dil-ui` `Card` (`padding="none"`, `flex flex-col`) + `Badge` (`variant="outline"` for skill counts, 13.52:1 light / 17.4:1 dark contrast — replacing low-contrast 2.75:1 dark count text), fixed Tailwind v4 20% tinted icon boxes so category icons render clearly, and aligned footer dividers/badges across all 5 grid cards.
+  - All three sections use the same clean server-loader + `"use client"` boundary pattern with scoped `<ThemeProvider theme="retroterminal" mode="system">` because `dil-ui@0.2.0-rc.1` does not emit `"use client"`.
+- Verification (run fresh after each feature commit):
+  - `npm run lint` — 0 errors, 0 warnings.
+  - `npm run typecheck` (`next typegen && tsc --noEmit`) — passed.
+  - `npm run build` (Next.js 16.4.6 production build) — passed (existing `metadataBase` unset warning remains).
+  - Local production Chromium verification (`1280×800` desktop and `390×844` mobile in `light` and `dark` color schemes) passed for `#education`, `#experience`, and `#skill`: confirmed `[data-dil-theme]` Retro Terminal CSS tokens (`--dil-color-surface` `#FAF8F3`/`#1A1A1A`, `--dil-color-primary` `#4CAF50`/`#00FF41`), live `mode="system"` dark/light switching, single-line badges, WCAG AA+ contrast (`>= 11.46:1`), zero horizontal overflow (`scrollWidth === innerWidth`), zero console/page errors, and visual screenshot inspection across all combinations.
+- Release baseline: `dil-ui@0.2.0-rc.1` is pinned. Contact, Education, Experience, and Skills are now integrated. Hosted Vercel checks in this guide apply to commit `5e318f3`; subsequent cleanup and M3 batches were verified locally.
+- Commit discipline: commit per clean feature or cohesive refactor batch (code changes separate from docs/handoff commits, or matching the existing `feat:` / `fix:` / `docs:` convention), and update both this guide and Notion after each verified batch so handoffs stay synchronized across agents.
+- Next task: continue M3 with **Blog** cards (`src/app/components/blog/blog.tsx`) and/or **Projects** cards, tech `Badge`s, and `IconButton` carousel controls (`src/app/components/landing-page/section/projects/projects.tsx`, keeping app-owned carousel state and retesting two-image keyboard navigation at 1280 px light and 390 px dark), before CV dialog, Terminal, Navbar adapters, Admin forms, and promoting `ThemeProvider` to a project-wide root wrapper (`src/app/layout.tsx`). Keep any missing `dil-ui` primitives logged in the **Future dil-ui backlog** so portfolio production readiness stays unblocked.
