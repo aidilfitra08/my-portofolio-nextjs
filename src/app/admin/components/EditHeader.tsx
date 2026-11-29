@@ -2,8 +2,10 @@
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faUser } from "@fortawesome/free-solid-svg-icons";
-import { Card, Input, Label, TextArea } from "dil-ui";
+import { Card, Input, Label } from "dil-ui";
+import SafeRichText from "@/components/shared/SafeRichText";
 import CVUpload from "./CVUpload";
+import FormattedTextEditor from "./FormattedTextEditor";
 
 import type { HeaderData } from "@/lib/portfolio-types";
 
@@ -89,12 +91,13 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
           >
             Description / Bio
           </Label>
-          <TextArea
+          <FormattedTextEditor
             id="header-description"
             value={data.description}
-            onChange={(e) => handleChange("description", e.target.value)}
+            onChange={(updated) => handleChange("description", updated)}
             rows={5}
-            className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm resize-none"
+            allowLists
+            placeholder="Write your bio using **bold**, *italic*, `code`, [links](https://...), or lists..."
           />
         </div>
 
@@ -123,25 +126,30 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
           <p className="portfolio-mono text-xs text-[var(--dil-color-primary-text)] font-bold uppercase tracking-widest mb-2">
             PREVIEW
           </p>
-          <p className="text-sm">
-            <span className="text-[var(--dil-color-text)]">{data.greeting}</span>
-            <br />
-            <span className="portfolio-heading text-lg font-bold text-[var(--dil-color-primary-text)]">
-              {data.name}
-            </span>
-            <br />
-            <span className="text-[var(--dil-color-secondary-text)] font-semibold">
-              {data.title}
-            </span>
+          <div className="text-sm space-y-2">
+            <div>
+              <span className="text-[var(--dil-color-text)]">
+                {data.greeting}
+              </span>
+              <br />
+              <span className="portfolio-heading text-lg font-bold text-[var(--dil-color-primary-text)]">
+                {data.name}
+              </span>
+              <br />
+              <span className="text-[var(--dil-color-secondary-text)] font-semibold">
+                {data.title}
+              </span>
+            </div>
+            <SafeRichText
+              content={data.description}
+              className="text-sm text-[var(--dil-color-text)] pt-1"
+            />
             {data.cvUrl ? (
-              <>
-                <br />
-                <span className="portfolio-mono text-xs text-[var(--dil-color-info-text)]">
-                  CV: {data.cvUrl}
-                </span>
-              </>
+              <p className="portfolio-mono text-xs text-[var(--dil-color-info-text)]">
+                CV: {data.cvUrl}
+              </p>
             ) : null}
-          </p>
+          </div>
         </Card>
       </div>
     </div>

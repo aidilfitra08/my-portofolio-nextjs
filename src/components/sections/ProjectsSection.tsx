@@ -13,6 +13,7 @@ import { Badge, Button, Card, IconButton } from "dil-ui";
 import Image from "next/image";
 import { useState, type KeyboardEvent } from "react";
 
+import SafeRichText from "@/components/shared/SafeRichText";
 import type { Project } from "@/lib/portfolio-types";
 
 interface ProjectsProps {
@@ -200,9 +201,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           </div>
         )}
 
-        <p className="text-[var(--dil-color-text)] mb-4 leading-relaxed text-sm md:text-base flex-1">
-          {project.description}
-        </p>
+        <div className="text-[var(--dil-color-text)] mb-4 leading-relaxed text-sm md:text-base flex-1">
+          <SafeRichText content={project.description} />
+        </div>
 
         <div className="pt-3 border-t border-[var(--dil-color-border)]">
           <div className="flex flex-col sm:flex-row sm:items-start gap-2">

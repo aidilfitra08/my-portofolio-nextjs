@@ -8,6 +8,7 @@ import {
   writePortfolioDataToRemoteStore,
 } from "@/lib/portfolio-store";
 import { validatePortfolioAppearance } from "@/lib/portfolio-theme";
+import { validatePortfolioRichTextFields } from "@/lib/safe-rich-text";
 import type { PortfolioData } from "@/lib/portfolio-types";
 
 // Verify admin token
@@ -38,8 +39,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const richTextCheck = validatePortfolioRichTextFields(rawData);
+    if (!richTextCheck.ok) {
+      return NextResponse.json(
+        { error: richTextCheck.error },
+        { status: 400 }
+      );
+    }
+
     const data: PortfolioData = {
-      ...rawData,
+      ...richTextCheck.data,
       appearance: appearanceCheck.value,
     };
     const dataSource = getPortfolioDataSource();

@@ -19,6 +19,7 @@ import {
   type TerminalLine,
 } from "dil-ui";
 import PDFViewer from "@/components/shared/PDFViewer";
+import SafeRichText from "@/components/shared/SafeRichText";
 
 import type { HeaderData } from "@/lib/portfolio-types";
 
@@ -264,16 +265,21 @@ export default function HeroSection({
               padding="none"
               className="portfolio-card border-l-4 border-l-[var(--dil-color-primary)] p-6"
             >
-              <p className="text-base md:text-lg leading-relaxed text-[var(--dil-color-text)]">
+              <div className="flex items-start gap-2 text-base md:text-lg leading-relaxed text-[var(--dil-color-text)]">
                 <span
-                  className="text-[var(--dil-color-primary-text)] font-bold portfolio-mono mr-1.5"
+                  className="text-[var(--dil-color-primary-text)] font-bold portfolio-mono shrink-0"
                   aria-hidden="true"
                 >
                   &gt;&gt;
                 </span>
-                {headerData?.description ||
-                  "I'm a Computer Science graduate with experience in backend, web, and mobile development. Skilled in technologies like Laravel, Flutter, Node.js, React, Next.js, Golang, MySQL, and MongoDB."}
-              </p>
+                <SafeRichText
+                  content={
+                    headerData?.description ||
+                    "I'm a Computer Science graduate with experience in backend, web, and mobile development. Skilled in technologies like Laravel, Flutter, Node.js, React, Next.js, Golang, MySQL, and MongoDB."
+                  }
+                  className="min-w-0 flex-1"
+                />
+              </div>
             </Card>
 
             <div className="flex items-center gap-2 text-sm text-[var(--dil-color-muted-text)]">

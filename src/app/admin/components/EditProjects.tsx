@@ -17,9 +17,9 @@ import {
   IconButton,
   Input,
   Label,
-  TextArea,
 } from "dil-ui";
 import AccordionItem from "./AccordionItem";
+import FormattedTextEditor from "./FormattedTextEditor";
 
 import type { Project } from "@/lib/portfolio-types";
 
@@ -261,14 +261,15 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                   >
                     Description
                   </Label>
-                  <TextArea
+                  <FormattedTextEditor
                     id={`project-desc-${index}`}
                     value={project.description}
-                    onChange={(e) =>
-                      handleFieldChange(index, "description", e.target.value)
+                    onChange={(updated) =>
+                      handleFieldChange(index, "description", updated)
                     }
-                    rows={3}
-                    className="text-sm bg-[var(--dil-color-surface)] resize-none"
+                    rows={4}
+                    allowLists
+                    placeholder="Describe the project with **bold**, *italic*, `code`, [links](https://...), or lists..."
                   />
                 </div>
 

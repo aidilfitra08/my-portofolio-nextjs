@@ -8,6 +8,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Card } from "dil-ui";
 
+import SafeRichText from "@/components/shared/SafeRichText";
 import type { Experience } from "@/lib/portfolio-types";
 
 interface ExperienceCardsProps {
@@ -79,7 +80,11 @@ export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
                     >
                       ►
                     </span>
-                    <span>{responsibility}</span>
+                    <SafeRichText
+                      content={responsibility}
+                      inline
+                      className="min-w-0 flex-1"
+                    />
                   </li>
                 ))}
               </ul>

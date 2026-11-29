@@ -1,10 +1,19 @@
 "use client";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEdit, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCheck,
+  faEdit,
+  faPen,
+  faPlus,
+  faTrash,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 import { Button, IconButton, Input, Label } from "dil-ui";
+import SafeRichText from "@/components/shared/SafeRichText";
 import AccordionItem from "./AccordionItem";
+import FormattedTextEditor from "./FormattedTextEditor";
 
 import type { Experience } from "@/lib/portfolio-types";
 
@@ -19,6 +28,11 @@ export default function EditExperience({
 }: EditExperienceProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
   const [draftByExp, setDraftByExp] = useState<Record<number, string>>({});
+  const [editingResp, setEditingResp] = useState<{
+    expIndex: number;
+    respIndex: number;
+    value: string;
+  } | null>(null);
 
   const handleAddExperience = () => {
     const newExperience: Experience = {
@@ -69,7 +83,29 @@ export default function EditExperience({
         (_, index) => index !== respIndex
       ),
     };
+    if (
+      editingResp &&
+      editingResp.expIndex === expIndex &&
+      editingResp.respIndex === respIndex
+    ) {
+      setEditingResp(null);
+    }
     onChange(updated);
+  };
+
+  const handleSaveEditedResponsibility = () => {
+    if (!editingResp) return;
+    const trimmed = editingResp.value.trim();
+    if (!trimmed) return;
+    const updated = [...data];
+    const responsibilities = [...updated[editingResp.expIndex].responsibilities];
+    responsibilities[editingResp.respIndex] = trimmed;
+    updated[editingResp.expIndex] = {
+      ...updated[editingResp.expIndex],
+      responsibilities,
+    };
+    onChange(updated);
+    setEditingResp(null);
   };
 
   return (
@@ -194,74 +230,143 @@ export default function EditExperience({
                 </div>
               </div>
 
-              <div className="border-t border-[var(--dil-color-border)] pt-3">
+              <div className="border-t border-[var(--dil-color-border)] pt-3 space-y-3">
                 <Label
                   htmlFor={`exp-resp-input-${index}`}
-                  className="text-xs font-bold text-[var(--dil-color-primary-text)] mb-2"
+                  className="text-xs font-bold text-[var(--dil-color-primary-text)]"
                 >
                   Responsibilities
                 </Label>
-                <div className="space-y-2 mb-3">
-                  {exp.responsibilities.map((resp, respIndex) => (
-                    <div
-                      key={respIndex}
-                      className="flex items-start gap-2 group"
-                    >
-                      <span
-                        className="text-[var(--dil-color-danger-text)] text-xs mt-1 shrink-0"
-                        aria-hidden="true"
+                <div className="space-y-2">
+                  {exp.responsibilities.map((resp, respIndex) => {
+                    const isEditingThis =
+                      editingResp?.expIndex === index &&
+                      editingResp?.respIndex === respIndex;
+
+                    if (isEditingThis) {
+                      return (
+                        <div
+                          key={respIndex}
+                          className="p-3 rounded-[var(--dil-radius-sm)] border border-[var(--dil-color-border)] bg-[var(--dil-color-surface)] space-y-2"
+                        >
+                          <FormattedTextEditor
+                            id={`exp-resp-edit-${index}-${respIndex}`}
+                            ariaLabel={`Edit responsibility ${respIndex + 1}`}
+                            value={editingResp.value}
+                            onChange={(nextVal) =>
+                              setEditingResp({ ...editingResp, value: nextVal })
+                            }
+                            rows={2}
+                            allowLists={false}
+                            inlinePreview
+                          />
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="button"
+                              variant="primary"
+                              size="xs"
+                              onClick={handleSaveEditedResponsibility}
+                            >
+                              <FontAwesomeIcon
+                                icon={faCheck}
+                                className="w-3 h-3"
+                              />
+                              <span>Apply</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => setEditingResp(null)}
+                            >
+                              <FontAwesomeIcon
+                                icon={faXmark}
+                                className="w-3 h-3"
+                              />
+                              <span>Cancel</span>
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={respIndex}
+                        className="flex items-start gap-2 group"
                       >
-                        ►
-                      </span>
-                      <span className="flex-1 text-xs text-[var(--dil-color-text)] wrap-break-word">
-                        {resp}
-                      </span>
-                      <IconButton
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        aria-label={`Remove responsibility ${respIndex + 1}`}
-                        onClick={() =>
-                          handleRemoveResponsibility(index, respIndex)
-                        }
-                        icon={
-                          <FontAwesomeIcon icon={faTrash} className="w-3 h-3" />
-                        }
-                        className="text-[var(--dil-color-danger-text)] border-transparent shadow-none shrink-0"
-                      />
-                    </div>
-                  ))}
+                        <span
+                          className="text-[var(--dil-color-danger-text)] text-xs mt-1 shrink-0"
+                          aria-hidden="true"
+                        >
+                          ►
+                        </span>
+                        <div className="flex-1 text-xs text-[var(--dil-color-text)] wrap-break-word leading-relaxed">
+                          <SafeRichText content={resp} inline />
+                        </div>
+                        <IconButton
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          aria-label={`Edit responsibility ${respIndex + 1}`}
+                          onClick={() =>
+                            setEditingResp({
+                              expIndex: index,
+                              respIndex,
+                              value: resp,
+                            })
+                          }
+                          icon={
+                            <FontAwesomeIcon icon={faPen} className="w-3 h-3" />
+                          }
+                          className="text-[var(--dil-color-info-text)] border-transparent shadow-none shrink-0"
+                        />
+                        <IconButton
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          aria-label={`Remove responsibility ${respIndex + 1}`}
+                          onClick={() =>
+                            handleRemoveResponsibility(index, respIndex)
+                          }
+                          icon={
+                            <FontAwesomeIcon
+                              icon={faTrash}
+                              className="w-3 h-3"
+                            />
+                          }
+                          className="text-[var(--dil-color-danger-text)] border-transparent shadow-none shrink-0"
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Input
+                <div className="space-y-2 pt-2">
+                  <FormattedTextEditor
                     id={`exp-resp-input-${index}`}
-                    type="text"
-                    placeholder="Add responsibility..."
                     value={draftByExp[index] ?? ""}
-                    onChange={(e) =>
+                    onChange={(nextVal) =>
                       setDraftByExp((prev) => ({
                         ...prev,
-                        [index]: e.target.value,
+                        [index]: nextVal,
                       }))
                     }
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddResponsibility(index);
-                      }
-                    }}
-                    className="h-9 text-xs bg-[var(--dil-color-surface)]"
+                    rows={2}
+                    allowLists={false}
+                    inlinePreview
+                    placeholder="Add responsibility with optional **bold**, *italic*, `code`, or [link](https://...)..."
                   />
-                  <IconButton
+                  <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    aria-label="Add responsibility"
                     onClick={() => handleAddResponsibility(index)}
-                    icon={<FontAwesomeIcon icon={faPlus} className="w-4 h-4" />}
-                    className="shrink-0"
-                  />
+                    disabled={!(draftByExp[index] ?? "").trim()}
+                  >
+                    <FontAwesomeIcon icon={faPlus} className="w-3.5 h-3.5" />
+                    <span>Add Responsibility</span>
+                  </Button>
                 </div>
               </div>
             </div>
