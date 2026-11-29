@@ -1,167 +1,90 @@
-# My Portfolio - Next.js
+# AidilDev — Personal Portfolio (Next.js)
 
-A modern, responsive portfolio website built with Next.js 14, TypeScript, and Tailwind CSS. This portfolio showcases my projects, skills, and includes interactive features like an AI chat agent and real-time chat rooms.
+Personal portfolio, admin CMS, and interactive developer playground for **Aidil Fitra** ([www.aidildev.space](https://www.aidildev.space)), built with Next.js 16 App Router, React 19, TypeScript 7, Tailwind CSS v4, and the [`dil-ui`](https://www.npmjs.com/package/dil-ui) component library.
 
-## 🌟 Features
+## Highlights
 
-### 🎨 **Modern Design**
+- **Dynamic `dil-ui` Themes & Typography:** Switch site-wide between `Retro Terminal` (JetBrains Mono), `Neo-Brutalism` (Lexend), and `Glassmorphism` (Source Serif 4 + Geist Sans) in `system`, `light`, or `dark` mode from the Admin dashboard—complete with theme-authentic section framing and a live browser-tab favicon driven directly by `dil-ui` tokens.
+- **Admin Dashboard (`/admin`):** Manage Appearance, Header & Hero Snapshot (including CV PDF upload), Skills, Education, Experience, Projects (with multi-image uploads & visibility toggles), and Playground Bingo.
+- **Injection-Safe Rich-Text Authoring:** Restricted Markdown formatting (**bold**, *italic*, `` `code` ``, allowlisted `http:`/`https:`/`mailto:` links, bullet & numbered lists) rendered via pure React AST (zero `dangerouslySetInnerHTML`) with server-side validation and full SSR crawlability.
+- **Pluggable Portfolio Storage + Migration CLI:** Defaults to local/GitHub JSON (`public/data/portfolio.json`), with first-class support for Supabase (`PORTFOLIO_DATA_SOURCE=supabase`) or a custom REST backend (`PORTFOLIO_DATA_SOURCE=backend`), plus `npm run migrate:data` for push/pull/SQL seed exports.
+- **Interactive CV Viewer:** In-browser PDF.js viewer accessible on both desktop (and via the interactive hero terminal `cv` command) and mobile, with direct PDF download fallback.
+- **Interactive Playground (`/playground`):** 17 developer utilities, interactive demos, and mini-games—including Format Converter (CSV/JSON/YAML/XML/TSV/TOON), Secret Generator, LLM Token Counter, IP Checker, HTML Viewer, Monaco Code Test Sandbox, AI Assistant, WebSocket Chat Room, Realtime Clock, Bingo, Easter Egg Hunt, and more.
 
-- **Responsive Layout** - Works perfectly on desktop, tablet, and mobile
-- **Dark/Light Mode** - Toggle between themes with smooth transitions
-- **Smooth Animations** - Page transitions and scroll effects
-- **Modern UI Components** - Clean, professional design
+## Tech Stack
 
-### 🤖 **AI Integration**
+- **Framework:** Next.js 16.4 (App Router, Turbopack), React 19.3
+- **Language & Tooling:** TypeScript 7 (`@typescript/native`), ESLint 10 (Next.js flat config)
+- **Design System & Styling:** [`dil-ui`](https://github.com/aidilfitra08/dil-ui), Tailwind CSS v4, FontAwesome 7
+- **Fonts:** JetBrains Mono, Lexend, Source Serif 4, Geist (self-hosted via `next/font/google`)
+- **Storage & Integrations:** JSON / GitHub Contents API (Vercel), Supabase PostgREST, Custom REST API, Medium RSS (`/api/medium`), PDF.js (`pdfjs-dist`)
 
-- **Simple AI Agent** - Interactive chat with AI assistant
-- **Personal Context** - AI remembers user information during conversations
-- **Voice Input** - Speech-to-text functionality
-- **Markdown Support** - Rich text formatting in AI responses
+## Getting Started
 
-### 💬 **Real-time Chat**
-
-- **Multi-room Chat** - Join different chat rooms
-- **WebSocket Connection** - Real-time messaging
-- **User Presence** - See who's online
-- **Auto-reconnection** - Handles connection drops gracefully
-
-### 📱 **Interactive Features**
-
-- **Project Showcase** - Detailed project cards with live demos
-- **Skills Section** - Animated skill bars and technology icons
-- **Contact Forms** - Multiple ways to get in touch
-- **Resume Download** - PDF resume download functionality
-
-## Getting started
-
-Follow the [contributor setup guide](guide/START_HERE.md) to install from the lockfile and run the app. See the [environment variables reference](guide/ENV_TEMPLATE.md) for feature-specific configuration.
-
-## 🛠️ Tech Stack
-
-### **Frontend**
-
-- **Framework:** Next.js App Router
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Icons:** FontAwesome
-- **Fonts:** Geist, Caveat, Kalam
-- **State Management:** React Hooks
-
-### **Features & Libraries**
-
-- **AI Chat:** Custom AI integration with markdown support
-- **WebSocket:** Native WebSocket for real-time chat
-- **Speech Recognition:** Web Speech API
-- **Animations:** CSS transitions and transforms
-- **Responsive Design:** Mobile-first approach
-
-### **Development Tools**
-
-- **Linting:** ESLint
-- **Type Checking:** TypeScript
-- **Package Manager:** npm
-- **Version Control:** Git
-
-## Project structure
-
-The [contributor setup guide](guide/START_HERE.md#where-to-make-changes) maps the main routes, data files and visual entry points.
-
-## 🌐 Pages & Features
-
-### **Main Portfolio**
-
-- **Homepage** (`/`) - Hero section, about, skills, projects
-- **Projects** - Detailed project showcases with live demos
-- **Contact** - Multiple contact methods and forms
-
-### **Interactive Playground**
-
-- **AI Agent** (`/playground/simple-ai-agent`) - Chat with AI assistant
-- **Chat Room** (`/playground/chat-room`) - Real-time multi-user chat
-
-## Configuration
-
-Use the [environment variables reference](guide/ENV_TEMPLATE.md) for admin, blog, AI and chat configuration.
-
-## 🎨 Customization
-
-### **Colors & Themes**
-
-Edit `src/app/globals.css` to customize:
-
-- Color schemes
-- Dark/light mode colors
-- Font families
-- Animations
-
-### **Content**
-
-Update personal information in:
-
-- `public/data/portfolio.json` - Portfolio content
-- `src/app/components/` - Individual components
-- `public/` - Images and resume
-
-## 📱 Responsive Design
-
-The portfolio is fully responsive with breakpoints:
-
-- **Mobile:** < 768px
-- **Tablet:** 768px - 1024px
-- **Desktop:** > 1024px
-
-## 🚀 Deployment
-
-### **Vercel (Recommended)**
+Install from the committed lockfile and run the local dev server:
 
 ```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
+npm ci
+npm run dev
 ```
 
-### **Other Platforms**
+Open [http://localhost:3000](http://localhost:3000). Create `.env.local` only for the integrations you want to test locally—see [Environment variables](guide/ENV_TEMPLATE.md) and [Start here](guide/START_HERE.md).
 
-The app can be deployed to any platform supporting Next.js:
-
-- Netlify
-- AWS Amplify
-- Railway
-- Docker
-
-### **Build for Production**
+## Scripts & Verification
 
 ```bash
-npm run build
-npm start
+npm run dev            # Start Next.js dev server (Turbopack)
+npm run lint           # ESLint 10 (zero errors/warnings)
+npm run typecheck      # next typegen && tsc --noEmit (TypeScript 7)
+npm test               # Node unit tests (theme, safe rich-text, dynamic favicon, migration CLI)
+npm run build          # Production build
+npm run start          # Serve production build locally
+npm run migrate:data   # Push/pull portfolio data between JSON, Supabase, SQL, or custom backend
+npm run generate-hash  # Generate bcrypt ADMIN_PASSWORD_HASH
 ```
 
-## Contributing
+## Project Structure
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [dil-ui migration plan](guide/DIL_UI_MIGRATION.md).
+```text
+src/
+├── app/
+│   ├── layout.tsx                 # Root layout, Google Fonts, SEO/icon metadata, PortfolioThemeProvider
+│   ├── globals.css                # Tailwind v4 + dil-ui token surface/typography utilities
+│   ├── page.tsx                   # Public portfolio homepage
+│   ├── admin/                     # Admin login, dashboard, and section editors
+│   ├── api/                       # /api/portfolio, /api/admin/*, /api/medium, /api/simple-ai-agent
+│   └── playground/                # 17 interactive utilities, demos, and games
+├── components/
+│   ├── providers/                 # Project-wide PortfolioThemeProvider + live dynamic favicon sync
+│   ├── layout/                    # Homepage, Navbar (NeoNavbar), Footer
+│   ├── sections/                  # Hero, Skills, Experience, Education, Projects, Blog, Contact
+│   └── shared/                    # SafeRichText, PDFViewer, AuthGate, FaviconTester, etc.
+├── hooks/                         # Shared client hooks
+└── lib/                           # Portfolio store, theme validation, safe rich-text, dynamic favicon, auth
+public/
+├── data/                          # portfolio.json, cv.pdf, assets
+└── favicon*.{ico,svg}, icon-192.png, apple-touch-icon.png
+scripts/                           # Portfolio migration CLI & unit tests, auth hash helpers
+guide/                             # START_HERE.md, ENV_TEMPLATE.md, DIL_UI_MIGRATION.md
+supabase/migrations/               # 001_portfolio_documents.sql
+```
 
-## 📄 License
+## Documentation
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+- [Start here (`guide/START_HERE.md`)](guide/START_HERE.md) — local setup, architecture entry points, and verification workflow
+- [Environment variables (`guide/ENV_TEMPLATE.md`)](guide/ENV_TEMPLATE.md) — Admin auth, GitHub, Supabase, custom backend, and Playground config
+- [Migration tracker (`guide/DIL_UI_MIGRATION.md`)](guide/DIL_UI_MIGRATION.md) — `dil-ui` rollout history, Playground inventory, and backlog
+- [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)
 
-## 👨‍💻 Author
+## Author
 
-**[Your Name]**
+**Aidil Fitra**
 
-- Portfolio: [https://yourportfolio.com](https://yourportfolio.com)
-- GitHub: [@yourusername](https://github.com/yourusername)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- Email: your.email@example.com
+- Website: [www.aidildev.space](https://www.aidildev.space)
+- GitHub: [@aidilfitra08](https://github.com/aidilfitra08)
+- LinkedIn: [aidil-fitra](https://www.linkedin.com/in/aidil-fitra)
+- Email: [aidil.fitra.work@gmail.com](mailto:aidil.fitra.work@gmail.com)
 
-## 🙏 Acknowledgments
+## License
 
-- [Next.js](https://nextjs.org/) - The React framework
-- [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [FontAwesome](https://fontawesome.com/) - Icons and fonts
-- [Vercel](https://vercel.com/) - Deployment platform
-
----
-
-⭐ **Star this repo if you found it helpful!**
+MIT — see [LICENSE](LICENSE).
