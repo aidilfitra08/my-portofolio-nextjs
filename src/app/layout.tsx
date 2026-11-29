@@ -95,30 +95,44 @@ export const metadata: Metadata = {
     type: "website",
   },
 
-  icons: [
-    {
-      url: "/favicon-dynamic.svg",
-      type: "image/svg+xml",
-      sizes: "any",
-    },
-    {
-      url: "/favicon-light.ico",
-      type: "image/x-icon",
-      media: "(prefers-color-scheme: light)",
-      sizes: "any",
-    },
-    {
-      url: "/favicon-dark.ico",
-      type: "image/x-icon",
-      media: "(prefers-color-scheme: dark)",
-      sizes: "any",
-    },
-    {
-      url: "/favicon.ico",
-      type: "image/x-icon",
-      sizes: "any",
-    },
-  ],
+  icons: {
+    icon: [
+      {
+        url: "/favicon-dynamic.svg",
+        type: "image/svg+xml",
+        sizes: "any",
+      },
+      {
+        url: "/icon-192.png",
+        type: "image/png",
+        sizes: "192x192",
+      },
+      {
+        url: "/favicon-light.ico",
+        type: "image/x-icon",
+        media: "(prefers-color-scheme: light)",
+        sizes: "any",
+      },
+      {
+        url: "/favicon-dark.ico",
+        type: "image/x-icon",
+        media: "(prefers-color-scheme: dark)",
+        sizes: "any",
+      },
+      {
+        url: "/favicon.ico",
+        type: "image/x-icon",
+        sizes: "any",
+      },
+    ],
+    apple: [
+      {
+        url: "/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
 
   generator: "Next.js",
   applicationName: "Aidil Portfolio",

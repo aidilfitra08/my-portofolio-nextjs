@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ThemeProvider, themeRegistry, useTheme, type Theme } from "dil-ui";
 
+import { buildThemeFaviconDataUri } from "@/lib/dynamic-favicon";
 import {
   DEFAULT_PORTFOLIO_APPEARANCE,
   normalizePortfolioAppearance,
@@ -97,6 +98,22 @@ function PortfolioThemeBridge({
     document.body.style.backgroundColor = tokens.colors.background;
     document.body.style.color = tokens.colors.text;
     document.body.style.fontFamily = tokens.typography.fontFamily;
+
+    // Sync live browser tab favicon dynamically to active dil-ui theme tokens
+    // (works for Admin defaults, OS light/dark changes, and future user theme pickers).
+    const dataUri = buildThemeFaviconDataUri(tokens, resolvedMode);
+    let dynamicLink = document.head.querySelector<HTMLLinkElement>(
+      'link[data-dil-dynamic-favicon="true"]'
+    );
+    if (!dynamicLink) {
+      dynamicLink = document.createElement("link");
+      dynamicLink.rel = "icon";
+      dynamicLink.type = "image/svg+xml";
+      dynamicLink.setAttribute("sizes", "any");
+      dynamicLink.setAttribute("data-dil-dynamic-favicon", "true");
+      document.head.appendChild(dynamicLink);
+    }
+    dynamicLink.href = dataUri;
   }, [resolvedMode, tokens]);
 
   const contextValue = useMemo<PortfolioAppearanceContextValue>(
