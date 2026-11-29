@@ -1,60 +1,49 @@
+"use client";
+
+import { faImage } from "@fortawesome/free-solid-svg-icons";
+import { Alert, Card } from "dil-ui";
+
 import FaviconTester from "@/components/shared/FaviconTester";
+import PlaygroundShell from "../components/PlaygroundShell";
 
 export default function FaviconTestPage() {
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 py-8">
-      <div className="container mx-auto px-4">
-        <h1 className="text-3xl font-bold text-center mb-8 text-gray-800 dark:text-white">
-          Favicon Theme Testing
-        </h1>
-
+    <PlaygroundShell
+      title="Favicon Theme Tester"
+      retroTitle="[FAVICON_TESTER]"
+      subtitle="Verify light and dark browser tab favicon switching with cache-busted icon injection."
+      retroCommand="./favicon --verify-theme"
+      icon={faImage}
+      maxWidth="2xl"
+    >
+      <div className="space-y-6">
         <FaviconTester />
 
-        <div className="mt-8 text-center">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-2xl mx-auto">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white">
-              Testing Instructions for Edge Browser:
-            </h2>
+        <Card padding="none" className="portfolio-card p-6 space-y-4">
+          <h2 className="portfolio-heading text-lg font-bold text-[var(--dil-color-text)]">
+            Browser Testing Instructions
+          </h2>
 
-            <div className="text-left space-y-3 text-gray-600 dark:text-gray-300">
-              <div className="flex items-start gap-2">
-                <span className="font-bold text-blue-500">1.</span>
-                <span>Use the buttons above to force favicon changes</span>
-              </div>
+          <ol className="list-decimal pl-5 space-y-2 text-sm text-[var(--dil-color-text)] leading-relaxed">
+            <li>Use the buttons above to force a light or dark favicon update.</li>
+            <li>Inspect your browser tab icon for the updated favicon asset.</li>
+            <li>
+              Toggle your OS light/dark theme to confirm automatic media-query
+              icon switching.
+            </li>
+            <li>
+              If Chromium or Edge caches the previous icon, try a hard refresh
+              (<code className="portfolio-mono text-xs">Ctrl + Shift + R</code>)
+              or open a fresh tab.
+            </li>
+          </ol>
 
-              <div className="flex items-start gap-2">
-                <span className="font-bold text-blue-500">2.</span>
-                <span>Check the browser tab icon for changes</span>
-              </div>
-
-              <div className="flex items-start gap-2">
-                <span className="font-bold text-blue-500">3.</span>
-                <span>
-                  Try switching your system theme (Windows: Settings →
-                  Personalization → Colors)
-                </span>
-              </div>
-
-              <div className="flex items-start gap-2">
-                <span className="font-bold text-blue-500">4.</span>
-                <span>If Edge doesn&apos;t update immediately, try:</span>
-              </div>
-
-              <div className="ml-6 space-y-1 text-sm">
-                <div>• Hard refresh (Ctrl + Shift + R)</div>
-                <div>• Close and reopen the tab</div>
-                <div>• Clear browser cache</div>
-                <div>• Open in new tab/window</div>
-              </div>
-
-              <div className="flex items-start gap-2">
-                <span className="font-bold text-blue-500">5.</span>
-                <span>Check browser console (F12) for favicon update logs</span>
-              </div>
-            </div>
-          </div>
-        </div>
+          <Alert variant="info" className="text-xs">
+            Cache-busting query parameters are appended automatically on each
+            forced switch to bypass aggressive browser icon caches.
+          </Alert>
+        </Card>
       </div>
-    </div>
+    </PlaygroundShell>
   );
 }
