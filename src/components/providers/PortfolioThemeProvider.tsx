@@ -111,9 +111,12 @@ function PortfolioThemeBridge({
       dynamicLink.type = "image/svg+xml";
       dynamicLink.setAttribute("sizes", "any");
       dynamicLink.setAttribute("data-dil-dynamic-favicon", "true");
-      document.head.appendChild(dynamicLink);
     }
     dynamicLink.href = dataUri;
+    // Place first in <head> so Chromium/Edge/Firefox prioritize the live theme icon.
+    if (document.head.firstChild !== dynamicLink) {
+      document.head.prepend(dynamicLink);
+    }
   }, [resolvedMode, tokens]);
 
   const contextValue = useMemo<PortfolioAppearanceContextValue>(
