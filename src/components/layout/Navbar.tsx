@@ -81,22 +81,30 @@ export default function Navbar() {
   const brand = (
     <div className="flex items-center gap-3">
       <div
-        className={`${
+        className={`portfolio-retro-only ${
           isScrolled ? "opacity-100" : "opacity-0"
         } transition-opacity duration-300`}
         aria-hidden="true"
       >
         <FontAwesomeIcon
           icon={faTerminal}
-          className="text-accent-green text-xl"
+          className="text-[var(--dil-color-primary-text)] text-xl"
         />
       </div>
-      <Link href="/" className="font-bold text-2xl md:text-3xl group">
-        <span className="text-[#2a2a2a] dark:text-[#e0e0e0]">Aidil</span>
-        <span className="text-accent-green terminal-glow group-hover:text-[#00d9ff] transition-colors">
+      <Link
+        href="/"
+        className="portfolio-heading font-bold text-2xl md:text-3xl tracking-tight group inline-flex items-center gap-0.5"
+      >
+        <span className="text-[var(--dil-color-text)]">Aidil</span>
+        <span className="text-[var(--dil-color-primary-text)] portfolio-brand-accent terminal-glow group-hover:text-[var(--dil-color-info-text)] transition-colors">
           Dev
         </span>
-        <span className="text-[#ff6b6b] animate-pulse">_</span>
+        <span
+          className="text-[var(--dil-color-danger-text)] animate-pulse"
+          aria-hidden="true"
+        >
+          _
+        </span>
       </Link>
     </div>
   );
@@ -109,10 +117,10 @@ export default function Navbar() {
         menuLabel="Open menu"
         menuOpen={menuOpen}
         onMenuOpenChange={setMenuOpen}
-        className={`min-h-16 md:min-h-20 px-4 md:px-8 lg:px-12 font-mono backdrop-blur-md transition-all duration-300 ${
+        className={`min-h-16 md:min-h-20 px-4 md:px-8 lg:px-12 backdrop-blur-md transition-shadow duration-200 ${
           isScrolled
-            ? "bg-[#f5f1e8]/95 dark:bg-[#0d0d0d]/95 shadow-lg border-b-2 border-accent-green/40"
-            : "bg-[#f5f1e8]/80 dark:bg-[#0d0d0d]/80 border-b border-transparent shadow-none"
+            ? "bg-[var(--dil-color-surface)] border-b-2 border-b-[var(--dil-color-border)] shadow-lg"
+            : "bg-[var(--dil-color-overlay)] border-b border-transparent shadow-none"
         }`}
       />
     </div>

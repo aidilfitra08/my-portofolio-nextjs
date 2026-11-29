@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SAFE_SQL_IDENT = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+const ALLOWED_THEMES = new Set(["retroterminal", "neobrutalism", "glassmorphism"]);
+const ALLOWED_MODES = new Set(["system", "light", "dark"]);
 
 export function loadEnvFile(filePath = path.join(process.cwd(), ".env.local")) {
   if (!fs.existsSync(filePath)) return;
@@ -45,6 +47,25 @@ export function validatePortfolioData(data) {
   }
   if (!Array.isArray(data.projects)) {
     throw new Error("Portfolio data is missing a 'projects' array.");
+  }
+  if (data.appearance !== undefined) {
+    if (
+      !data.appearance ||
+      typeof data.appearance !== "object" ||
+      Array.isArray(data.appearance)
+    ) {
+      throw new Error("Portfolio data 'appearance' must be an object.");
+    }
+    if (!ALLOWED_THEMES.has(data.appearance.theme)) {
+      throw new Error(
+        `Portfolio data 'appearance.theme' must be one of ${[...ALLOWED_THEMES].join(", ")}.`
+      );
+    }
+    if (!ALLOWED_MODES.has(data.appearance.mode)) {
+      throw new Error(
+        `Portfolio data 'appearance.mode' must be one of ${[...ALLOWED_MODES].join(", ")}.`
+      );
+    }
   }
   return data;
 }

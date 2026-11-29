@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-dil-mode="dark"], [data-dil-mode="dark"] *));
+
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -8,14 +10,6 @@
   --color-accent-cyan: var(--vintage-cyan);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 /* SimpleBar theming */
 .simplebar-track.simplebar-vertical {
   width: 10px;
@@ -35,22 +29,17 @@
   background: rgba(74, 74, 74, 0.7);
 }
 
-/* Dark mode scrollbar theming */
-@media (prefers-color-scheme: dark) {
-  .simplebar-track.simplebar-vertical,
-  .simplebar-track.simplebar-horizontal {
-    background: rgba(255, 255, 255, 0.05);
-  }
+[data-dil-mode="dark"] .simplebar-track.simplebar-vertical,
+[data-dil-mode="dark"] .simplebar-track.simplebar-horizontal {
+  background: rgba(255, 255, 255, 0.05);
+}
 
-  .simplebar-scrollbar::before {
-    background: rgba(0, 255, 65, 0.3);
-    box-shadow: 0 0 4px rgba(0, 255, 65, 0.2);
-  }
+[data-dil-mode="dark"] .simplebar-scrollbar::before {
+  background: color-mix(in srgb, var(--dil-color-primary, #00ff41) 35%, transparent);
+}
 
-  .simplebar-scrollbar:hover::before {
-    background: rgba(0, 255, 65, 0.5);
-    box-shadow: 0 0 6px rgba(0, 255, 65, 0.3);
-  }
+[data-dil-mode="dark"] .simplebar-scrollbar:hover::before {
+  background: color-mix(in srgb, var(--dil-color-primary, #00ff41) 55%, transparent);
 }
 
 @layer base {
@@ -59,41 +48,116 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--dil-color-border, var(--color-gray-200, currentcolor));
   }
 }
 
+/* Legacy custom properties retained solely for unmigrated /playground/* routes */
 :root {
-  --background: #f5f1e8;
-  --foreground: #2a2a2a;
-  --vintage-green: #4caf50;
-  --vintage-amber: #ffb000;
-  --vintage-cyan: #00d9ff;
-  --paper-texture: #faf8f3;
-  --ink-black: #1a1a1a;
-  --terminal-green: #33ff33;
+  --background: var(--dil-color-background, #f5f1e8);
+  --foreground: var(--dil-color-text, #2a2a2a);
+  --vintage-green: var(--dil-color-primary, #4caf50);
+  --vintage-amber: var(--dil-color-secondary, #ffb000);
+  --vintage-cyan: var(--dil-color-info, #00d9ff);
+  --paper-texture: var(--dil-color-surface, #faf8f3);
+  --ink-black: var(--dil-color-ink, #1a1a1a);
+  --terminal-green: var(--dil-color-terminal, #33ff33);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0d0d0d;
-    --foreground: #e0e0e0;
-    --paper-texture: #1a1a1a;
-    --vintage-green: #00ff41;
-  }
-}
-
+/* ==========================================================================
+   dil-ui Token-Driven Portfolio Surface & Typography Helpers
+   (Zero hardcoded theme palettes — every value flows from dil-ui ThemeProvider)
+   ========================================================================== */
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Courier New", "Courier", monospace;
-  background-image: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.03) 2px,
-    rgba(0, 0, 0, 0.03) 4px
-  );
+  color: var(--dil-color-text);
+  background-color: var(--dil-color-background);
+  font-family: var(--dil-font-family);
+}
+
+.portfolio-theme-root {
+  color: var(--dil-color-text);
+  background-color: var(--dil-color-background);
+  font-family: var(--dil-font-family);
+}
+
+.portfolio-page-shell {
+  color: var(--dil-color-text);
+  background-color: var(--dil-color-background);
+  background-image: var(--dil-effect-page-background, none);
+  font-family: var(--dil-font-family);
+}
+
+[data-dil-theme="neobrutalism"] .portfolio-page-shell {
+  background-size: 24px 24px;
+}
+
+.portfolio-heading {
+  font-family: var(--dil-font-heading, var(--dil-font-family));
+}
+
+.portfolio-mono {
+  font-family: var(--dil-font-mono, monospace);
+}
+
+.portfolio-card {
+  background-color: var(--dil-color-surface);
+  color: var(--dil-color-text);
+  border-color: var(--dil-color-border);
+  border-width: 2px;
+  border-style: solid;
+  border-radius: var(--dil-radius-md);
+  box-shadow: var(--dil-shadow-md);
+  backdrop-filter: var(--dil-effect-backdrop-blur, none);
+  -webkit-backdrop-filter: var(--dil-effect-backdrop-blur, none);
+  position: relative;
+}
+
+[data-dil-theme="glassmorphism"] .portfolio-card {
+  border-width: 1px;
+}
+
+.portfolio-card-interactive {
+  transition: transform 220ms ease, box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.portfolio-card-interactive:hover {
+  box-shadow: var(--dil-shadow-lg);
+}
+
+/* Retro-only decorative flourishes hide cleanly in Neo-Brutalism & Glassmorphism */
+.portfolio-retro-only {
+  display: none;
+}
+
+[data-dil-theme="retroterminal"] .portfolio-retro-only {
+  display: block;
+}
+
+[data-dil-theme="retroterminal"] .portfolio-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dil-effect-paperTexture, none);
+  pointer-events: none;
+}
+
+[data-dil-theme="neobrutalism"][data-dil-mode="light"]
+  .portfolio-brand-accent {
+  background-color: var(--dil-color-primary);
+  color: var(--dil-color-primary-foreground);
+  padding: 0 0.25rem;
+  border: 2px solid var(--dil-color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-card-interactive {
+    transition: none;
+  }
+  .crt-effect {
+    animation: none;
+  }
 }
 
 /* Typewriter effect */
@@ -112,8 +176,8 @@ body {
   animation: blink 1s infinite;
 }
 
-/* Vintage CRT screen effect */
-.crt-effect {
+/* Vintage CRT screen effect (active only in retroterminal) */
+[data-dil-theme="retroterminal"] .crt-effect {
   animation: flicker 0.15s infinite;
 }
 
@@ -183,34 +247,23 @@ body {
   }
 }
 
-/* Retro terminal glow */
-.terminal-glow .dark {
-  text-shadow: 0 0 5px rgba(0, 255, 65, 0.7), 0 0 10px rgba(0, 255, 65, 0.5),
-    0 0 15px rgba(0, 255, 65, 0.3);
+/* Retro terminal glow (driven by dil-ui glow effect token) */
+[data-dil-theme="retroterminal"][data-dil-mode="dark"] .terminal-glow {
+  text-shadow: 0 0 6px var(--dil-effect-glow), 0 0 14px var(--dil-effect-glow);
 }
 
-/* Paper-like card effect */
+/* Legacy vintage-card helper (retained for unmigrated playground compatibility) */
 .vintage-card {
-  background: var(--paper-texture);
-  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1),
-    inset 0 0 100px rgba(0, 0, 0, 0.02);
+  background: var(--dil-color-surface, var(--paper-texture));
+  box-shadow: var(--dil-shadow-xs, 2px 2px 4px rgba(0, 0, 0, 0.1));
   position: relative;
 }
 
 .vintage-card::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.01) 2px,
-    rgba(0, 0, 0, 0.01) 4px
-  );
+  inset: 0;
+  background: var(--dil-effect-paperTexture, none);
   pointer-events: none;
 }
 
@@ -222,7 +275,6 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* Add slight rotation to simulate handwritten text */
 .handwriting p:nth-child(odd) {
   transform: rotate(0.3deg);
 }
@@ -233,9 +285,7 @@ body {
 
 /* Hide scrollbar for all browsers */
 .scrollbar-hide {
-  /* Hide scrollbar for Chrome, Safari and Opera */
   -webkit-scrollbar: none;
-  /* Hide scrollbar for IE, Edge and Firefox */
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
@@ -243,8 +293,6 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
-
-/* Add to your globals.css */
 
 @keyframes rotate-slow {
   from {

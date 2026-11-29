@@ -2,11 +2,10 @@ export default function Footer() {
   return (
     <footer
       id="footer"
-      className="bg-neutral-800 py-2 text-white font-mono  mx-auto"
+      className="bg-[var(--dil-color-surface-subtle)] border-t border-[var(--dil-color-border)] py-4 text-[var(--dil-color-muted-text)] mx-auto"
     >
-      {/* <div className="col-span-2  border-b dark:border-neutral-100 border-neutral-950 mx-10 mt-4"></div> */}
-      <div className="col-span-2 mx-10 py-4 text-center text-xs">
-        <p>2025 AidilDev Copyright. All Rights Reserve.</p>
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-2 text-center text-xs">
+        <p>&copy; {new Date().getFullYear()} AidilDev. All rights reserved.</p>
       </div>
     </footer>
   );

@@ -14,11 +14,11 @@ interface EditSkillsProps {
 }
 
 const skillGroupBorderMap: Record<string, string> = {
-  backend: "border-accent-green/50",
-  frontend: "border-[#00d9ff]/50",
-  database: "border-[#ffb000]/50",
-  tools: "border-[#ff6b6b]/50",
-  others: "border-[#bd93f9]/50",
+  backend: "border-l-[var(--dil-color-primary)]",
+  frontend: "border-l-[var(--dil-color-info)]",
+  database: "border-l-[var(--dil-color-secondary)]",
+  tools: "border-l-[var(--dil-color-danger)]",
+  others: "border-l-[var(--dil-color-success)]",
 };
 
 export default function EditSkills({ data, onChange }: EditSkillsProps) {
@@ -56,8 +56,11 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <FontAwesomeIcon icon={faEdit} className="text-[#00d9ff] text-xl" />
-        <h2 className="text-2xl font-bold text-[#0086a8] dark:text-[#00d9ff]">
+        <FontAwesomeIcon
+          icon={faEdit}
+          className="text-[var(--dil-color-info-text)] text-xl"
+        />
+        <h2 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-info-text)]">
           Edit Skills
         </h2>
       </div>
@@ -74,9 +77,13 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
             }
             borderColor={
               skillGroupBorderMap[skillGroup.category.toLowerCase()] ??
-              "border-accent-green/50"
+              "border-l-[var(--dil-color-primary)]"
             }
-            header={<span className="font-bold">{skillGroup.category}</span>}
+            header={
+              <span className="font-bold text-[var(--dil-color-text)]">
+                {skillGroup.category}
+              </span>
+            }
             itemCount={skillGroup.items.length}
           >
             <div className="space-y-3">
@@ -85,10 +92,13 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
                   key={`${item}-${itemIndex}`}
                   className="flex items-center gap-2 group"
                 >
-                  <span className="text-[#ff6b6b] text-xs" aria-hidden="true">
+                  <span
+                    className="text-[var(--dil-color-danger-text)] text-xs"
+                    aria-hidden="true"
+                  >
                     ►
                   </span>
-                  <span className="flex-1 text-sm text-[#2a2a2a] dark:text-[#c0c0c0]">
+                  <span className="flex-1 text-sm text-[var(--dil-color-text)]">
                     {item}
                   </span>
                   <IconButton
@@ -99,13 +109,15 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
                     onClick={() =>
                       handleRemoveSkillItem(categoryIndex, itemIndex)
                     }
-                    icon={<FontAwesomeIcon icon={faTrash} className="w-3.5 h-3.5" />}
-                    className="text-[#ff6b6b] border-transparent shadow-none hover:bg-[#ff6b6b]/20 hover:text-[#ff6b6b]"
+                    icon={
+                      <FontAwesomeIcon icon={faTrash} className="w-3.5 h-3.5" />
+                    }
+                    className="text-[var(--dil-color-danger-text)] border-transparent shadow-none"
                   />
                 </div>
               ))}
 
-              <div className="pt-4 flex items-center gap-2 border-t border-black/10 dark:border-white/10">
+              <div className="pt-4 flex items-center gap-2 border-t border-[var(--dil-color-border)]">
                 <Input
                   type="text"
                   aria-label={`Add new skill to ${skillGroup.category}`}
@@ -123,7 +135,7 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
                       handleAddSkillItem(categoryIndex);
                     }
                   }}
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b] dark:placeholder:text-[#808080]"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                 />
                 <IconButton
                   type="button"
@@ -132,7 +144,7 @@ export default function EditSkills({ data, onChange }: EditSkillsProps) {
                   aria-label={`Add skill to ${skillGroup.category}`}
                   onClick={() => handleAddSkillItem(categoryIndex)}
                   icon={<FontAwesomeIcon icon={faPlus} className="w-4 h-4" />}
-                  className="text-accent-green border-accent-green/50 hover:bg-accent-green/20 shrink-0"
+                  className="shrink-0"
                 />
               </div>
             </div>

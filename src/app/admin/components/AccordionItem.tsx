@@ -38,7 +38,7 @@ export default function AccordionItem({
 }: AccordionItemProps) {
   return (
     <div
-      className={`border-l-4 ${borderColor} rounded-r-lg overflow-hidden bg-[#f5f1e8] dark:bg-[#0a0a0a]`}
+      className={`border border-[var(--dil-color-border)] border-l-4 ${borderColor} rounded-r-lg overflow-hidden bg-[var(--dil-color-surface-subtle)]`}
     >
       <Accordion
         type="single"
@@ -59,12 +59,14 @@ export default function AccordionItem({
                 <div className="flex items-center justify-between gap-3 min-w-0">
                   <div className="min-w-0 flex-1">
                     {typeof header === "string" ? (
-                      <p className="font-bold truncate">{header}</p>
+                      <p className="font-bold truncate text-[var(--dil-color-text)]">
+                        {header}
+                      </p>
                     ) : (
                       header
                     )}
                     {subtitle ? (
-                      <p className="text-xs text-[#6b6b6b] dark:text-[#a0a0a0] mt-0.5 truncate">
+                      <p className="text-xs text-[var(--dil-color-muted-text)] mt-0.5 truncate">
                         {subtitle}
                       </p>
                     ) : null}
@@ -93,13 +95,13 @@ export default function AccordionItem({
                     onDelete();
                   }}
                   icon={<FontAwesomeIcon icon={faTrash} className="w-4 h-4" />}
-                  className="text-[#ff6b6b] border-transparent shadow-none hover:bg-[#ff6b6b]/20 hover:text-[#ff6b6b]"
+                  className="text-[var(--dil-color-danger-text)] border-transparent shadow-none"
                 />
               </div>
             ) : null}
           </div>
 
-          <AccordionContent className="px-4 border-t border-black/10 dark:border-white/10">
+          <AccordionContent className="px-4 border-t border-[var(--dil-color-border)]">
             <div className="pt-4">{children}</div>
           </AccordionContent>
         </DilAccordionItem>

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { writeFileSync } from "fs";
 import { join } from "path";
@@ -6,6 +7,7 @@ import {
   getPortfolioDataSource,
   writePortfolioDataToRemoteStore,
 } from "@/lib/portfolio-store";
+import { validatePortfolioAppearance } from "@/lib/portfolio-theme";
 import type { PortfolioData } from "@/lib/portfolio-types";
 
 // Verify admin token
@@ -27,11 +29,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const data = (await request.json()) as PortfolioData;
+    const rawData = (await request.json()) as PortfolioData;
+    const appearanceCheck = validatePortfolioAppearance(rawData?.appearance);
+    if (!appearanceCheck.ok) {
+      return NextResponse.json(
+        { error: appearanceCheck.error },
+        { status: 400 }
+      );
+    }
+
+    const data: PortfolioData = {
+      ...rawData,
+      appearance: appearanceCheck.value,
+    };
     const dataSource = getPortfolioDataSource();
 
     if (dataSource === "supabase" || dataSource === "backend") {
       const result = await writePortfolioDataToRemoteStore(data);
+      revalidatePath("/", "layout");
       return NextResponse.json({
         success: true,
         message: result.message,
@@ -122,6 +137,7 @@ export async function POST(request: NextRequest) {
         console.warn("Git commit failed - file saved locally only:", gitError);
       }
 
+      revalidatePath("/", "layout");
       return NextResponse.json({
         success: true,
         message: "Portfolio data saved locally",

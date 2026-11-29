@@ -16,7 +16,6 @@ interface EditEducationProps {
 export default function EditEducation({ data, onChange }: EditEducationProps) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
-  // Normalize data to always be an array
   const educationList: Education[] = Array.isArray(data) ? data : [data];
 
   const handleAddEducation = () => {
@@ -48,8 +47,11 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <FontAwesomeIcon icon={faEdit} className="text-[#bd93f9] text-xl" />
-        <h2 className="text-2xl font-bold text-[#7c3aed] dark:text-[#bd93f9]">
+        <FontAwesomeIcon
+          icon={faEdit}
+          className="text-[var(--dil-color-info-text)] text-xl"
+        />
+        <h2 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-info-text)]">
           Edit Education
         </h2>
       </div>
@@ -63,20 +65,19 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
               setExpandedIndex(expandedIndex === index ? null : index)
             }
             onDelete={() => handleRemoveEducation(index)}
-            borderColor="border-[#bd93f9]"
+            borderColor="border-l-[var(--dil-color-info)]"
             header={
-              <span className="font-bold text-[#0086a8] dark:text-[#00d9ff]">
+              <span className="font-bold text-[var(--dil-color-info-text)]">
                 {edu.university}
               </span>
             }
             subtitle={edu.degree}
           >
             <div className="space-y-4">
-              {/* University */}
               <div className="space-y-1">
                 <Label
                   htmlFor={`edu-university-${index}`}
-                  className="text-xs font-bold text-[#7c3aed] dark:text-[#bd93f9]"
+                  className="text-xs font-bold text-[var(--dil-color-primary-text)]"
                 >
                   University / Institution
                 </Label>
@@ -87,15 +88,14 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                   onChange={(e) =>
                     handleFieldChange(index, "university", e.target.value)
                   }
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                 />
               </div>
 
-              {/* Degree */}
               <div className="space-y-1">
                 <Label
                   htmlFor={`edu-degree-${index}`}
-                  className="text-xs font-bold text-[#0086a8] dark:text-[#00d9ff]"
+                  className="text-xs font-bold text-[var(--dil-color-info-text)]"
                 >
                   Degree / Program
                 </Label>
@@ -106,15 +106,14 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                   onChange={(e) =>
                     handleFieldChange(index, "degree", e.target.value)
                   }
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                 />
               </div>
 
-              {/* GPA */}
               <div className="space-y-1">
                 <Label
                   htmlFor={`edu-gpa-${index}`}
-                  className="text-xs font-bold text-[#b45309] dark:text-[#ffb000]"
+                  className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
                 >
                   GPA / Score
                 </Label>
@@ -125,17 +124,16 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                   onChange={(e) =>
                     handleFieldChange(index, "gpa", e.target.value)
                   }
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b]"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                   placeholder="3.60/4.00"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {/* Start Date */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`edu-start-${index}`}
-                    className="text-xs font-bold text-accent-green"
+                    className="text-xs font-bold text-[var(--dil-color-primary-text)]"
                   >
                     Start Date
                   </Label>
@@ -146,16 +144,15 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                     onChange={(e) =>
                       handleFieldChange(index, "startDate", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b]"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                     placeholder="August 2019"
                   />
                 </div>
 
-                {/* End Date */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`edu-end-${index}`}
-                    className="text-xs font-bold text-accent-green"
+                    className="text-xs font-bold text-[var(--dil-color-primary-text)]"
                   >
                     End Date
                   </Label>
@@ -166,17 +163,16 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                     onChange={(e) =>
                       handleFieldChange(index, "endDate", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b]"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                     placeholder="August 2024"
                   />
                 </div>
               </div>
 
-              {/* Location */}
               <div className="space-y-1">
                 <Label
                   htmlFor={`edu-location-${index}`}
-                  className="text-xs font-bold text-[#dc2626] dark:text-[#ff6b6b]"
+                  className="text-xs font-bold text-[var(--dil-color-danger-text)]"
                 >
                   Location
                 </Label>
@@ -187,7 +183,7 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                   onChange={(e) =>
                     handleFieldChange(index, "location", e.target.value)
                   }
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                 />
               </div>
             </div>
@@ -200,7 +196,7 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
         variant="outline"
         size="lg"
         onClick={handleAddEducation}
-        className="w-full border-2 border-dashed border-[#bd93f9] text-[#7c3aed] dark:text-[#bd93f9] font-bold hover:bg-[#bd93f9]/15"
+        className="w-full border-2 border-dashed font-bold"
       >
         <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
         Add Education

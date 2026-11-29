@@ -87,7 +87,6 @@ export default function HeroSection({
 
     const lower = cmd.toLowerCase();
 
-    // suspicious command guard
     const suspiciousPatterns = [
       /\brm\b/,
       /\brmdir\b/,
@@ -208,156 +207,151 @@ export default function HeroSection({
       className="relative py-12 md:py-20 px-4 overflow-hidden scroll-mt-20"
       id="about-me"
     >
-      {/* Retro grid background */}
-        <div className="absolute inset-0 opacity-5 dark:opacity-10 pointer-events-none">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `
-            linear-gradient(rgba(0, 255, 65, 0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 255, 65, 0.1) 1px, transparent 1px)
+      {/* Retro grid background (retroterminal theme only) */}
+      <div
+        className="portfolio-retro-only absolute inset-0 opacity-10 pointer-events-none"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `
+            linear-gradient(var(--dil-effect-grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--dil-effect-grid) 1px, transparent 1px)
           `,
-              backgroundSize: "50px 50px",
-            }}
-          />
-        </div>
+            backgroundSize: "50px 50px",
+          }}
+        />
+      </div>
 
-        {/* Synthetic Terminal Look Alike */}
-        <div className="max-w-7xl mx-auto relative">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            {/* Left side - Main content */}
-            <div className="space-y-6 min-w-0">
-              {/* Terminal-style prompt */}
-              <div className="flex items-center gap-2 text-accent-green dark:text-accent-green mb-4">
-                <FontAwesomeIcon icon={faTerminal} className="text-xl" />
-                <span className="text-sm">~/portfolio $</span>
-                <span className="text-sm animate-pulse">
-                  cat introduction.txt
+      <div className="max-w-7xl mx-auto relative">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          {/* Left side - Main content */}
+          <div className="space-y-6 min-w-0">
+            <div className="portfolio-mono flex items-center gap-2 text-[var(--dil-color-primary-text)] mb-4">
+              <FontAwesomeIcon icon={faTerminal} className="text-lg" />
+              <span className="text-sm">~/portfolio $</span>
+              <span className="text-sm animate-pulse">
+                cat introduction.txt
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <h1 className="portfolio-heading text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
+                <span className="block text-[var(--dil-color-text)]">
+                  {headerData?.greeting || "Hello,"}
                 </span>
-              </div>
-
-              {/* Main heading with vintage typewriter aesthetic */}
-              <div className="space-y-3">
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
-                  <span className="block text-[#1a1a1a] dark:text-[#e0e0e0]">
-                    {headerData?.greeting || "Hello,"}
+                <span className="block mt-2">
+                  <span className="text-[var(--dil-color-text)]">I am </span>
+                  <span className="text-[var(--dil-color-primary-text)] portfolio-brand-accent terminal-glow">
+                    {headerData?.name || "Aidil"}
                   </span>
-                  <span className="block mt-2">
-                    <span className="text-[#1a1a1a] dark:text-[#e0e0e0]">
-                      I am{" "}
-                    </span>
-                    <span className="text-accent-green dark:text-accent-green terminal-glow">
-                      {headerData?.name || "Aidil"}
-                    </span>
-                  </span>
-                </h1>
+                </span>
+              </h1>
 
-                {/* Typewriter effect */}
-                <div className="text-xl md:text-2xl text-[#ffb000] dark:text-[#ffb000] font-medium min-h-8 flex items-center gap-2 max-w-full overflow-hidden">
-                  <FontAwesomeIcon
-                    icon={faCode}
-                    className="text-lg shrink-0"
-                  />
-                  <Typewriter
-                    text={fullText}
-                    duration={Math.max(1.2, fullText.length * 0.08)}
-                    style={{ width: `${fullText.length}ch` }}
-                    className="text-[#ffb000] dark:text-[#ffb000] max-w-full"
-                  />
-                </div>
-              </div>
-
-              {/* Description with vintage card style */}
-              <Card
-                padding="none"
-                className="vintage-card dark:bg-[#1a1a1a] border-0 border-l-4 border-l-accent-green p-6 rounded-r-lg shadow-lg"
-              >
-                <p className="text-base md:text-lg leading-relaxed text-[#2a2a2a] dark:text-[#c0c0c0]">
-                  <span className="text-accent-green font-bold">&gt;&gt;</span>{" "}
-                  {headerData?.description ||
-                    "I'm a Computer Science graduate with experience in backend, web, and mobile development. Skilled in technologies like Laravel, Flutter, Node.js, React, Next.js, Golang, MySQL, and MongoDB."}
-                </p>
-              </Card>
-
-              {/* Location tag */}
-              <div className="flex items-center gap-2 text-sm text-[#2a2a2a] dark:text-[#a0a0a0]">
-                <FontAwesomeIcon
-                  icon={faLocationDot}
-                  className="text-[#ff6b6b]"
+              <div className="text-xl md:text-2xl text-[var(--dil-color-secondary-text)] font-medium min-h-8 flex items-center gap-2 max-w-full overflow-hidden">
+                <FontAwesomeIcon icon={faCode} className="text-lg shrink-0" />
+                <Typewriter
+                  text={fullText}
+                  duration={Math.max(1.2, fullText.length * 0.08)}
+                  style={{ width: `${fullText.length}ch` }}
+                  className="text-[var(--dil-color-secondary-text)] max-w-full"
                 />
-                <span>{headerData?.location || "Indonesia"}</span>
               </div>
             </div>
 
-            {/* Right side - Retro terminal display with input */}
-            <div className="hidden lg:block">
-              <Dialog open={cvModalOpen} onOpenChange={handleCvOpenChange}>
-                <Terminal
-                  terminalTitle="terminal@aidil"
-                  lines={terminalLines}
-                  maxHeight={420}
-                  followOutput
-                  command={commandInput}
-                  onCommandChange={setCommandInput}
-                  onCommandSubmit={handleCommandSubmit}
-                  placeholder="Type a command (try 'help')"
-                  inputProps={{
-                    ref: terminalInputRef,
-                    onKeyDown,
-                    "aria-label": "terminal-input",
-                  }}
-                  className="vintage-card dark:bg-[#0a0a0a] border-2 border-accent-green shadow-2xl crt-effect"
-                />
-
-                <DialogContent
-                  showClose={false}
-                  className="z-[60] bg-[#0a0a0a] text-white w-[calc(100vw-2rem)] max-w-5xl p-0 gap-0 rounded-lg border-2 border-accent-green shadow-2xl overflow-hidden"
+            <Card
+              padding="none"
+              className="portfolio-card border-l-4 border-l-[var(--dil-color-primary)] p-6"
+            >
+              <p className="text-base md:text-lg leading-relaxed text-[var(--dil-color-text)]">
+                <span
+                  className="text-[var(--dil-color-primary-text)] font-bold portfolio-mono mr-1.5"
+                  aria-hidden="true"
                 >
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-accent-green/30">
-                    <div>
-                      <DialogTitle className="text-sm font-semibold text-accent-green">
-                        CV Viewer
-                      </DialogTitle>
-                      <DialogDescription className="sr-only">
-                        Interactive PDF preview of {headerData?.name || "Aidil"}
-                        &apos;s CV with a direct link to open the PDF.
-                      </DialogDescription>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        as="a"
-                        variant="outline"
-                        size="xs"
-                        href={cvUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="border-accent-green text-accent-green bg-transparent hover:bg-accent-green hover:text-black shadow-none"
-                      >
-                        Open PDF
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        onClick={() => handleCvOpenChange(false)}
-                        className="border-accent-green text-accent-green bg-transparent hover:bg-accent-green hover:text-black shadow-none"
-                      >
-                        Close
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="h-[70vh] bg-[#121212]">
-                    <PDFViewer
-                      url={cvUrl}
-                      fileName={`${headerData?.name || "CV"} - CV`}
-                      className="h-full"
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
+                  &gt;&gt;
+                </span>
+                {headerData?.description ||
+                  "I'm a Computer Science graduate with experience in backend, web, and mobile development. Skilled in technologies like Laravel, Flutter, Node.js, React, Next.js, Golang, MySQL, and MongoDB."}
+              </p>
+            </Card>
+
+            <div className="flex items-center gap-2 text-sm text-[var(--dil-color-muted-text)]">
+              <FontAwesomeIcon
+                icon={faLocationDot}
+                className="text-[var(--dil-color-danger-text)]"
+              />
+              <span>{headerData?.location || "Indonesia"}</span>
             </div>
           </div>
+
+          {/* Right side - Interactive terminal display with CV viewer */}
+          <div className="hidden lg:block">
+            <Dialog open={cvModalOpen} onOpenChange={handleCvOpenChange}>
+              <Terminal
+                terminalTitle="terminal@aidil"
+                lines={terminalLines}
+                maxHeight={420}
+                followOutput
+                command={commandInput}
+                onCommandChange={setCommandInput}
+                onCommandSubmit={handleCommandSubmit}
+                placeholder="Type a command (try 'help')"
+                inputProps={{
+                  ref: terminalInputRef,
+                  onKeyDown,
+                  "aria-label": "terminal-input",
+                }}
+                className="portfolio-card portfolio-mono shadow-2xl crt-effect"
+              />
+
+              <DialogContent
+                showClose={false}
+                className="z-[60] bg-[var(--dil-color-surface)] text-[var(--dil-color-text)] w-[calc(100vw-2rem)] max-w-5xl p-0 gap-0 rounded-lg border-2 border-[var(--dil-color-border)] shadow-2xl overflow-hidden"
+              >
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--dil-color-border)]">
+                  <div>
+                    <DialogTitle className="portfolio-heading text-sm font-semibold text-[var(--dil-color-primary-text)]">
+                      CV Viewer
+                    </DialogTitle>
+                    <DialogDescription className="sr-only">
+                      Interactive PDF preview of {headerData?.name || "Aidil"}
+                      &apos;s CV with a direct link to open the PDF.
+                    </DialogDescription>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      as="a"
+                      variant="outline"
+                      size="xs"
+                      href={cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open PDF
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      onClick={() => handleCvOpenChange(false)}
+                    >
+                      Close
+                    </Button>
+                  </div>
+                </div>
+                <div className="h-[70vh] bg-[var(--dil-color-ink)]">
+                  <PDFViewer
+                    url={cvUrl}
+                    fileName={`${headerData?.name || "CV"} - CV`}
+                    className="h-full"
+                  />
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
+      </div>
     </header>
   );
 }

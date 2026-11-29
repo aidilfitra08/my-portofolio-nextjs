@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Geist, JetBrains_Mono, Lexend, Source_Serif_4 } from "next/font/google";
 import "dil-ui/styles.css";
 import "./globals.css";
 import "simplebar-react/dist/simplebar.min.css";
-// import DynamicFavicon from "./components/DynamicFavicon";
 
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { PortfolioThemeProvider } from "@/components/providers/PortfolioThemeProvider";
+import { readPortfolioDataFromStore } from "@/lib/portfolio-store";
+import {
+  DEFAULT_PORTFOLIO_APPEARANCE,
+  normalizePortfolioAppearance,
+  type PortfolioAppearance,
+} from "@/lib/portfolio-theme";
+
 config.autoAddCss = false;
 
 const geistSans = Geist({
@@ -15,35 +21,51 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-// const geistMono = Geist_Mono({
-//   variable: "--font-geist-mono",
-//   subsets: ["latin"],
-// });
+const jetBrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
-export default function RootLayout({
+const lexend = Lexend({
+  variable: "--font-lexend",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+});
+
+async function loadInitialAppearance(): Promise<PortfolioAppearance> {
+  try {
+    const data = await readPortfolioDataFromStore();
+    return normalizePortfolioAppearance(data?.appearance);
+  } catch {
+    return DEFAULT_PORTFOLIO_APPEARANCE;
+  }
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialAppearance = await loadInitialAppearance();
+  const ssrMode = initialAppearance.mode === "dark" ? "dark" : "light";
+
   return (
-    <html className="scroll-smooth" lang="en">
-      {/* <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap"
-          rel="preconnect"
-        />
-        <link href="https://fonts.googleapis.com" rel="preconnect" />
-        <link
-          href="https://fonts.gstatic.com"
-          rel="preconnect"
-          crossOrigin="anonymous"
-        />
-      </head> */}
-      <body
-        className={`${geistSans.variable} font-mono antialiased dark:bg-neutral-900 bg-neutral-100`}
-      >
-        {/* <DynamicFavicon /> */}
-        <PortfolioThemeProvider>{children}</PortfolioThemeProvider>
+    <html
+      className={`${geistSans.variable} ${jetBrainsMono.variable} ${lexend.variable} ${sourceSerif.variable} scroll-smooth`}
+      lang="en"
+      data-dil-mode={ssrMode}
+    >
+      <body className="antialiased">
+        <PortfolioThemeProvider initialAppearance={initialAppearance}>
+          {children}
+        </PortfolioThemeProvider>
       </body>
     </html>
   );
@@ -59,39 +81,18 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  // 🟩 Basic SEO
-  title: "AidilDev", // Can be string or { default, template }
+  title: "AidilDev",
   description: "Aidil Personal Portfolio – Full Stack Developer",
 
-  // 🟦 Open Graph (for social sharing: Facebook, LinkedIn)
   openGraph: {
     title: "AidilDev",
     description: "Aidil Personal Portfolio – Full Stack Developer",
     url: "https://aidildev.site",
     siteName: "Aidil Fitra Portfolio",
-    // images: [
-    //   {
-    //     url: "https://yourdomain.com/og-image.png",
-    //     width: 1200,
-    //     height: 630,
-    //     alt: "Aidil Fitra",
-    //   },
-    // ],
     locale: "en-US",
     type: "website",
   },
 
-  // 🟪 Twitter Card Metadata
-  // twitter: {
-  //   card: "summary_large_image",
-  //   title: "Aidil Fitra – Full Stack Dev",
-  //   description: "Check out my personal portfolio!",
-  //   site: "@yourTwitterHandle",
-  //   creator: "@yourTwitterHandle",
-  //   images: ["https://yourdomain.com/twitter-image.png"],
-  // },
-
-  // 🟥 Icons (for favicon, app icon, etc.)
   icons: [
     {
       url: "/favicon-dynamic.svg",
@@ -117,7 +118,6 @@ export const metadata: Metadata = {
     },
   ],
 
-  // 🟧 App Info
   generator: "Next.js",
   applicationName: "Aidil Portfolio",
   referrer: "origin-when-cross-origin",
@@ -132,7 +132,6 @@ export const metadata: Metadata = {
     "Aidil Fitra Portfolio",
   ],
 
-  // 🟫 Robots / crawlers
   robots: {
     index: true,
     follow: true,
@@ -142,22 +141,9 @@ export const metadata: Metadata = {
     },
   },
 
-  // 🟦 Alternates (for language support, hreflang)
-  // alternates: {
-  //   canonical: "https://aidildev.site",
-  //   languages: {
-  //     "x-default": "/",
-  //     "en-US": "/en",
-  //     "id-ID": "/id",
-  //   },
-  // },
-
   category: "technology",
-
-  // 🎨 Theme color
 };
 
-// ✅ Required separate export
 export const viewport = {
   width: "device-width",
   initialScale: 1,

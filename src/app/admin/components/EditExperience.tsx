@@ -75,8 +75,11 @@ export default function EditExperience({
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <FontAwesomeIcon icon={faEdit} className="text-[#ffb000] text-xl" />
-        <h2 className="text-2xl font-bold text-[#b45309] dark:text-[#ffb000]">
+        <FontAwesomeIcon
+          icon={faEdit}
+          className="text-[var(--dil-color-secondary-text)] text-xl"
+        />
+        <h2 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-secondary-text)]">
           Edit Experience
         </h2>
       </div>
@@ -90,20 +93,19 @@ export default function EditExperience({
               setExpandedIndex(expandedIndex === index ? null : index)
             }
             onDelete={() => handleRemoveExperience(index)}
-            borderColor="border-[#ffb000]"
+            borderColor="border-l-[var(--dil-color-secondary)]"
             header={
-              <span className="font-bold text-[#0086a8] dark:text-[#00d9ff]">
+              <span className="font-bold text-[var(--dil-color-info-text)]">
                 {exp.title}
               </span>
             }
             subtitle={exp.company}
           >
             <div className="space-y-4">
-              {/* Title */}
               <div className="space-y-1">
                 <Label
                   htmlFor={`exp-title-${index}`}
-                  className="text-xs font-bold text-[#0086a8] dark:text-[#00d9ff]"
+                  className="text-xs font-bold text-[var(--dil-color-info-text)]"
                 >
                   Job Title
                 </Label>
@@ -114,15 +116,14 @@ export default function EditExperience({
                   onChange={(e) =>
                     handleFieldChange(index, "title", e.target.value)
                   }
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                 />
               </div>
 
-              {/* Company */}
               <div className="space-y-1">
                 <Label
                   htmlFor={`exp-company-${index}`}
-                  className="text-xs font-bold text-accent-green"
+                  className="text-xs font-bold text-[var(--dil-color-primary-text)]"
                 >
                   Company
                 </Label>
@@ -133,16 +134,15 @@ export default function EditExperience({
                   onChange={(e) =>
                     handleFieldChange(index, "company", e.target.value)
                   }
-                  className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                  className="h-9 text-sm bg-[var(--dil-color-surface)]"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {/* Location */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`exp-location-${index}`}
-                    className="text-xs font-bold text-[#dc2626] dark:text-[#ff6b6b]"
+                    className="text-xs font-bold text-[var(--dil-color-danger-text)]"
                   >
                     Location
                   </Label>
@@ -153,15 +153,14 @@ export default function EditExperience({
                     onChange={(e) =>
                       handleFieldChange(index, "location", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                   />
                 </div>
 
-                {/* Start Date */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`exp-start-${index}`}
-                    className="text-xs font-bold text-[#b45309] dark:text-[#ffb000]"
+                    className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
                   >
                     Start Date
                   </Label>
@@ -172,15 +171,14 @@ export default function EditExperience({
                     onChange={(e) =>
                       handleFieldChange(index, "startDate", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                   />
                 </div>
 
-                {/* End Date */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`exp-end-${index}`}
-                    className="text-xs font-bold text-[#b45309] dark:text-[#ffb000]"
+                    className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
                   >
                     End Date
                   </Label>
@@ -191,16 +189,15 @@ export default function EditExperience({
                     onChange={(e) =>
                       handleFieldChange(index, "endDate", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                   />
                 </div>
               </div>
 
-              {/* Responsibilities */}
-              <div className="border-t border-black/10 dark:border-white/10 pt-3">
+              <div className="border-t border-[var(--dil-color-border)] pt-3">
                 <Label
                   htmlFor={`exp-resp-input-${index}`}
-                  className="text-xs font-bold text-accent-green mb-2"
+                  className="text-xs font-bold text-[var(--dil-color-primary-text)] mb-2"
                 >
                   Responsibilities
                 </Label>
@@ -211,12 +208,12 @@ export default function EditExperience({
                       className="flex items-start gap-2 group"
                     >
                       <span
-                        className="text-[#ff6b6b] text-xs mt-1 shrink-0"
+                        className="text-[var(--dil-color-danger-text)] text-xs mt-1 shrink-0"
                         aria-hidden="true"
                       >
                         ►
                       </span>
-                      <span className="flex-1 text-xs text-[#2a2a2a] dark:text-[#c0c0c0] wrap-break-word">
+                      <span className="flex-1 text-xs text-[var(--dil-color-text)] wrap-break-word">
                         {resp}
                       </span>
                       <IconButton
@@ -230,7 +227,7 @@ export default function EditExperience({
                         icon={
                           <FontAwesomeIcon icon={faTrash} className="w-3 h-3" />
                         }
-                        className="text-[#ff6b6b] border-transparent shadow-none hover:bg-[#ff6b6b]/20 hover:text-[#ff6b6b] shrink-0"
+                        className="text-[var(--dil-color-danger-text)] border-transparent shadow-none shrink-0"
                       />
                     </div>
                   ))}
@@ -254,7 +251,7 @@ export default function EditExperience({
                         handleAddResponsibility(index);
                       }
                     }}
-                    className="h-9 text-xs bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b] dark:placeholder:text-[#808080]"
+                    className="h-9 text-xs bg-[var(--dil-color-surface)]"
                   />
                   <IconButton
                     type="button"
@@ -263,7 +260,7 @@ export default function EditExperience({
                     aria-label="Add responsibility"
                     onClick={() => handleAddResponsibility(index)}
                     icon={<FontAwesomeIcon icon={faPlus} className="w-4 h-4" />}
-                    className="text-accent-green border-accent-green/50 hover:bg-accent-green/20 shrink-0"
+                    className="shrink-0"
                   />
                 </div>
               </div>
@@ -277,7 +274,7 @@ export default function EditExperience({
         variant="outline"
         size="lg"
         onClick={handleAddExperience}
-        className="w-full border-2 border-dashed border-[#ffb000] text-[#b45309] dark:text-[#ffb000] font-bold hover:bg-[#ffb000]/15"
+        className="w-full border-2 border-dashed font-bold"
       >
         <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
         Add Experience
