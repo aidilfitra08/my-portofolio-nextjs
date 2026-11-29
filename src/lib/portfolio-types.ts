@@ -1,9 +1,21 @@
-﻿export interface HeaderData {
+﻿import type { PortfolioAppearance } from "./portfolio-theme";
+
+export type {
+  PortfolioAppearance,
+  PortfolioThemeMode,
+  PortfolioThemeName,
+} from "./portfolio-theme";
+
+export interface HeaderData {
   greeting: string;
   name: string;
   title: string;
   description: string;
   location: string;
+  availability?: string;
+  focus?: string;
+  strengths?: string;
+  highlights?: string[];
   cvUrl?: string;
 }
 
@@ -52,6 +64,7 @@ export interface BingoData {
 }
 
 export interface PortfolioData {
+  appearance?: PortfolioAppearance;
   header: HeaderData;
   skills: Skill[];
   education: Education | Education[];

@@ -17,9 +17,9 @@ import {
   IconButton,
   Input,
   Label,
-  TextArea,
 } from "dil-ui";
 import AccordionItem from "./AccordionItem";
+import FormattedTextEditor from "./FormattedTextEditor";
 
 import type { Project } from "@/lib/portfolio-types";
 
@@ -66,7 +66,6 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
     const updated = [...data];
     updated[index] = { ...updated[index], [field]: value };
 
-    // If manually entering image path and it's not in images array, add it
     if (field === "image" && value) {
       const images = updated[index].images || [];
       if (!images.includes(value)) {
@@ -124,7 +123,6 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
     const images = [...(updated[projectIndex].images || [])];
     const removedImage = images[imageIndex];
 
-    // Delete image from server if it's in /project folder
     if (removedImage?.startsWith("/project/")) {
       try {
         await fetch("/api/admin/delete-image", {
@@ -155,8 +153,11 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
   return (
     <div>
       <div className="flex items-center gap-3 mb-6">
-        <FontAwesomeIcon icon={faEdit} className="text-[#ff6b6b] text-xl" />
-        <h2 className="text-2xl font-bold text-[#dc2626] dark:text-[#ff6b6b]">
+        <FontAwesomeIcon
+          icon={faEdit}
+          className="text-[var(--dil-color-danger-text)] text-xl"
+        />
+        <h2 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-danger-text)]">
           Edit Projects
         </h2>
       </div>
@@ -177,10 +178,10 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                 setExpandedIndex(expandedIndex === index ? null : index)
               }
               onDelete={() => handleRemoveProject(index)}
-              borderColor="border-[#ff6b6b]"
+              borderColor="border-l-[var(--dil-color-danger)]"
               header={
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="font-bold text-[#0086a8] dark:text-[#00d9ff]">
+                  <span className="font-bold text-[var(--dil-color-info-text)]">
                     {project.name}
                   </span>
                   <Badge
@@ -198,8 +199,7 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
               subtitle={project.tech.split(",")[0]}
             >
               <div className="space-y-4">
-                {/* Visibility Toggle */}
-                <div className="pb-4 border-b border-black/10 dark:border-white/10">
+                <div className="pb-4 border-b border-[var(--dil-color-border)]">
                   <Button
                     type="button"
                     variant={project.visible !== false ? "outline" : "primary"}
@@ -217,11 +217,10 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                   </Button>
                 </div>
 
-                {/* Project Name */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`project-name-${index}`}
-                    className="text-xs font-bold text-[#0086a8] dark:text-[#00d9ff]"
+                    className="text-xs font-bold text-[var(--dil-color-info-text)]"
                   >
                     Project Name
                   </Label>
@@ -232,15 +231,14 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                     onChange={(e) =>
                       handleFieldChange(index, "name", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                   />
                 </div>
 
-                {/* Tech Stack */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`project-tech-${index}`}
-                    className="text-xs font-bold text-accent-green"
+                    className="text-xs font-bold text-[var(--dil-color-primary-text)]"
                   >
                     Technology Stack
                   </Label>
@@ -251,36 +249,35 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                     onChange={(e) =>
                       handleFieldChange(index, "tech", e.target.value)
                     }
-                    className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b]"
+                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
                     placeholder="React.js, Node.js, MongoDB"
                   />
                 </div>
 
-                {/* Description */}
                 <div className="space-y-1">
                   <Label
                     htmlFor={`project-desc-${index}`}
-                    className="text-xs font-bold text-[#b45309] dark:text-[#ffb000]"
+                    className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
                   >
                     Description
                   </Label>
-                  <TextArea
+                  <FormattedTextEditor
                     id={`project-desc-${index}`}
                     value={project.description}
-                    onChange={(e) =>
-                      handleFieldChange(index, "description", e.target.value)
+                    onChange={(updated) =>
+                      handleFieldChange(index, "description", updated)
                     }
-                    rows={3}
-                    className="text-sm bg-white dark:bg-[#1a1a1a] font-mono resize-none"
+                    rows={4}
+                    allowLists
+                    placeholder="Describe the project with **bold**, *italic*, `code`, [links](https://...), or lists..."
                   />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {/* GitHub Link */}
                   <div className="space-y-1">
                     <Label
                       htmlFor={`project-github-${index}`}
-                      className="text-xs font-bold text-[#dc2626] dark:text-[#ff6b6b]"
+                      className="text-xs font-bold text-[var(--dil-color-danger-text)]"
                     >
                       GitHub URL
                     </Label>
@@ -291,15 +288,14 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                       onChange={(e) =>
                         handleFieldChange(index, "github", e.target.value)
                       }
-                      className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
                     />
                   </div>
 
-                  {/* Live Demo Link */}
                   <div className="space-y-1">
                     <Label
                       htmlFor={`project-live-${index}`}
-                      className="text-xs font-bold text-[#0086a8] dark:text-[#00d9ff]"
+                      className="text-xs font-bold text-[var(--dil-color-info-text)]"
                     >
                       Live Demo URL
                     </Label>
@@ -310,16 +306,15 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                       onChange={(e) =>
                         handleFieldChange(index, "live", e.target.value)
                       }
-                      className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono"
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
                     />
                   </div>
                 </div>
 
-                {/* Images */}
                 <div className="space-y-3">
                   <Label
                     htmlFor={`image-upload-${index}`}
-                    className="text-xs font-bold text-[#7c3aed] dark:text-[#bd93f9]"
+                    className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
                   >
                     Project Images
                   </Label>
@@ -330,23 +325,20 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                     multiple
                     showPreview={false}
                     disabled={Boolean(uploading[index])}
-                    label={
-                      uploading[index] ? "Uploading..." : "Upload Images"
-                    }
+                    label={uploading[index] ? "Uploading..." : "Upload Images"}
                     helperText="Upload images to /public/project folder"
                     onFilesChange={(files) => {
                       void handleImageUpload(index, files);
                     }}
-                    className="border-2 border-dashed border-[#bd93f9]/60 hover:border-[#bd93f9] bg-white dark:bg-[#1a1a1a] min-h-20 text-sm font-mono"
+                    className="border-2 border-dashed border-[var(--dil-color-border)] bg-[var(--dil-color-surface)] min-h-20 text-sm"
                   />
 
-                  {/* Image Gallery */}
                   {displayImages.length > 0 ? (
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                       {displayImages.map((img, imgIndex) => (
                         <div
                           key={`${img}-${imgIndex}`}
-                          className="relative group border-2 border-[#bd93f9]/40 rounded overflow-hidden"
+                          className="relative group border-2 border-[var(--dil-color-border)] rounded overflow-hidden"
                         >
                           <Image
                             src={img}
@@ -372,7 +364,7 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                                 className="w-3 h-3"
                               />
                             }
-                            className="absolute top-1 right-1 bg-[#ff6b6b] text-white border-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200"
+                            className="absolute top-1 right-1 bg-[var(--dil-color-danger)] text-[var(--dil-color-danger-foreground)] border-transparent opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200"
                           />
                           {project.image === img ? (
                             <Badge
@@ -387,11 +379,10 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                     </div>
                   ) : null}
 
-                  {/* Manual Image Path Input (fallback) */}
                   <div className="space-y-1">
                     <Label
                       htmlFor={`project-image-path-${index}`}
-                      className="text-xs text-[#6b6b6b] dark:text-[#a0a0a0]"
+                      className="text-xs text-[var(--dil-color-muted-text)]"
                     >
                       Or enter image path manually:
                     </Label>
@@ -402,7 +393,7 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
                       onChange={(e) =>
                         handleFieldChange(index, "image", e.target.value)
                       }
-                      className="h-9 text-sm bg-white dark:bg-[#1a1a1a] font-mono placeholder:text-[#6b6b6b]"
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
                       placeholder="/project/image.png"
                     />
                   </div>
@@ -418,7 +409,7 @@ export default function EditProjects({ data, onChange }: EditProjectsProps) {
         variant="outline"
         size="lg"
         onClick={handleAddProject}
-        className="w-full border-2 border-dashed border-[#ff6b6b] text-[#dc2626] dark:text-[#ff6b6b] font-bold hover:bg-[#ff6b6b]/15"
+        className="w-full border-2 border-dashed font-bold"
       >
         <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
         Add Project

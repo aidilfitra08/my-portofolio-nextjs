@@ -5,58 +5,74 @@ import { faHandshake, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Card } from "dil-ui";
 
+import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+
 export default function ContactMe() {
+  const { appearance } = usePortfolioAppearance();
+  const theme = appearance.theme;
+  const isRetro = theme === "retroterminal";
+  const isBrutalist = theme === "neobrutalism";
+
   return (
-    <section className="py-12 md:py-16 px-4 mb-8 scroll-mt-20" id="contact-me">
-      <div className="max-w-4xl mx-auto">
+    <section
+      className="py-8 md:py-12 px-4 sm:px-6 lg:px-8 scroll-mt-20"
+      id="contact-me"
+    >
+      <div className="max-w-6xl mx-auto">
+        <Card
+          padding="none"
+          className="portfolio-card p-8 md:p-12 max-w-4xl mx-auto text-center space-y-6"
+        >
           {/* Section Title */}
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <FontAwesomeIcon
-              icon={faHandshake}
-              className="text-2xl md:text-3xl text-[#00d9ff]"
-            />
-            <h2 className="text-2xl md:text-3xl font-bold text-center text-[#00d9ff]">
-              Get In Touch
-            </h2>
+          <div className="space-y-2">
+            {isRetro ? (
+              <div className="flex items-center justify-center gap-3">
+                <FontAwesomeIcon
+                  icon={faHandshake}
+                  className="text-2xl md:text-3xl text-[var(--dil-color-info-text)]"
+                />
+                <h2 className="portfolio-heading text-2xl md:text-3xl font-bold text-[var(--dil-color-info-text)]">
+                  Get In Touch
+                </h2>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
+                  {isBrutalist ? "GET IN TOUCH" : "Contact"}
+                </p>
+                <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
+                  Let&apos;s build something dependable together.
+                </h2>
+              </>
+            )}
           </div>
 
           {/* Description */}
-          <Card
-            padding="none"
-            className="vintage-card dark:bg-[#1a1a1a] rounded-lg p-8 border-2 border-[#00d9ff] border-opacity-30 mb-8 text-center"
-          >
-            <p className="text-base md:text-lg text-[#2a2a2a] dark:text-[#c0c0c0] max-w-2xl mx-auto leading-relaxed">
-              <span className="text-[#ff6b6b] font-bold">&gt;&gt;</span> I&apos;m
-              always interested in{" "}
-              <span className="text-accent-green font-semibold">
-                new opportunities
-              </span>{" "}
-              and{" "}
-              <span className="text-accent-green font-semibold">
-                collaborations
+          <p className="text-base md:text-lg text-[var(--dil-color-muted-text)] max-w-2xl mx-auto leading-relaxed">
+            {isRetro ? (
+              <span
+                className="text-[var(--dil-color-danger-text)] font-bold portfolio-mono mr-1.5"
+                aria-hidden="true"
+              >
+                &gt;&gt;
               </span>
-              . Let&apos;s build something{" "}
-              <span className="text-[#ffb000] font-semibold">amazing</span>{" "}
-              together!
-            </p>
-          </Card>
+            ) : null}
+            I&apos;m open to backend engineering roles, architecture reviews,
+            and thoughtful collaborations. Reach out by email or connect on
+            GitHub and LinkedIn.
+          </p>
 
-          {/* Contact Buttons */}
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6">
+          {/* Contact Buttons: 1 primary CTA + 2 secondary links */}
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 pt-2">
             <Button
               as="a"
-              variant="outline"
+              variant="primary"
               size="lg"
               href="mailto:aidil.fitra.work@gmail.com"
-              className="group w-full sm:w-auto flex items-center justify-center gap-3 vintage-card dark:bg-[#1a1a1a] hover:bg-[#00d9ff] dark:hover:bg-[#00d9ff] border-2 border-[#00d9ff] px-6 py-4 rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="w-full sm:w-auto font-semibold"
             >
-              <FontAwesomeIcon
-                icon={faPaperPlane}
-                className="text-lg text-[#00d9ff] group-hover:text-[#1a1a1a] transition-colors"
-              />
-              <span className="font-semibold text-[#2a2a2a] dark:text-[#00d9ff] group-hover:text-[#1a1a1a] transition-colors">
-                Email Me
-              </span>
+              <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
+              <span>Email Me</span>
             </Button>
 
             <Button
@@ -66,15 +82,10 @@ export default function ContactMe() {
               href="https://github.com/aidilfitra08"
               target="_blank"
               rel="noopener noreferrer"
-              className="group w-full sm:w-auto flex items-center justify-center gap-3 vintage-card dark:bg-[#1a1a1a] hover:bg-[#2a2a2a] dark:hover:bg-[#2a2a2a] border-2 border-[#2a2a2a] dark:border-[#a0a0a0] px-6 py-4 rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="w-full sm:w-auto font-semibold"
             >
-              <FontAwesomeIcon
-                icon={faGithub}
-                className="text-lg text-[#2a2a2a] dark:text-[#a0a0a0] group-hover:text-white transition-colors"
-              />
-              <span className="font-semibold text-[#2a2a2a] dark:text-[#a0a0a0] group-hover:text-white transition-colors">
-                GitHub
-              </span>
+              <FontAwesomeIcon icon={faGithub} className="w-4 h-4" />
+              <span>GitHub</span>
             </Button>
 
             <Button
@@ -84,26 +95,26 @@ export default function ContactMe() {
               href="https://www.linkedin.com/in/aidil-fitra"
               target="_blank"
               rel="noopener noreferrer"
-              className="group w-full sm:w-auto flex items-center justify-center gap-3 vintage-card dark:bg-[#1a1a1a] hover:bg-[#0077b5] dark:hover:bg-[#0077b5] border-2 border-[#0077b5] px-6 py-4 rounded-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="w-full sm:w-auto font-semibold"
             >
-              <FontAwesomeIcon
-                icon={faLinkedin}
-                className="text-lg text-[#0077b5] group-hover:text-white transition-colors"
-              />
-              <span className="font-semibold text-[#2a2a2a] dark:text-[#0077b5] group-hover:text-white transition-colors">
-                LinkedIn
-              </span>
+              <FontAwesomeIcon icon={faLinkedin} className="w-4 h-4" />
+              <span>LinkedIn</span>
             </Button>
           </div>
+        </Card>
 
-          {/* Terminal-style footer */}
-          <div className="mt-12 text-center text-sm text-[#2a2a2a] dark:text-[#606060] font-mono">
-            <span className="text-[#ff6b6b]">$</span> echo &quot;Looking forward to
-            hearing from you!&quot;
+        {/* Terminal-style footer (retroterminal theme only) */}
+        {isRetro ? (
+          <div className="mt-10 text-center text-sm text-[var(--dil-color-muted-text)] portfolio-mono">
+            <span className="text-[var(--dil-color-danger-text)]">$</span> echo
+            &quot;Looking forward to hearing from you!&quot;
             <br />
-            <span className="text-accent-green animate-pulse">▊</span>
+            <span className="text-[var(--dil-color-primary-text)] animate-pulse">
+              ▊
+            </span>
           </div>
-        </div>
+        ) : null}
+      </div>
     </section>
   );
 }

@@ -5,12 +5,12 @@ import { useHydrated } from "@/hooks/useHydrated";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faLock,
-  faSignOut,
-  faSpinner,
   faArrowLeft,
   faExclamationTriangle,
+  faLock,
+  faSignOut,
 } from "@fortawesome/free-solid-svg-icons";
+import { Alert, Button, Card, Input, Label, Spinner } from "dil-ui";
 
 interface AuthGateProps {
   children: (token: string, logout: () => void) => React.ReactNode;
@@ -37,30 +37,21 @@ function readStoredToken() {
 
 function AuthLoading() {
   return (
-    <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] flex items-center justify-center relative">
-      <div className="scanlines pointer-events-none" />
-      <div className="vintage-card border-2 border-neutral-900 dark:border-accent-green p-8 bg-white dark:bg-[#1a1a1a] relative">
+    <div className="portfolio-page-shell min-h-screen flex items-center justify-center p-4">
+      <Card padding="none" className="portfolio-card p-8 text-center">
         <div className="flex flex-col items-center gap-4">
-          <FontAwesomeIcon
-            icon={faSpinner}
-            className="text-3xl text-neutral-900 dark:text-accent-green animate-spin"
-          />
-          <p className="font-mono text-neutral-700 dark:text-[#c0c0c0]">
+          <Spinner size="lg" label="Verifying credentials..." />
+          <p className="text-sm text-[var(--dil-color-muted-text)]">
             Verifying credentials...
           </p>
         </div>
-        <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-        <div className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-        <div className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-        <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-      </div>
+      </Card>
     </div>
   );
 }
 
 export default function AuthGate(props: AuthGateProps) {
   const hydrated = useHydrated();
-
   return hydrated ? <AuthForm {...props} /> : <AuthLoading />;
 }
 
@@ -119,7 +110,6 @@ function AuthForm({ children }: AuthGateProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Login failed");
       if (data.approved === false) {
-        console.log("Account not approved");
         setApproved(false);
         setToken(null);
         localStorage.removeItem(TOKEN_KEY);
@@ -129,7 +119,8 @@ function AuthForm({ children }: AuthGateProps) {
         setApproved(true);
       }
     } catch (err) {
-      const errorMsg = err instanceof Error && err.message ? err.message : "Login failed";
+      const errorMsg =
+        err instanceof Error && err.message ? err.message : "Login failed";
       if (
         errorMsg.includes("Failed to fetch") ||
         errorMsg.includes("NetworkError")
@@ -158,7 +149,10 @@ function AuthForm({ children }: AuthGateProps) {
       if (!res.ok) throw new Error(data.error || "Registration failed");
       setMode("login");
     } catch (err) {
-      const errorMsg = err instanceof Error && err.message ? err.message : "Registration failed";
+      const errorMsg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Registration failed";
       if (
         errorMsg.includes("Failed to fetch") ||
         errorMsg.includes("NetworkError")
@@ -182,80 +176,52 @@ function AuthForm({ children }: AuthGateProps) {
 
   if (!approved && approved !== null) {
     return (
-      <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] flex items-center justify-center p-4 relative">
-        {/* Scanlines effect */}
-        <div className="scanlines pointer-events-none" />
-
-        {/* Retro grid background */}
-        <div className="absolute inset-0 opacity-5">
-          <div
-            className="h-full w-full"
-            style={{
-              backgroundImage: `
-                linear-gradient(rgba(0, 255, 65, 0.3) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 65, 0.3) 1px, transparent 1px)
-              `,
-              backgroundSize: "50px 50px",
-            }}
-          />
-        </div>
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="vintage-card border-2 border-neutral-900 dark:border-accent-green p-6 bg-white dark:bg-[#1a1a1a] relative">
-            {/* Lock Icon */}
-            <div className="text-center mb-6">
+      <div className="portfolio-page-shell min-h-screen flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <Card padding="none" className="portfolio-card p-6 space-y-5">
+            <div className="text-center space-y-2">
               <FontAwesomeIcon
                 icon={faLock}
-                className="text-4xl text-[#ff6b6b] mb-4 inline-block"
+                className="text-4xl text-[var(--dil-color-danger-text)]"
               />
-              <h1 className="text-2xl font-mono font-bold text-neutral-900 dark:text-[#e0e0e0] mb-2">
-                [ACCESS_DENIED]
+              <h1 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-text)]">
+                Access Pending
               </h1>
-              <p className="text-xs font-mono text-neutral-600 dark:text-[#999]">
-                <span className="text-[#ffb000]">$</span> ./status --user
+              <p className="text-xs text-[var(--dil-color-muted-text)]">
+                Account Status:{" "}
+                <strong className="text-[var(--dil-color-danger-text)]">
+                  PENDING
+                </strong>
               </p>
             </div>
 
-            {/* Message */}
-            <div className="bg-neutral-50 dark:bg-[#0a0a0a] border border-neutral-200 dark:border-neutral-700 rounded p-4 mb-6">
-              <p className="font-mono text-sm text-neutral-900 dark:text-[#e0e0e0] mb-2">
-                <span className="text-neutral-900 dark:text-accent-green">
-                  ►
-                </span>{" "}
-                Account Status:
-                <span className="font-bold text-[#ff6b6b] ml-2">PENDING</span>
-              </p>
-              <p className="font-mono text-xs text-neutral-700 dark:text-[#c0c0c0] leading-relaxed">
-                Your account has been created and is awaiting admin approval. An
-                administrator will review your registration and grant access
-                shortly.
-              </p>
-            </div>
+            <p className="text-sm text-[var(--dil-color-text)] leading-relaxed">
+              Your account has been created and is awaiting admin approval. An
+              administrator will review your registration and grant access
+              shortly.
+            </p>
 
-            {/* Info Box */}
-            <div className="px-4 py-3 bg-[#ffb000]/10 border border-[#ffb000] rounded mb-6 font-mono text-xs text-neutral-900 dark:text-[#e0e0e0]">
-              <p className="font-bold text-[#ffb000] mb-1">⚠ WAIT_TIME</p>
-              <p>
-                Check back later or contact the administrator if you need
-                immediate access.
-              </p>
-            </div>
-
-            {/* Logout Button */}
-            <button
-              onClick={logout}
-              className="w-full py-3 rounded border-2 border-neutral-900 dark:border-[#ff6b6b] bg-neutral-900 dark:bg-[#ff6b6b]/20 text-white dark:text-[#ff6b6b] font-mono font-bold hover:bg-neutral-800 dark:hover:bg-[#ff6b6b]/30 transition-all flex items-center justify-center gap-2"
+            <Alert
+              variant="warning"
+              title="Awaiting Approval"
+              icon={<FontAwesomeIcon icon={faExclamationTriangle} className="w-4 h-4" />}
+              className="text-xs"
             >
-              <FontAwesomeIcon icon={faSignOut} />
-              LOGOUT
-            </button>
+              Check back later or contact the administrator if you need
+              immediate access.
+            </Alert>
 
-            {/* Corner decorations */}
-            <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-          </div>
+            <Button
+              type="button"
+              variant="danger"
+              size="lg"
+              onClick={logout}
+              className="w-full font-bold"
+            >
+              <FontAwesomeIcon icon={faSignOut} className="w-4 h-4" />
+              <span>Logout</span>
+            </Button>
+          </Card>
         </div>
       </div>
     );
@@ -263,247 +229,196 @@ function AuthForm({ children }: AuthGateProps) {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] flex items-center justify-center p-4 relative">
-        {/* Scanlines effect */}
-        <div className="scanlines pointer-events-none" />
-
-        {/* Retro grid background */}
-        <div className="absolute inset-0 opacity-5">
-          <div
-            className="h-full w-full"
-            style={{
-              backgroundImage: `
-                linear-gradient(rgba(0, 255, 65, 0.3) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 65, 0.3) 1px, transparent 1px)
-              `,
-              backgroundSize: "50px 50px",
-            }}
-          />
-        </div>
-
-        <div className="w-full max-w-md relative z-10">
-          <div className="vintage-card border-2 border-neutral-900 dark:border-accent-green p-6 bg-white dark:bg-[#1a1a1a] relative">
-            {/* Back Button */}
-            <div className="mb-4">
-              <Link
-                href="/playground"
-                className="group inline-flex items-center gap-2 px-3 py-2 border-2 border-neutral-900 dark:border-accent-green bg-white dark:bg-[#1a1a1a] font-mono text-sm transition-all hover:translate-x-1 hover:-translate-y-1 relative"
-              >
-                <div className="absolute inset-0 border-2 border-neutral-900 dark:border-accent-green translate-x-1 translate-y-1 -z-10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                <FontAwesomeIcon
-                  icon={faArrowLeft}
-                  className="text-neutral-900 dark:text-accent-green"
-                />
-                <span className="text-neutral-900 dark:text-[#e0e0e0] font-bold">
-                  BACK
-                </span>
-              </Link>
+      <div className="portfolio-page-shell min-h-screen flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <Card padding="none" className="portfolio-card p-6 space-y-6">
+            <div>
+              <Button as={Link} href="/playground" variant="outline" size="xs">
+                <FontAwesomeIcon icon={faArrowLeft} className="w-3 h-3" />
+                <span>Back</span>
+              </Button>
             </div>
 
-            {/* Title */}
-            <div className="mb-6 text-center">
-              <h1 className="text-2xl font-mono font-bold text-neutral-900 dark:text-[#e0e0e0] mb-1">
-                [AUTH_SYSTEM]
+            <div className="text-center space-y-1">
+              <h1 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-text)]">
+                Playground Sign In
               </h1>
-              <p className="text-xs font-mono text-neutral-600 dark:text-[#999]">
-                <span className="text-[#ffb000]">$</span> ./login --secure
+              <p className="text-xs text-[var(--dil-color-muted-text)]">
+                Authenticate to access protected AI playground tools.
               </p>
             </div>
 
-            {/* Mode Toggle */}
-            <div className="flex gap-2 mb-6 border border-neutral-200 dark:border-neutral-700 p-1 rounded">
-              <button
-                className={`flex-1 py-2 px-3 font-mono text-sm font-semibold transition-all border cursor-pointer ${
-                  mode === "login"
-                    ? "border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a]"
-                    : "border-transparent text-neutral-700 dark:text-[#c0c0c0] hover:border-neutral-300 dark:hover:border-neutral-700"
-                }`}
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-[var(--dil-radius-sm)] border border-[var(--dil-color-border)] bg-[var(--dil-color-surface-subtle)]">
+              <Button
+                type="button"
+                variant={mode === "login" ? "primary" : "ghost"}
+                size="sm"
+                aria-pressed={mode === "login"}
                 onClick={() => {
                   setMode("login");
                   setError(null);
                 }}
               >
-                LOGIN
-              </button>
-              <button
-                className={`flex-1 py-2 px-3 font-mono text-sm font-semibold transition-all border cursor-pointer ${
-                  mode === "register"
-                    ? "border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a]"
-                    : "border-transparent text-neutral-700 dark:text-[#c0c0c0] hover:border-neutral-300 dark:hover:border-neutral-700"
-                }`}
+                Login
+              </Button>
+              <Button
+                type="button"
+                variant={mode === "register" ? "primary" : "ghost"}
+                size="sm"
+                aria-pressed={mode === "register"}
                 onClick={() => {
                   setMode("register");
                   setError(null);
                 }}
               >
-                REGISTER
-              </button>
+                Register
+              </Button>
             </div>
 
-            {/* Form */}
             {mode === "login" ? (
               <form onSubmit={onLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-mono text-neutral-700 dark:text-[#999] mb-2">
-                    <span className="text-neutral-900 dark:text-accent-green">
-                      ►
-                    </span>{" "}
-                    EMAIL
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="playground-login-email" className="text-xs font-bold">
+                    Email
+                  </Label>
+                  <Input
+                    id="playground-login-email"
                     type="email"
                     name="email"
                     placeholder="user@example.com"
-                    className="w-full px-3 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] placeholder-neutral-500 dark:placeholder-[#666] font-mono text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
+                    className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-mono text-neutral-700 dark:text-[#999] mb-2">
-                    <span className="text-neutral-900 dark:text-accent-green">
-                      ►
-                    </span>{" "}
-                    PASSWORD
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="playground-login-password" className="text-xs font-bold">
+                    Password
+                  </Label>
+                  <Input
+                    id="playground-login-password"
                     type="password"
                     placeholder="••••••••"
-                    className="w-full px-3 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] placeholder-neutral-500 dark:placeholder-[#666] font-mono text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
                   />
                 </div>
-                {serverError && (
-                  <div className="px-3 py-2 bg-[#ffb000]/10 border border-[#ffb000] rounded text-[#ffb000] text-xs font-mono flex items-start gap-2">
-                    <FontAwesomeIcon
-                      icon={faExclamationTriangle}
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span>
-                      <span className="font-bold">SERVER ERROR:</span>{" "}
-                      {serverError}
-                    </span>
-                  </div>
-                )}
-                {error && (
-                  <div className="px-3 py-2 bg-[#ff6b6b]/10 border border-[#ff6b6b] rounded text-[#ff6b6b] text-xs font-mono">
-                    <span className="font-bold">ERROR:</span> {error}
-                  </div>
-                )}
-                <button
+
+                {serverError ? (
+                  <Alert
+                    variant="warning"
+                    title="Server Error"
+                    icon={<FontAwesomeIcon icon={faExclamationTriangle} className="w-4 h-4" />}
+                    className="text-xs"
+                  >
+                    {serverError}
+                  </Alert>
+                ) : null}
+
+                {error ? (
+                  <Alert variant="danger" title="Error" className="text-xs">
+                    {error}
+                  </Alert>
+                ) : null}
+
+                <Button
                   type="submit"
+                  variant="primary"
+                  size="lg"
                   disabled={loading}
-                  className="w-full py-3 rounded border-2 border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a] font-mono font-bold hover:bg-neutral-800 dark:hover:bg-[#00ff41] disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="w-full font-bold"
                 >
-                  {loading ? (
-                    <FontAwesomeIcon
-                      icon={faSpinner}
-                      className="animate-spin"
-                    />
-                  ) : (
-                    "SIGN IN"
-                  )}
-                </button>
-                <p className="text-xs text-neutral-600 dark:text-[#999] font-mono text-center">
+                  {loading ? <Spinner size="xs" label="Signing in..." /> : "Sign In"}
+                </Button>
+                <p className="text-xs text-[var(--dil-color-muted-text)] text-center">
                   Authenticate via Supabase
                 </p>
               </form>
             ) : (
               <form onSubmit={onRegister} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-mono text-neutral-700 dark:text-[#999] mb-2">
-                    <span className="text-neutral-900 dark:text-accent-green">
-                      ►
-                    </span>{" "}
-                    NAME (OPTIONAL)
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="playground-register-name" className="text-xs font-bold">
+                    Name (Optional)
+                  </Label>
+                  <Input
+                    id="playground-register-name"
                     type="text"
                     placeholder="John Doe"
-                    className="w-full px-3 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] placeholder-neutral-500 dark:placeholder-[#666] font-mono text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-mono text-neutral-700 dark:text-[#999] mb-2">
-                    <span className="text-neutral-900 dark:text-accent-green">
-                      ►
-                    </span>{" "}
-                    EMAIL
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="playground-register-email" className="text-xs font-bold">
+                    Email
+                  </Label>
+                  <Input
+                    id="playground-register-email"
                     type="email"
                     placeholder="user@example.com"
-                    className="w-full px-3 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] placeholder-neutral-500 dark:placeholder-[#666] font-mono text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
+                    className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-mono text-neutral-700 dark:text-[#999] mb-2">
-                    <span className="text-neutral-900 dark:text-accent-green">
-                      ►
-                    </span>{" "}
-                    PASSWORD
-                  </label>
-                  <input
+                <div className="space-y-1.5">
+                  <Label htmlFor="playground-register-password" className="text-xs font-bold">
+                    Password
+                  </Label>
+                  <Input
+                    id="playground-register-password"
                     type="password"
                     placeholder="••••••••"
-                    className="w-full px-3 py-2 rounded border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] placeholder-neutral-500 dark:placeholder-[#666] font-mono text-sm focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
                   />
                 </div>
-                {serverError && (
-                  <div className="px-3 py-2 bg-[#ffb000]/10 border border-[#ffb000] rounded text-[#ffb000] text-xs font-mono flex items-start gap-2">
-                    <FontAwesomeIcon
-                      icon={faExclamationTriangle}
-                      className="mt-0.5 shrink-0"
-                    />
-                    <span>
-                      <span className="font-bold">SERVER ERROR:</span>{" "}
-                      {serverError}
-                    </span>
-                  </div>
-                )}
-                {error && (
-                  <div className="px-3 py-2 bg-[#ff6b6b]/10 border border-[#ff6b6b] rounded text-[#ff6b6b] text-xs font-mono">
-                    <span className="font-bold">ERROR:</span> {error}
-                  </div>
-                )}
-                <button
+
+                {serverError ? (
+                  <Alert
+                    variant="warning"
+                    title="Server Error"
+                    icon={<FontAwesomeIcon icon={faExclamationTriangle} className="w-4 h-4" />}
+                    className="text-xs"
+                  >
+                    {serverError}
+                  </Alert>
+                ) : null}
+
+                {error ? (
+                  <Alert variant="danger" title="Error" className="text-xs">
+                    {error}
+                  </Alert>
+                ) : null}
+
+                <Button
                   type="submit"
+                  variant="primary"
+                  size="lg"
                   disabled={loading}
-                  className="w-full py-3 rounded border-2 border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a] font-mono font-bold hover:bg-neutral-800 dark:hover:bg-[#00ff41] disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="w-full font-bold"
                 >
                   {loading ? (
-                    <FontAwesomeIcon
-                      icon={faSpinner}
-                      className="animate-spin"
-                    />
+                    <Spinner size="xs" label="Creating account..." />
                   ) : (
-                    "CREATE ACCOUNT"
+                    "Create Account"
                   )}
-                </button>
-                <div className="px-3 py-2 bg-[#ffb000]/10 border border-[#ffb000] rounded text-[#ffb000] text-xs font-mono">
-                  <span className="font-bold">⚠ NOTE:</span> Admin approval
-                  required
-                </div>
+                </Button>
+
+                <Alert variant="warning" title="Note" className="text-xs">
+                  Admin approval is required before new accounts can access AI
+                  tools.
+                </Alert>
               </form>
             )}
-
-            {/* Corner decorations */}
-            <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-          </div>
+          </Card>
         </div>
       </div>
     );

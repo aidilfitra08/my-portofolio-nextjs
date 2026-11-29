@@ -30,24 +30,7 @@ function Chat({ token, onLogout }: { token: string; onLogout: () => void }) {
   } = useChatLogic(token);
 
   return (
-    <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] flex flex-col relative">
-      {/* Scanlines effect */}
-      <div className="scanlines pointer-events-none" />
-
-      {/* Retro grid background */}
-      <div className="absolute inset-0 opacity-5">
-        <div
-          className="h-full w-full"
-          style={{
-            backgroundImage: `
-            linear-gradient(rgba(0, 255, 65, 0.3) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0, 255, 65, 0.3) 1px, transparent 1px)
-          `,
-            backgroundSize: "50px 50px",
-          }}
-        />
-      </div>
-
+    <div className="portfolio-page-shell min-h-screen flex flex-col relative">
       <ChatHeader
         onClearHistory={clearHistory}
         onLogout={onLogout}

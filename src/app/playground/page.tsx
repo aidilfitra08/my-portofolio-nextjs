@@ -1,177 +1,184 @@
+"use client";
+
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faArrowsRotate,
+  faBorderAll,
+  faCalculator,
   faClock,
-  faImage,
-  faGlobe,
-  faSquare,
-  faRobot,
   faComments,
   faFileCode,
-  faCalculator,
-  faArrowsRotate,
-  faArrowLeft,
-  faTerminal,
   faGift,
+  faGlobe,
+  faImage,
   faLaptopCode,
   faLock,
-  faBorderAll,
+  faRobot,
+  faSquare,
+  faTerminal,
 } from "@fortawesome/free-solid-svg-icons";
+import { Alert, Badge, Card } from "dil-ui";
+
+import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import { HoloHelp } from "@/components/shared/HoloHelp";
+import PlaygroundShell from "./components/PlaygroundShell";
 
 const playgroundLinks = [
-  { name: "Clock Playground", url: "/playground/clock", icon: faClock },
-  { name: "Favicon Test", url: "/playground/favicon-test", icon: faImage },
-  { name: "IP Checker", url: "/playground/ip-checker", icon: faGlobe },
+  {
+    name: "Clock Playground",
+    url: "/playground/clock",
+    icon: faClock,
+    category: "Utility",
+  },
+  {
+    name: "Favicon Test",
+    url: "/playground/favicon-test",
+    icon: faImage,
+    category: "Tool",
+  },
+  {
+    name: "IP Checker",
+    url: "/playground/ip-checker",
+    icon: faGlobe,
+    category: "Network",
+  },
   {
     name: "Trial Input Box",
     url: "/playground/trial-input-box",
     icon: faSquare,
+    category: "UI Lab",
   },
   {
-    name: "Simple Ai Agent",
+    name: "Simple AI Agent",
     url: "/playground/simple-ai-agent",
     icon: faRobot,
+    category: "AI",
   },
-  { name: "Chat Room", url: "/playground/chat-room", icon: faComments },
-  { name: "HTML Viewer", url: "/playground/html-viewer", icon: faFileCode },
+  {
+    name: "Chat Room",
+    url: "/playground/chat-room",
+    icon: faComments,
+    category: "Realtime",
+  },
+  {
+    name: "HTML Viewer",
+    url: "/playground/html-viewer",
+    icon: faFileCode,
+    category: "Editor",
+  },
   {
     name: "LLM Token Counter",
     url: "/playground/llm-token-counter",
     icon: faCalculator,
+    category: "AI Tool",
   },
   {
     name: "Format Converter",
     url: "/playground/format-converter",
     icon: faArrowsRotate,
+    category: "Data",
   },
   {
     name: "Code Test",
     url: "/playground/code-test",
     icon: faLaptopCode,
+    category: "Editor",
   },
   {
     name: "Secret Generator",
     url: "/playground/secret-generator",
     icon: faLock,
+    category: "Security",
   },
   {
     name: "Easter Egg Hunt",
     url: "/playground/easter-egg-game",
     icon: faGift,
+    category: "Game",
   },
-  { name: "Bingo Game",
+  {
+    name: "Bingo Game",
     url: "/playground/bingo-game",
     icon: faBorderAll,
-  }
-];
+    category: "Game",
+  },
+] as const;
 
 export default function PlaygroundIndex() {
+  const { appearance } = usePortfolioAppearance();
+  const isRetro = appearance.theme === "retroterminal";
+
   return (
-    <main className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] py-16 px-4">
-      {/* Scanlines effect */}
-      <div className="scanlines pointer-events-none" />
-
-      <div className="max-w-2xl mx-auto relative">
-        {/* Back button - positioned at top left with vintage style */}
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-3 mb-8 px-4 py-2 border-2 border-neutral-900 dark:border-accent-green bg-white dark:bg-[#1a1a1a] font-mono text-sm transition-all hover:translate-x-1 hover:-translate-y-1 relative"
-        >
-          {/* Shadow effect */}
-          <div className="absolute inset-0 border-2 border-neutral-900 dark:border-accent-green translate-x-1 translate-y-1 -z-10 opacity-0 group-hover:opacity-100 transition-opacity" />
-
-          <FontAwesomeIcon
-            icon={faArrowLeft}
-            className="text-neutral-900 dark:text-accent-green group-hover:animate-pulse"
-          />
-          <span className="text-neutral-900 dark:text-[#e0e0e0] font-bold tracking-wide">
-            <span className="text-neutral-500 dark:text-accent-green">[</span>
-            RETURN_HOME
-            <span className="text-neutral-500 dark:text-accent-green">]</span>
-          </span>
-        </Link>
-
-        {/* Header with typewriter aesthetic */}
-        <div className="mb-12 border-b-2 border-neutral-300 dark:border-accent-green pb-4">
-          <div className="flex items-center gap-3 mb-2">
-            <FontAwesomeIcon
-              icon={faTerminal}
-              className="text-2xl text-neutral-900 dark:text-accent-green terminal-glow"
-            />
-            <h1 className="text-2xl md:text-4xl font-mono font-bold text-neutral-900 dark:text-[#e0e0e0] tracking-tight">
-              [PLAYGROUND_INDEX]
-            </h1>
-          </div>
-          <p className="text-sm font-mono text-neutral-500 dark:text-[#999] mt-2">
-            <span className="text-[#ffb000]">$</span>{" "}
-            ./experimental_projects.list()
-          </p>
-        </div>
-
-        {/* Menu items */}
-        <div className="space-y-3">
+    <>
+      <PlaygroundShell
+        title="Playground"
+        retroTitle="[PLAYGROUND_INDEX]"
+        subtitle="Small tools, interactive experiments, and UI prototypes built alongside the portfolio."
+        retroCommand="./experimental_projects.list()"
+        icon={faTerminal}
+        backHref="/"
+        backLabel="Return Home"
+        maxWidth="4xl"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {playgroundLinks.map((link, index) => (
             <Link
               key={link.url}
               href={link.url}
-              className="group block relative overflow-hidden"
+              className="group block rounded-[var(--dil-radius-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dil-color-primary-text)]"
             >
-              {/* Scanline effect overlay */}
-              <div
-                className="absolute inset-0 bg-linear-to-b from-transparent via-neutral-900/5 dark:via-accent-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-                style={{ backgroundSize: "100% 4px" }}
-              />
-
-              <div className="relative flex items-center gap-4 p-4 border-2 border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] font-mono transition-all group-hover:border-neutral-900 dark:group-hover:border-accent-green group-hover:translate-x-1 group-hover:-translate-y-1">
-                {/* Index number */}
-                <span className="text-neutral-400 dark:text-[#666] text-xs font-bold w-8">
-                  {String(index + 1).padStart(2, "0")}.
+              <Card
+                padding="none"
+                className="portfolio-card portfolio-card-interactive p-4 flex items-center gap-4 h-full group-hover:-translate-y-0.5"
+              >
+                <span className="portfolio-mono text-xs font-bold text-[var(--dil-color-muted-text)] w-6 shrink-0">
+                  {String(index + 1).padStart(2, "0")}
                 </span>
 
-                {/* Icon */}
-                <div className="w-8 text-center">
+                <div className="w-9 h-9 rounded-[var(--dil-radius-sm)] bg-[var(--dil-color-surface-subtle)] border border-[var(--dil-color-border)] flex items-center justify-center shrink-0">
                   <FontAwesomeIcon
                     icon={link.icon}
-                    className="text-xl text-neutral-900 dark:text-accent-green group-hover:scale-110 transition-transform"
+                    className="text-base text-[var(--dil-color-primary-text)]"
                   />
                 </div>
 
-                {/* Name */}
-                <span className="flex-1 text-neutral-900 dark:text-[#e0e0e0] font-medium tracking-wide uppercase text-sm group-hover:text-neutral-900 dark:group-hover:text-accent-green transition-colors">
-                  {link.name}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <p
+                    className={`font-semibold text-sm text-[var(--dil-color-text)] group-hover:text-[var(--dil-color-primary-text)] truncate ${
+                      isRetro ? "uppercase tracking-wide" : ""
+                    }`}
+                  >
+                    {link.name}
+                  </p>
+                  <div className="mt-1">
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] normal-case tracking-normal"
+                    >
+                      {link.category}
+                    </Badge>
+                  </div>
+                </div>
 
-                {/* Arrow indicator */}
-                <span className="text-neutral-400 dark:text-[#666] group-hover:text-neutral-900 dark:group-hover:text-accent-green transition-colors font-bold">
-                  →
+                <span
+                  className="text-[var(--dil-color-muted-text)] group-hover:text-[var(--dil-color-primary-text)] font-bold shrink-0"
+                  aria-hidden="true"
+                >
+                  &rarr;
                 </span>
-              </div>
-
-              {/* Shadow effect */}
-              <div className="absolute inset-0 border-2 border-neutral-900 dark:border-accent-green translate-x-1 translate-y-1 -z-10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </Card>
             </Link>
           ))}
         </div>
 
-        {/* Footer notes */}
-        <div className="mt-12 p-4 border-2 border-neutral-300 dark:border-accent-green bg-neutral-100 dark:bg-[#1a1a1a] vintage-card">
-          <p className="text-xs font-mono text-neutral-600 dark:text-[#999] leading-relaxed">
-            <span className="text-neutral-900 dark:text-accent-green font-bold">
-              [INFO]
-            </span>{" "}
-            These are experimental interfaces combining vintage computing
-            aesthetics with modern web technologies. Navigate with caution.
-          </p>
-        </div>
-
-        {/* Corner decorations */}
-        <div className="absolute -top-2 -left-2 w-8 h-8 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green pointer-events-none"></div>
-        <div className="absolute -top-2 -right-2 w-8 h-8 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green pointer-events-none"></div>
-        <div className="absolute -bottom-2 -left-2 w-8 h-8 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green pointer-events-none"></div>
-        <div className="absolute -bottom-2 -right-2 w-8 h-8 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green pointer-events-none"></div>
-      </div>
+        <Alert variant="info" title={isRetro ? "[INFO]" : "Experimental Lab"} className="mt-8 text-xs">
+          These tools and mini-apps are interactive experiments and prototypes.
+          Some features (like the AI Agent and Chat Room) connect to optional
+          external APIs configured in your environment.
+        </Alert>
+      </PlaygroundShell>
       <HoloHelp />
-    </main>
+    </>
   );
 }

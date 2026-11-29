@@ -10,6 +10,7 @@
     "generate-hash": "node scripts/generate-password-hash.js",
     "test-auth": "node scripts/test-auth-setup.js",
     "migrate:data": "node scripts/migrate-portfolio-data.mjs",
+    "test": "node --test scripts/migrate-portfolio-data.test.mjs src/lib/*.test.mjs",
     "test:migration": "node --test scripts/migrate-portfolio-data.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
@@ -24,7 +25,7 @@
     "@toon-format/toon": "^2.3.1",
     "bcryptjs": "^3.0.3",
     "dayjs": "^1.11.23",
-    "dil-ui": "0.2.0-rc.1",
+    "dil-ui": "0.2.0-rc.2",
     "monaco-editor": "^0.57.0",
     "next": "16.4.6",
     "papaparse": "^5.7.0",

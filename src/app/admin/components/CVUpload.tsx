@@ -87,15 +87,17 @@ export default function CVUpload({ onUploaded, currentUrl }: CVUploadProps) {
             : "Drag & drop your CV (PDF, max 5MB)"
         }
         helperText="Upload replaces the existing CV (stored as /public/data/cv.pdf). PDF only. Max 5MB."
-        errorMessage={messageKind === "error" ? (message ?? undefined) : undefined}
+        errorMessage={
+          messageKind === "error" ? (message ?? undefined) : undefined
+        }
         onFilesChange={(files) => {
           void handleFiles(files);
         }}
-        className="border-2 border-dashed border-accent-green/50 hover:border-accent-green bg-[#f5f1e8] dark:bg-[#0a0a0a] min-h-24 text-sm font-mono"
+        className="border-2 border-dashed border-[var(--dil-color-border)] bg-[var(--dil-color-surface-subtle)] min-h-24 text-sm"
       />
 
       <div className="flex items-center gap-3 text-xs mt-1 flex-wrap">
-        <span className="text-[#6b6b6b] dark:text-[#a0a0a0]">
+        <span className="text-[var(--dil-color-muted-text)]">
           {currentUrl ? "Current CV available." : "No CV uploaded yet."}
         </span>
         {currentUrl ? (
@@ -106,7 +108,6 @@ export default function CVUpload({ onUploaded, currentUrl }: CVUploadProps) {
             href={currentUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-accent-green text-accent-green hover:bg-accent-green hover:text-black shadow-none"
           >
             View current CV
           </Button>
@@ -114,7 +115,7 @@ export default function CVUpload({ onUploaded, currentUrl }: CVUploadProps) {
       </div>
 
       {uploading ? (
-        <div className="flex items-center gap-2 text-xs text-accent-green">
+        <div className="flex items-center gap-2 text-xs text-[var(--dil-color-primary-text)]">
           <Spinner size="xs" label="Uploading CV..." />
           <span>Uploading...</span>
         </div>
@@ -125,8 +126,8 @@ export default function CVUpload({ onUploaded, currentUrl }: CVUploadProps) {
           role="status"
           className={`text-xs ${
             messageKind === "success"
-              ? "text-accent-green font-semibold"
-              : "text-[#6b6b6b] dark:text-[#a0a0a0]"
+              ? "text-[var(--dil-color-success-text)] font-semibold"
+              : "text-[var(--dil-color-muted-text)]"
           }`}
         >
           {message}

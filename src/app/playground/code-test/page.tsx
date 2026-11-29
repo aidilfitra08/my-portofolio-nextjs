@@ -3,11 +3,20 @@
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faArrowLeft,
+  faLaptopCode,
+  faPlay,
+  faUpload,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import { Badge, Button, Card, IconButton, Select, Spinner } from "dil-ui";
 
-// Dynamically import Monaco Editor to avoid SSR issues
+import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+
 const Editor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
 
-// Sample question data - replace with your API call
 const SAMPLE_QUESTION = {
   id: 1,
   title: "Two Sum",
@@ -89,6 +98,9 @@ const LANGUAGE_CONFIG = {
 };
 
 export default function CodeTestPage() {
+  const { appearance, resolvedMode } = usePortfolioAppearance();
+  const isRetro = appearance.theme === "retroterminal";
+
   const [language, setLanguage] =
     useState<keyof typeof LANGUAGE_CONFIG>("javascript");
   const [code, setCode] = useState(LANGUAGE_CONFIG.javascript.template);
@@ -109,43 +121,18 @@ export default function CodeTestPage() {
   const [activeTab, setActiveTab] = useState<"problem" | "submissions">(
     "problem"
   );
-  const [isDarkMode, setIsDarkMode] = useState(true);
-  const [outputHeight, setOutputHeight] = useState(200); // Height of output panel in pixels
+  const [outputHeight, setOutputHeight] = useState(200);
   const [isResizing, setIsResizing] = useState(false);
 
-  // Detect user's preferred theme
-  useEffect(() => {
-    const checkTheme = () => {
-      const darkMode = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      setIsDarkMode(darkMode);
-    };
-
-    checkTheme();
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (e: MediaQueryListEvent) => {
-      setIsDarkMode(e.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  // Handle resizing
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!isResizing) return;
 
-      // Get the editor container
       const editorContainer = document.getElementById("editor-container");
       if (!editorContainer) return;
 
       const containerRect = editorContainer.getBoundingClientRect();
       const newHeight = containerRect.bottom - e.clientY;
-
-      // Set min and max height constraints
       const minHeight = 100;
       const maxHeight = containerRect.height - 200;
 
@@ -176,18 +163,12 @@ export default function CodeTestPage() {
     };
   }, [isResizing]);
 
-  const handleResizeStart = () => {
-    setIsResizing(true);
-  };
-
   const handleLanguageChange = (newLang: keyof typeof LANGUAGE_CONFIG) => {
-    // Save current code to storage before changing language
     setCodeStorage((prev) => ({
       ...prev,
       [language]: code,
     }));
 
-    // Switch to new language and load its saved code
     setLanguage(newLang);
     setCode(codeStorage[newLang]);
     setOutput("");
@@ -198,7 +179,6 @@ export default function CodeTestPage() {
     setOutput("Running...");
 
     try {
-      // Replace with your backend URL
       const response = await fetch("YOUR_BACKEND_URL/compile", {
         method: "POST",
         headers: {
@@ -224,228 +204,211 @@ export default function CodeTestPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen lg:h-screen bg-[#f5f1e8] dark:bg-[#0d0d0d] text-[#2a2a2a] dark:text-[#e0e0e0] font-mono flex flex-col overflow-x-hidden">
-      {/* Vintage scanline effect overlay */}
-      <div className="fixed inset-0 pointer-events-none z-50 opacity-[0.03]">
-        <div className="absolute inset-0 bg-linear-to-b from-transparent via-black to-transparent animate-pulse"></div>
-      </div>
+  const difficultyVariant =
+    SAMPLE_QUESTION.difficulty.toLowerCase() === "easy"
+      ? "primary"
+      : SAMPLE_QUESTION.difficulty.toLowerCase() === "medium"
+      ? "secondary"
+      : "outline";
 
+  return (
+    <div className="portfolio-page-shell min-h-screen lg:h-screen flex flex-col overflow-x-hidden">
       {/* Header */}
-      <header className="relative z-10 bg-[#faf8f3] dark:bg-[#1a1a1a] border-b-2 border-accent-green px-4 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold text-[#2a2a2a] dark:text-accent-green">
-            <span className="mr-2">{">"}</span>
-            CodeTest Terminal
+      <header className="relative z-10 bg-[var(--dil-color-surface)] border-b-2 border-[var(--dil-color-border)] px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3">
+          <FontAwesomeIcon
+            icon={faLaptopCode}
+            className="text-xl text-[var(--dil-color-primary-text)]"
+          />
+          <h1 className="portfolio-heading text-lg sm:text-xl font-bold text-[var(--dil-color-text)]">
+            {isRetro ? "> CodeTest Terminal" : "Code Test Sandbox"}
           </h1>
         </div>
-        <Link
-          href="/playground"
-          className="px-4 py-2 bg-accent-green text-white dark:text-[#0d0d0d] rounded border-2 border-accent-green hover:bg-transparent hover:text-accent-green transition-colors font-semibold"
-        >
-          <span className="mr-2">←</span>
-          Exit
-        </Link>
+        <Button as={Link} href="/playground" variant="outline" size="sm">
+          <FontAwesomeIcon icon={faArrowLeft} className="w-3.5 h-3.5" />
+          <span>Exit</span>
+        </Button>
       </header>
 
-      {/* Main Content */}
+      {/* Main Split Workspace */}
       <div className="relative z-10 flex-1 flex flex-col lg:flex-row lg:min-h-0 lg:overflow-hidden">
         {/* Left Panel - Problem Description */}
-        <div className="w-full lg:w-1/2 bg-[#faf8f3] dark:bg-[#1a1a1a] lg:border-r-2 border-accent-green flex flex-col lg:overflow-hidden">
-          <div className="lg:flex-1 lg:overflow-y-auto">
-            <div className="p-6">
-              {/* Tabs */}
-              <div className="flex border-b-2 border-accent-green mb-6">
-                <button
-                  onClick={() => setActiveTab("problem")}
-                  className={`px-4 py-2 font-semibold border-b-2 transition-colors ${
-                    activeTab === "problem"
-                      ? "border-accent-green text-accent-green -mb-0.5"
-                      : "border-transparent text-[#2a2a2a] dark:text-[#e0e0e0] hover:text-accent-green"
-                  }`}
+        <div className="w-full lg:w-1/2 bg-[var(--dil-color-surface)] lg:border-r-2 border-[var(--dil-color-border)] flex flex-col lg:overflow-hidden">
+          <div className="lg:flex-1 lg:overflow-y-auto p-6 space-y-6">
+            {/* Tabs */}
+            <div className="flex gap-2 pb-4 border-b border-[var(--dil-color-border)]">
+              <Button
+                type="button"
+                variant={activeTab === "problem" ? "primary" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("problem")}
+                aria-pressed={activeTab === "problem"}
+              >
+                Problem
+              </Button>
+              <Button
+                type="button"
+                variant={activeTab === "submissions" ? "primary" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("submissions")}
+                aria-pressed={activeTab === "submissions"}
+              >
+                Submissions
+              </Button>
+            </div>
+
+            {activeTab === "problem" ? (
+              <div className="space-y-6">
+                <Card
+                  padding="none"
+                  className="portfolio-card p-4 bg-[var(--dil-color-surface-subtle)]"
                 >
-                  <span className="mr-2">❓</span>
-                  Problem
-                </button>
-                <button
-                  onClick={() => setActiveTab("submissions")}
-                  className={`px-4 py-2 font-semibold border-b-2 transition-colors ${
-                    activeTab === "submissions"
-                      ? "border-accent-green text-accent-green -mb-0.5"
-                      : "border-transparent text-[#2a2a2a] dark:text-[#e0e0e0] hover:text-accent-green"
-                  }`}
-                >
-                  <span className="mr-2">📜</span>
-                  Submissions
-                </button>
-              </div>
-
-              {activeTab === "problem" ? (
-                <>
-                  {/* Question Title */}
-                  <div className="mb-6 border-2 border-accent-green p-4 rounded bg-white dark:bg-[#0a0a0a]">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h2 className="text-2xl font-bold text-[#2a2a2a] dark:text-accent-green">
-                        {SAMPLE_QUESTION.title}
-                      </h2>
-                      <span
-                        className={`text-sm font-bold px-2 py-1 rounded border-2 ${
-                          SAMPLE_QUESTION.difficulty.toLowerCase() === "easy"
-                            ? "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400"
-                            : SAMPLE_QUESTION.difficulty.toLowerCase() ===
-                              "medium"
-                            ? "border-yellow-600 text-yellow-600 dark:border-yellow-400 dark:text-yellow-400"
-                            : "border-red-600 text-red-600 dark:border-red-400 dark:text-red-400"
-                        }`}
-                      >
-                        {SAMPLE_QUESTION.difficulty}
-                      </span>
-                    </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="portfolio-heading text-2xl font-bold text-[var(--dil-color-text)]">
+                      {SAMPLE_QUESTION.title}
+                    </h2>
+                    <Badge
+                      variant={difficultyVariant}
+                      className="normal-case tracking-normal"
+                    >
+                      {SAMPLE_QUESTION.difficulty}
+                    </Badge>
                   </div>
+                </Card>
 
-                  {/* Description */}
-                  <div className="mb-6">
-                    <h3 className="text-lg font-bold text-[#2a2a2a] dark:text-accent-green mb-3">
-                      <span className="mr-2">▸</span>
-                      Description
-                    </h3>
-                    <p className="text-[#2a2a2a] dark:text-[#e0e0e0] whitespace-pre-line leading-relaxed pl-4">
-                      {SAMPLE_QUESTION.description}
-                    </p>
-                  </div>
-
-                  {/* Examples */}
-                  <div className="mb-6">
-                    <h3 className="text-lg font-bold text-[#2a2a2a] dark:text-accent-green mb-3">
-                      <span className="mr-2">💡</span>
-                      Examples
-                    </h3>
-                    {SAMPLE_QUESTION.examples.map((example, idx) => (
-                      <div
-                        key={idx}
-                        className="mb-4 p-4 bg-white dark:bg-[#0a0a0a] rounded border-2 border-[#4caf50] dark:border-[#00ff41]"
-                      >
-                        <p className="font-bold text-[#2a2a2a] dark:text-accent-green mb-2">
-                          Example {idx + 1}:
-                        </p>
-                        <div className="mb-2">
-                          <span className="font-semibold text-[#2a2a2a] dark:text-[#e0e0e0]">
-                            Input:
-                          </span>
-                          <code className="ml-2 text-sm bg-[#faf8f3] dark:bg-[#1a1a1a] px-2 py-1 rounded border border-accent-green text-accent-green">
-                            {example.input}
-                          </code>
-                        </div>
-                        <div className="mb-2">
-                          <span className="font-semibold text-[#2a2a2a] dark:text-[#e0e0e0]">
-                            Output:
-                          </span>
-                          <code className="ml-2 text-sm bg-[#faf8f3] dark:bg-[#1a1a1a] px-2 py-1 rounded border border-accent-green text-accent-green">
-                            {example.output}
-                          </code>
-                        </div>
-                        {example.explanation && (
-                          <div>
-                            <span className="font-semibold text-[#2a2a2a] dark:text-[#e0e0e0]">
-                              Explanation:
-                            </span>
-                            <p className="ml-2 text-sm text-[#2a2a2a] dark:text-[#e0e0e0]">
-                              {example.explanation}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Constraints */}
-                  <div>
-                    <h3 className="text-lg font-bold text-[#2a2a2a] dark:text-accent-green mb-3">
-                      <span className="mr-2">⚠️</span>
-                      Constraints
-                    </h3>
-                    <ul className="space-y-2 text-[#2a2a2a] dark:text-[#e0e0e0] pl-4">
-                      {SAMPLE_QUESTION.constraints.map((constraint, idx) => (
-                        <li key={idx} className="flex items-start">
-                          <span className="text-accent-green mr-2">→</span>
-                          <span>{constraint}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </>
-              ) : (
-                <div className="text-center py-12">
-                  <div className="text-6xl mb-4 text-accent-green">📭</div>
-                  <p className="text-[#2a2a2a] dark:text-[#e0e0e0]">
-                    No submissions yet
+                <div className="space-y-2">
+                  <h3 className="portfolio-heading text-base font-bold text-[var(--dil-color-primary-text)]">
+                    Description
+                  </h3>
+                  <p className="text-sm md:text-base text-[var(--dil-color-text)] whitespace-pre-line leading-relaxed">
+                    {SAMPLE_QUESTION.description}
                   </p>
                 </div>
-              )}
-            </div>
+
+                <div className="space-y-3">
+                  <h3 className="portfolio-heading text-base font-bold text-[var(--dil-color-primary-text)]">
+                    Examples
+                  </h3>
+                  {SAMPLE_QUESTION.examples.map((example, idx) => (
+                    <Card
+                      key={idx}
+                      padding="none"
+                      className="portfolio-card p-4 bg-[var(--dil-color-surface-subtle)] space-y-2 text-sm"
+                    >
+                      <p className="font-bold text-[var(--dil-color-text)]">
+                        Example {idx + 1}
+                      </p>
+                      <div>
+                        <span className="font-semibold text-[var(--dil-color-muted-text)]">
+                          Input:
+                        </span>{" "}
+                        <code className="portfolio-mono text-xs px-1.5 py-0.5 rounded bg-[var(--dil-color-surface)] border border-[var(--dil-color-border)] text-[var(--dil-color-primary-text)]">
+                          {example.input}
+                        </code>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-[var(--dil-color-muted-text)]">
+                          Output:
+                        </span>{" "}
+                        <code className="portfolio-mono text-xs px-1.5 py-0.5 rounded bg-[var(--dil-color-surface)] border border-[var(--dil-color-border)] text-[var(--dil-color-primary-text)]">
+                          {example.output}
+                        </code>
+                      </div>
+                      {example.explanation ? (
+                        <p className="text-xs text-[var(--dil-color-muted-text)]">
+                          <strong>Explanation:</strong> {example.explanation}
+                        </p>
+                      ) : null}
+                    </Card>
+                  ))}
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="portfolio-heading text-base font-bold text-[var(--dil-color-primary-text)]">
+                    Constraints
+                  </h3>
+                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-[var(--dil-color-text)]">
+                    {SAMPLE_QUESTION.constraints.map((constraint, idx) => (
+                      <li key={idx} className="portfolio-mono text-xs sm:text-sm">
+                        {constraint}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-12 text-sm text-[var(--dil-color-muted-text)]">
+                No submissions yet. Run or submit a solution from the editor.
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Panel - Code Editor */}
+        {/* Right Panel - Monaco Editor + Resizable Output */}
         <div
           id="editor-container"
-          className="w-full lg:w-1/2 flex flex-col min-h-screen lg:min-h-0 lg:overflow-hidden"
+          className="w-full lg:w-1/2 flex flex-col min-h-[640px] lg:min-h-0 lg:overflow-hidden bg-[var(--dil-color-surface)]"
         >
-          {/* Language Selector & Actions */}
-          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b-2 border-accent-green">
-            <div className="flex items-center gap-2">
-              <span className="text-accent-green">$</span>
-              <select
+          {/* Toolbar */}
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--dil-color-border)] bg-[var(--dil-color-surface-subtle)]">
+            <div className="w-44">
+              <Select
+                aria-label="Programming language"
                 value={language}
                 onChange={(e) =>
                   handleLanguageChange(
                     e.target.value as keyof typeof LANGUAGE_CONFIG
                   )
                 }
-                className="dark:bg-black text-accent-green px-3 py-2 rounded border-2 border-accent-green focus:outline-none focus:ring-2 focus:ring-accent-green font-mono"
+                className="bg-[var(--dil-color-surface)] border-2 border-[var(--dil-color-border)] text-sm"
               >
                 {Object.entries(LANGUAGE_CONFIG).map(([key, config]) => (
                   <option key={key} value={key}>
                     {config.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
-            <div className="flex gap-2">
-              <button
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
                 onClick={handleRunCode}
                 disabled={isRunning}
-                className="px-4 py-2 bg-accent-green text-white dark:text-[#0d0d0d] rounded border-2 border-accent-green hover:bg-transparent hover:text-accent-green transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-semibold"
+                className="font-semibold"
               >
-                <span>{isRunning ? "⏳" : "▶"}</span>
-                {isRunning ? "Running..." : "Run Code"}
-              </button>
-              <button className="px-4 py-2 bg-[#00d9ff] text-[#0d0d0d] rounded border-2 border-[#00d9ff] hover:bg-transparent hover:text-[#00d9ff] transition-colors flex items-center gap-2 font-semibold">
-                <span>📤</span>
-                Submit
-              </button>
+                {isRunning ? (
+                  <Spinner size="xs" label="Running..." />
+                ) : (
+                  <FontAwesomeIcon icon={faPlay} className="w-3.5 h-3.5" />
+                )}
+                <span>{isRunning ? "Running..." : "Run Code"}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="font-semibold"
+              >
+                <FontAwesomeIcon icon={faUpload} className="w-3.5 h-3.5" />
+                <span>Submit</span>
+              </Button>
             </div>
           </div>
 
           {/* Monaco Editor */}
-          <div
-            className="h-96 lg:overflow-hidden"
-            style={{
-              height:
-                typeof window !== "undefined" && window.innerWidth >= 1024
-                  ? `calc(100% - ${outputHeight}px - 150px)`
-                  : "400px",
-            }}
-          >
+          <div className="flex-1 min-h-[340px] lg:min-h-0 overflow-hidden">
             <Editor
               height="100%"
               language={LANGUAGE_CONFIG[language].monaco}
               value={code}
               onChange={(value) => setCode(value || "")}
-              theme={isDarkMode ? "vs-dark" : "vs-light"}
+              theme={resolvedMode === "dark" ? "vs-dark" : "vs-light"}
               options={{
                 fontSize: 14,
-                fontFamily: '"Courier New", "Courier", monospace',
+                fontFamily: '"JetBrains Mono", "Courier New", monospace',
                 minimap: { enabled: false },
                 scrollBeyondLastLine: false,
                 automaticLayout: true,
@@ -460,48 +423,40 @@ export default function CodeTestPage() {
 
           {/* Resizable Divider */}
           <div
-            onMouseDown={handleResizeStart}
-            className="h-1 bg-accent-green hover:h-2 cursor-ns-resize transition-all group relative"
-          >
-            <div className="absolute inset-x-0 -top-1 -bottom-1 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <div className="w-12 h-1 bg-accent-green rounded-full"></div>
-            </div>
-          </div>
+            onMouseDown={() => setIsResizing(true)}
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize output panel"
+            className="h-1.5 bg-[var(--dil-color-border)] hover:bg-[var(--dil-color-primary)] cursor-ns-resize transition-colors shrink-0"
+          />
 
           {/* Output Panel */}
           <div
-            className="border-t-2 border-accent-green flex flex-col h-64 lg:h-auto"
-            style={{
-              height:
-                typeof window !== "undefined" && window.innerWidth >= 1024
-                  ? `${outputHeight}px`
-                  : "256px",
-            }}
+            className="flex flex-col bg-[var(--dil-color-surface-subtle)] shrink-0"
+            style={{ height: `${outputHeight}px` }}
           >
-            <div className="px-4 py-2 border-b-2 border-accent-green flex items-center justify-between">
-              <span className="text-accent-green font-semibold">
-                <span className="mr-2">$</span>
+            <div className="px-4 py-2 border-b border-[var(--dil-color-border)] flex items-center justify-between">
+              <span className="portfolio-mono text-xs font-bold uppercase tracking-wider text-[var(--dil-color-primary-text)]">
                 Output
               </span>
-              <button
+              <IconButton
+                type="button"
+                variant="ghost"
+                size="xs"
+                aria-label="Clear output"
                 onClick={() => setOutput("")}
-                className="text-accent-green hover:text-accent-green text-sm"
-              >
-                ✕
-              </button>
+                icon={<FontAwesomeIcon icon={faXmark} className="w-3.5 h-3.5" />}
+                className="border-transparent shadow-none"
+              />
             </div>
             <div className="p-4 flex-1 overflow-y-auto">
-              <pre className="text-accent-green font-mono text-sm whitespace-pre-wrap">
-                {output || "$ Run your code to see output here..."}
+              <pre className="portfolio-mono text-xs sm:text-sm text-[var(--dil-color-text)] whitespace-pre-wrap">
+                {output || "Run your code to see output here..."}
               </pre>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Vintage corner decorations */}
-      <div className="fixed top-0 left-0 w-32 h-32 border-l-2 border-t-2 border-accent-green opacity-20 pointer-events-none z-40"></div>
-      <div className="fixed bottom-0 right-0 w-32 h-32 border-r-2 border-b-2 border-accent-green opacity-20 pointer-events-none z-40"></div>
     </div>
   );
 }

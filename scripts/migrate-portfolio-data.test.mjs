@@ -49,6 +49,22 @@ test("validatePortfolioData accepts real portfolio.json and rejects invalid payl
     () => validatePortfolioData({ header: { name: "Aidil" } }),
     /skills/i
   );
+  assert.throws(
+    () =>
+      validatePortfolioData({
+        ...data,
+        appearance: { theme: "unknown", mode: "system" },
+      }),
+    /appearance\.theme/i
+  );
+  assert.throws(
+    () =>
+      validatePortfolioData({
+        ...data,
+        appearance: { theme: "neobrutalism", mode: "midnight" },
+      }),
+    /appearance\.mode/i
+  );
 });
 
 test("buildSupabaseSqlUpsert escapes single quotes and targets configured table and slug", () => {
