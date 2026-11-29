@@ -1,4 +1,8 @@
 {
+  "appearance": {
+    "theme": "neobrutalism",
+    "mode": "system"
+  },
   "header": {
     "greeting": "Hello,",
     "name": "Aidil",
@@ -156,7 +160,9 @@
       "github": "https://github.com/aidilfitra08/lms-front-end",
       "live": "http://digimalearn.online",
       "image": "/lms.png",
-      "images": ["/lms.png"],
+      "images": [
+        "/lms.png"
+      ],
       "visible": true
     },
     {
