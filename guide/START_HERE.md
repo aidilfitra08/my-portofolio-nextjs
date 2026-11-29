@@ -15,11 +15,11 @@ Open http://localhost:3000. Create a local `.env.local` only for the features yo
 
 | Area | Entry point |
 | --- | --- |
-| Public homepage and sections | `src/app/page.tsx`, `src/app/components/Homepage/homepage.tsx`, `src/app/components/landing-page/section/` |
-| Site layout and visual defaults | `src/app/layout.tsx`, `src/app/globals.css` |
-| Portfolio data and CV | `public/data/portfolio.json`, `public/data/cv.pdf`, `src/lib/portfolio.ts` |
+| Public homepage and sections | `src/app/page.tsx`, `src/components/layout/Homepage.tsx`, `src/components/sections/` |
+| Site layout, root theme provider, and styles | `src/app/layout.tsx`, `src/components/providers/PortfolioThemeProvider.tsx`, `src/app/globals.css` |
+| Portfolio data, store, and CV | `public/data/portfolio.json`, `public/data/cv.pdf`, `src/lib/portfolio.ts`, `src/lib/portfolio-store.ts` |
 | Admin UI and writes | `src/app/admin/`, `src/app/api/admin/`, `src/lib/auth.ts` |
-| Playground | `src/app/playground/`, `src/proxy.ts` for route restrictions |
+| Playground | `src/app/playground/`, `src/app/playground/components/PlaygroundShell.tsx`, `src/proxy.ts` for route restrictions |
 
 Keep the homepage data loader on the server path. Add client boundaries where state, browser APIs or handlers require them. Keep public portfolio data separate from credentials. Check the proxy and route configuration before changing playground navigation or access rules.
 
