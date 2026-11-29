@@ -12,6 +12,10 @@ export interface HeaderData {
   title: string;
   description: string;
   location: string;
+  availability?: string;
+  focus?: string;
+  strengths?: string;
+  highlights?: string[];
   cvUrl?: string;
 }
 

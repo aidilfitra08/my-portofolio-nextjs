@@ -6,6 +6,8 @@ import { NeoNavbar, type NeoNavbarItem } from "dil-ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+
 const SECTION_OFFSET = 100;
 
 const SECTION_ITEMS = [
@@ -16,6 +18,11 @@ const SECTION_ITEMS = [
 ] as const;
 
 export default function Navbar() {
+  const { appearance } = usePortfolioAppearance();
+  const theme = appearance.theme;
+  const isRetro = theme === "retroterminal";
+  const isGlass = theme === "glassmorphism";
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>(
     SECTION_ITEMS[0].id
@@ -79,18 +86,20 @@ export default function Navbar() {
   ];
 
   const brand = (
-    <div className="flex items-center gap-3">
-      <div
-        className={`portfolio-retro-only ${
-          isScrolled ? "opacity-100" : "opacity-0"
-        } transition-opacity duration-300`}
-        aria-hidden="true"
-      >
-        <FontAwesomeIcon
-          icon={faTerminal}
-          className="text-[var(--dil-color-primary-text)] text-xl"
-        />
-      </div>
+    <div className="flex items-center gap-2.5">
+      {isRetro ? (
+        <div
+          className={`${
+            isScrolled ? "opacity-100" : "opacity-0"
+          } transition-opacity duration-300`}
+          aria-hidden="true"
+        >
+          <FontAwesomeIcon
+            icon={faTerminal}
+            className="text-[var(--dil-color-primary-text)] text-xl"
+          />
+        </div>
+      ) : null}
       <Link
         href="/"
         className="portfolio-heading font-bold text-2xl md:text-3xl tracking-tight group inline-flex items-center gap-0.5"
@@ -99,12 +108,19 @@ export default function Navbar() {
         <span className="text-[var(--dil-color-primary-text)] portfolio-brand-accent terminal-glow group-hover:text-[var(--dil-color-info-text)] transition-colors">
           Dev
         </span>
-        <span
-          className="text-[var(--dil-color-danger-text)] animate-pulse"
-          aria-hidden="true"
-        >
-          _
-        </span>
+        {isRetro ? (
+          <span
+            className="text-[var(--dil-color-danger-text)] animate-pulse"
+            aria-hidden="true"
+          >
+            _
+          </span>
+        ) : isGlass ? (
+          <span
+            className="w-2 h-2 rounded-full bg-[var(--dil-color-primary)] ml-0.5 self-end mb-2"
+            aria-hidden="true"
+          />
+        ) : null}
       </Link>
     </div>
   );
@@ -117,9 +133,9 @@ export default function Navbar() {
         menuLabel="Open menu"
         menuOpen={menuOpen}
         onMenuOpenChange={setMenuOpen}
-        className={`min-h-16 md:min-h-20 px-4 md:px-8 lg:px-12 backdrop-blur-md transition-shadow duration-200 ${
+        className={`min-h-16 md:min-h-20 px-4 sm:px-6 lg:px-10 backdrop-blur-md transition-shadow duration-200 ${
           isScrolled
-            ? "bg-[var(--dil-color-surface)] border-b-2 border-b-[var(--dil-color-border)] shadow-lg"
+            ? "bg-[var(--dil-color-surface)] border-b-2 border-b-[var(--dil-color-border)] shadow-md"
             : "bg-[var(--dil-color-overlay)] border-b border-transparent shadow-none"
         }`}
       />

@@ -81,13 +81,15 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "AidilDev",
-  description: "Aidil Personal Portfolio – Full Stack Developer",
+  title: "AidilDev — Aidil Fitra | Backend Software Engineer",
+  description:
+    "Aidil Fitra — Backend Software Engineer building Java & Spring Boot microservices, Go REST APIs, and full-stack web applications.",
 
   openGraph: {
-    title: "AidilDev",
-    description: "Aidil Personal Portfolio – Full Stack Developer",
-    url: "https://aidildev.site",
+    title: "AidilDev — Aidil Fitra | Backend Software Engineer",
+    description:
+      "Backend Software Engineer building Java & Spring Boot microservices, Go REST APIs, and full-stack web applications.",
+    url: siteUrl,
     siteName: "Aidil Fitra Portfolio",
     locale: "en-US",
     type: "website",

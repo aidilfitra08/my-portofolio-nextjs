@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAuthToken, clearAuthToken, isAuthenticated } from "@/lib/auth";
 import { loadPortfolioData } from "@/lib/portfolio";
@@ -12,6 +13,7 @@ import type { BingoData, PortfolioData } from "@/lib/portfolio-types";
 import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faArrowUpRightFromSquare,
   faCheck,
   faDatabase,
   faSave,
@@ -258,6 +260,17 @@ export default function AdminDashboard() {
                   <span>{saveMessage}</span>
                 </div>
               ) : null}
+
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-[var(--dil-radius-sm)] border border-[var(--dil-color-border)] bg-[var(--dil-color-surface)] text-[var(--dil-color-text)] hover:text-[var(--dil-color-primary-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dil-color-primary-text)]"
+              >
+                <FontAwesomeIcon
+                  icon={faArrowUpRightFromSquare}
+                  className="w-3.5 h-3.5"
+                />
+                <span>View Site</span>
+              </Link>
 
               <Button
                 type="button"

@@ -331,6 +331,44 @@ export function validatePortfolioRichTextFields(
   });
   if (!headerDesc.ok) return headerDesc;
 
+  for (const field of [
+    "greeting",
+    "name",
+    "title",
+    "location",
+    "availability",
+    "focus",
+    "strengths",
+  ] as const) {
+    const val = data.header?.[field];
+    if (val !== undefined) {
+      const check = validateSafeRichText(val, {
+        fieldName: `header.${field}`,
+        maxLength: 300,
+      });
+      if (!check.ok) return check;
+    }
+  }
+
+  let validatedHighlights: string[] | undefined = undefined;
+  if (data.header?.highlights !== undefined) {
+    if (!Array.isArray(data.header.highlights)) {
+      return {
+        ok: false,
+        error: "Invalid header.highlights: expected an array of strings.",
+      };
+    }
+    validatedHighlights = [];
+    for (let i = 0; i < data.header.highlights.length; i++) {
+      const check = validateSafeRichText(data.header.highlights[i], {
+        fieldName: `header.highlights[${i}]`,
+        maxLength: 120,
+      });
+      if (!check.ok) return check;
+      if (check.value.trim()) validatedHighlights.push(check.value.trim());
+    }
+  }
+
   const validatedExperience = [];
   for (let i = 0; i < (data.experience?.length ?? 0); i++) {
     const exp = data.experience[i];
@@ -385,6 +423,9 @@ export function validatePortfolioRichTextFields(
       header: {
         ...data.header,
         description: headerDesc.value,
+        ...(validatedHighlights !== undefined
+          ? { highlights: validatedHighlights }
+          : {}),
       },
       experience: validatedExperience,
       projects: validatedProjects,

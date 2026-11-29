@@ -17,7 +17,7 @@ const Homepage = async () => {
   return (
     <>
       <Navbar />
-      <div className="portfolio-page-shell min-h-screen relative">
+      <main className="portfolio-page-shell min-h-screen relative">
         {/* Vintage scanline effect overlay (retroterminal theme only) */}
         <div
           className="portfolio-retro-only fixed inset-0 pointer-events-none z-40 opacity-[0.03]"
@@ -27,12 +27,12 @@ const Homepage = async () => {
         </div>
 
         {/* Main content container */}
-        <div className="relative z-10 pt-16 md:pt-20">
+        <div className="relative z-10 pt-16 md:pt-20 pb-12">
           <div className="w-full">
             <HeroSection data={data} />
           </div>
 
-          <div className="w-full px-4 md:px-8 lg:px-12 xl:px-16 space-y-8 md:space-y-12">
+          <div className="w-full space-y-12 md:space-y-20">
             <SkillsSection />
             <ExperienceSection />
             <EducationSection />
@@ -51,7 +51,7 @@ const Homepage = async () => {
           className="portfolio-retro-only fixed bottom-0 right-0 w-32 h-32 border-r-2 border-b-2 border-[var(--dil-color-primary)] opacity-25 pointer-events-none"
           aria-hidden="true"
         />
-      </div>
+      </main>
       <Footer />
     </>
   );

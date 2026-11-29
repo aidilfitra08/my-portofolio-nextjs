@@ -8,6 +8,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Card } from "dil-ui";
 
+import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import SafeRichText from "@/components/shared/SafeRichText";
 import type { Experience } from "@/lib/portfolio-types";
 
@@ -16,74 +17,120 @@ interface ExperienceCardsProps {
 }
 
 export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
+  const { appearance } = usePortfolioAppearance();
+  const theme = appearance.theme;
+  const isRetro = theme === "retroterminal";
+  const isBrutalist = theme === "neobrutalism";
+
   return (
-    <section className="py-6 px-4 scroll-mt-20" id="experience">
-      <div className="w-full">
-        <div className="flex items-center gap-3 mb-6">
-          <FontAwesomeIcon
-            icon={faBriefcase}
-            className="text-2xl text-[var(--dil-color-secondary-text)]"
-          />
-          <h2 className="portfolio-heading text-2xl md:text-3xl font-bold text-[var(--dil-color-secondary-text)]">
-            Experience
-          </h2>
+    <section
+      className="py-4 px-4 sm:px-6 lg:px-8 scroll-mt-20"
+      id="experience"
+    >
+      <div className="max-w-6xl mx-auto">
+        {/* Theme-authentic section title */}
+        <div className="mb-8">
+          {isRetro ? (
+            <div className="flex items-center gap-3">
+              <FontAwesomeIcon
+                icon={faBriefcase}
+                className="text-2xl text-[var(--dil-color-secondary-text)]"
+              />
+              <h2 className="portfolio-heading text-2xl md:text-3xl font-bold text-[var(--dil-color-secondary-text)]">
+                Experience
+              </h2>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
+                {isBrutalist ? "02 / CAREER TIMELINE" : "Career History"}
+              </p>
+              <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
+                Experience
+              </h2>
+            </div>
+          )}
         </div>
 
-        <div className="space-y-6">
+        {/* Experience Cards */}
+        <div className="space-y-5">
           {experiences.map((exp, index) => (
             <Card
               key={`${exp.company}-${exp.title}-${index}`}
               padding="none"
-              className="portfolio-card portfolio-card-interactive p-6 border-l-4 border-l-[var(--dil-color-secondary)] hover:-translate-y-1"
+              className={`portfolio-card portfolio-card-interactive p-6 hover:-translate-y-0.5 ${
+                isRetro
+                  ? "border-l-4 border-l-[var(--dil-color-secondary)]"
+                  : ""
+              }`}
             >
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
-                <h3 className="portfolio-heading text-xl md:text-2xl font-bold text-[var(--dil-color-info-text)] leading-snug">
-                  <span
-                    className="text-[var(--dil-color-danger-text)] mr-2 portfolio-mono"
-                    aria-hidden="true"
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
+                <div className="space-y-1.5 min-w-0">
+                  <h3
+                    className={`portfolio-heading text-xl md:text-2xl font-bold leading-snug ${
+                      isRetro
+                        ? "text-[var(--dil-color-info-text)]"
+                        : "text-[var(--dil-color-text)]"
+                    }`}
                   >
-                    &gt;&gt;
-                  </span>
-                  <span>{exp.title}</span>
-                </h3>
+                    {isRetro ? (
+                      <span
+                        className="text-[var(--dil-color-danger-text)] mr-2 portfolio-mono"
+                        aria-hidden="true"
+                      >
+                        &gt;&gt;
+                      </span>
+                    ) : null}
+                    <span>{exp.title}</span>
+                  </h3>
+                  <div className="flex items-center gap-2 text-sm md:text-base text-[var(--dil-color-muted-text)] font-medium">
+                    <FontAwesomeIcon
+                      icon={faBuilding}
+                      className="text-[var(--dil-color-primary-text)] shrink-0 text-sm"
+                    />
+                    <span>
+                      {exp.company} &middot; {exp.location}
+                    </span>
+                  </div>
+                </div>
+
                 <Badge
                   variant="outline"
-                  className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 self-start md:self-center"
+                  className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 self-start normal-case tracking-normal"
                 >
                   <FontAwesomeIcon
                     icon={faCalendarDays}
-                    className="text-[var(--dil-color-danger-text)] shrink-0"
+                    className="text-[var(--dil-color-secondary-text)] shrink-0"
                   />
                   <span>{`${exp.startDate} - ${exp.endDate}`}</span>
                 </Badge>
               </div>
 
-              <div className="flex items-start gap-2 mb-4 pb-4 border-b border-[var(--dil-color-border)]">
-                <FontAwesomeIcon
-                  icon={faBuilding}
-                  className="text-[var(--dil-color-primary-text)] mt-1 shrink-0"
-                />
-                <span className="text-base md:text-lg font-semibold text-[var(--dil-color-text)]">
-                  {exp.company} - {exp.location}
-                </span>
-              </div>
-
-              <ul className="space-y-3 text-sm md:text-base text-[var(--dil-color-text)]">
+              <ul className="space-y-2.5 pt-4 border-t border-[var(--dil-color-border)] text-sm md:text-base text-[var(--dil-color-text)]">
                 {exp.responsibilities.map((responsibility, respIndex) => (
-                  <li
-                    key={respIndex}
-                    className="flex items-start gap-3 hover:translate-x-1 transition-transform duration-200"
-                  >
-                    <span
-                      className="text-[var(--dil-color-danger-text)] font-bold mt-1 shrink-0"
-                      aria-hidden="true"
-                    >
-                      ►
-                    </span>
+                  <li key={respIndex} className="flex items-start gap-3">
+                    {isRetro ? (
+                      <span
+                        className="text-[var(--dil-color-danger-text)] font-bold mt-1 shrink-0 text-xs"
+                        aria-hidden="true"
+                      >
+                        ►
+                      </span>
+                    ) : isBrutalist ? (
+                      <span
+                        className="w-1.5 h-1.5 mt-2.5 shrink-0 bg-[var(--dil-color-border)]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <span
+                        className="w-1.5 h-1.5 mt-2.5 rounded-full shrink-0 bg-[var(--dil-color-primary)]"
+                        aria-hidden="true"
+                      />
+                    )}
                     <SafeRichText
                       content={responsibility}
                       inline
-                      className="min-w-0 flex-1"
+                      className="min-w-0 flex-1 leading-relaxed"
                     />
                   </li>
                 ))}

@@ -9,6 +9,17 @@
     "title": "Backend Software Engineer",
     "description": "Backend software engineer building Java and Spring Boot microservices and REST APIs in enterprise banking. Brings earlier Go backend and full-stack experience, with strengths in SQL optimization, asynchronous services, and observability.",
     "location": "Indonesia",
+    "availability": "Open to collaboration",
+    "focus": "Backend & Enterprise APIs",
+    "strengths": "SQL Tuning · Async Services · Observability",
+    "highlights": [
+      "Java (Spring Boot)",
+      "Go",
+      "PostgreSQL & MySQL",
+      "Next.js / TypeScript",
+      "Docker & Argo CD",
+      "Observability"
+    ],
     "cvUrl": "/data/cv.pdf"
   },
   "skills": [
