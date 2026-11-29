@@ -12,7 +12,7 @@ import {
   faListUl,
   faPen,
 } from "@fortawesome/free-solid-svg-icons";
-import { Button, TextArea } from "dil-ui";
+import { Alert, Button, TextArea } from "dil-ui";
 
 import SafeRichText from "@/components/shared/SafeRichText";
 import { extractLinksFromRichText } from "@/lib/safe-rich-text";
@@ -240,13 +240,12 @@ export default function FormattedTextEditor({
       )}
 
       {unsafeLinks.length > 0 ? (
-        <p
-          role="alert"
-          className="text-xs font-semibold text-[var(--dil-color-danger-text)]"
-        >
-          Blocked unsafe link URL ({unsafeLinks[0].rawUrl}). Only http://,
-          https://, and mailto: links are allowed.
-        </p>
+        <Alert variant="danger" className="text-xs py-2">
+          <span className="font-semibold text-[var(--dil-color-danger-text)]">
+            Blocked unsafe link URL ({unsafeLinks[0].rawUrl}). Only http://,
+            https://, and mailto: links are allowed.
+          </span>
+        </Alert>
       ) : (
         <p className="text-[11px] text-[var(--dil-color-muted-text)]">
           Supports <strong>**bold**</strong>, <em>*italic*</em>,{" "}

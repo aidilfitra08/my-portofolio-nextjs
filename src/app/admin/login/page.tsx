@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { setAuthToken, verifyCredentials, getAuthMode } from "@/lib/auth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faTerminal, faUser } from "@fortawesome/free-solid-svg-icons";
-import { Button, Card, Input, Label, Spinner, Typewriter } from "dil-ui";
+import { Alert, Button, Card, Input, Label, Spinner, Typewriter } from "dil-ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,8 +83,7 @@ export default function LoginPage() {
               <Typewriter
                 text={fullText}
                 duration={1}
-                style={{ width: `${fullText.length}ch` }}
-                className="text-sm text-[var(--dil-color-muted-text)] max-w-full"
+                className="text-sm text-[var(--dil-color-muted-text)]"
               />
             </div>
           </div>
@@ -144,17 +143,11 @@ export default function LoginPage() {
             </div>
 
             {error ? (
-              <div
-                role="alert"
-                className="p-3 rounded border-l-4 border-[var(--dil-color-danger)] bg-[var(--dil-color-surface-subtle)]"
-              >
-                <p className="text-[var(--dil-color-danger-text)] text-sm flex items-center gap-2 font-semibold">
-                  <span className="font-bold" aria-hidden="true">
-                    ✗
-                  </span>
-                  <span>{error}</span>
-                </p>
-              </div>
+              <Alert variant="danger" icon={<span className="font-bold">✗</span>}>
+                <span className="font-semibold text-[var(--dil-color-danger-text)]">
+                  {error}
+                </span>
+              </Alert>
             ) : null}
 
             <Button

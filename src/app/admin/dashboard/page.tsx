@@ -21,7 +21,7 @@ import {
   faTerminal,
   faX,
 } from "@fortawesome/free-solid-svg-icons";
-import { Badge, Button, Card, Spinner } from "dil-ui";
+import { Alert, Badge, Button, Card, Spinner } from "dil-ui";
 import EditAppearance from "../components/EditAppearance";
 import EditHeader from "../components/EditHeader";
 import EditSkills from "../components/EditSkills";
@@ -239,26 +239,18 @@ export default function AdminDashboard() {
 
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {saveStatus !== "idle" ? (
-                <div
-                  role={saveStatus === "error" ? "alert" : "status"}
-                  className="flex items-center gap-2 text-sm px-3 py-1.5 rounded font-semibold border bg-[var(--dil-color-surface-subtle)]"
-                  style={{
-                    borderColor:
-                      saveStatus === "success"
-                        ? "var(--dil-color-success-text)"
-                        : "var(--dil-color-danger-text)",
-                    color:
-                      saveStatus === "success"
-                        ? "var(--dil-color-success-text)"
-                        : "var(--dil-color-danger-text)",
-                  }}
+                <Alert
+                  variant={saveStatus === "success" ? "success" : "danger"}
+                  icon={
+                    <FontAwesomeIcon
+                      icon={saveStatus === "success" ? faCheck : faX}
+                      className="w-3.5 h-3.5"
+                    />
+                  }
+                  className="py-1.5 px-3 text-xs font-semibold"
                 >
-                  <FontAwesomeIcon
-                    icon={saveStatus === "success" ? faCheck : faX}
-                    className="w-4 h-4 shrink-0"
-                  />
-                  <span>{saveMessage}</span>
-                </div>
+                  {saveMessage}
+                </Alert>
               ) : null}
 
               <Link

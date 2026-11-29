@@ -9,7 +9,7 @@ import {
   faRotateLeft,
   faSun,
 } from "@fortawesome/free-solid-svg-icons";
-import { Badge, Button, Card, themeRegistry } from "dil-ui";
+import { Alert, Badge, Button, Card, themeRegistry } from "dil-ui";
 
 import {
   PORTFOLIO_MODE_OPTIONS,
@@ -83,16 +83,11 @@ export default function EditAppearance({
       </div>
 
       {hasUnsavedPreview ? (
-        <div
-          role="status"
-          className="p-3 rounded-[var(--dil-radius-md)] border border-[var(--dil-color-border)] bg-[var(--dil-color-surface-subtle)] text-xs text-[var(--dil-color-text)] flex flex-wrap items-center justify-between gap-2"
-        >
-          <span>
-            Live preview active (<strong>{activeThemeMeta.label}</strong> ·{" "}
-            <strong>{value.mode}</strong>). Click <strong>Save</strong> in the
-            header to persist this theme to your portfolio store.
-          </span>
-        </div>
+        <Alert variant="info" className="text-xs">
+          Live preview active (<strong>{activeThemeMeta.label}</strong> &middot;{" "}
+          <strong>{value.mode}</strong>). Click <strong>Save</strong> in the
+          header to persist this theme to your portfolio store.
+        </Alert>
       ) : null}
 
       <fieldset className="space-y-3">

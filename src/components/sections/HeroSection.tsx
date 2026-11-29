@@ -340,8 +340,7 @@ export default function HeroSection({
                     <Typewriter
                       text={fullText}
                       duration={Math.max(1.2, fullText.length * 0.08)}
-                      style={{ width: `${fullText.length}ch` }}
-                      className="text-[var(--dil-color-secondary-text)] max-w-full"
+                      className="text-[var(--dil-color-secondary-text)]"
                     />
                   </div>
                 ) : (
