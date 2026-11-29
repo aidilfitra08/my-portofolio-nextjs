@@ -1,10 +1,12 @@
+"use client";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faPaperPlane,
   faMicrophone,
   faMicrophoneSlash,
-  faSpinner,
+  faPaperPlane,
 } from "@fortawesome/free-solid-svg-icons";
+import { Badge, Card, IconButton, Spinner, TextArea } from "dil-ui";
 
 interface InputAreaProps {
   input: string;
@@ -30,78 +32,76 @@ export default function InputArea({
   return (
     <div className="sticky bottom-0 p-4 z-20">
       <div className="max-w-4xl mx-auto">
-        <div className="vintage-card relative bg-white dark:bg-[#1a1a1a] border-2 border-neutral-900 dark:border-accent-green p-4">
-          <div className="flex gap-2">
-            <textarea
+        <Card padding="none" className="portfolio-card p-3.5 space-y-2">
+          <div className="flex items-end gap-2">
+            <TextArea
+              aria-label="Message input"
               value={input}
               onChange={(e) => onInputChange(e.target.value)}
               onKeyPress={onKeyPress}
-              placeholder="Type_message_here..."
-              className="flex-1 resize-none bg-transparent text-neutral-900 dark:text-[#e0e0e0] placeholder-neutral-500 dark:placeholder-[#666] focus:outline-none min-h-[60px] max-h-32 font-mono text-sm"
-              rows={1}
+              placeholder="Type your message here..."
+              className="flex-1 resize-none bg-[var(--dil-color-surface-subtle)] border border-[var(--dil-color-border)] text-sm min-h-[52px] max-h-32"
+              rows={2}
               disabled={isLoading}
             />
 
-            {/* Voice Input Button */}
-            {speechSupported && (
-              <button
+            {speechSupported ? (
+              <IconButton
+                type="button"
+                variant={isListening ? "primary" : "outline"}
+                size="md"
                 onClick={onToggleListening}
                 disabled={isLoading}
-                className={`w-10 h-10 border-2 flex items-center justify-center transition-all ${
-                  isListening
-                    ? "border-[#ff6b6b] bg-[#ff6b6b] text-white animate-pulse"
-                    : "border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#c0c0c0] hover:border-neutral-900 dark:hover:border-accent-green"
-                } ${isLoading ? "opacity-50 cursor-not-allowed" : ""}`}
+                aria-label={isListening ? "Stop recording" : "Start voice input"}
                 title={isListening ? "Stop recording" : "Start voice input"}
-              >
-                <FontAwesomeIcon
-                  icon={isListening ? faMicrophoneSlash : faMicrophone}
-                />
-              </button>
-            )}
+                icon={
+                  <FontAwesomeIcon
+                    icon={isListening ? faMicrophoneSlash : faMicrophone}
+                    className="w-4 h-4"
+                  />
+                }
+              />
+            ) : null}
 
-            <button
+            <IconButton
+              type="button"
+              variant="primary"
+              size="md"
               onClick={onSendMessage}
               disabled={!input.trim() || isLoading}
-              className="w-10 h-10 border-2 border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a] hover:bg-neutral-800 dark:hover:bg-[#00ff41] disabled:bg-neutral-300 dark:disabled:bg-neutral-700 disabled:border-neutral-300 dark:disabled:border-neutral-700 disabled:cursor-not-allowed flex items-center justify-center transition-all"
-            >
-              <FontAwesomeIcon
-                icon={isLoading ? faSpinner : faPaperPlane}
-                className={isLoading ? "animate-spin" : ""}
-              />
-            </button>
+              aria-label="Send message"
+              title="Send message"
+              icon={
+                isLoading ? (
+                  <Spinner size="xs" label="Sending..." />
+                ) : (
+                  <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
+                )
+              }
+            />
           </div>
 
-          {/* Helper Text */}
-          <div className="mt-2 text-xs text-neutral-600 dark:text-[#999] font-mono">
-            <kbd className="px-1 py-0.5 bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-xs">
-              Enter
-            </kbd>{" "}
-            to send •{" "}
-            <kbd className="px-1 py-0.5 bg-neutral-200 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-xs">
-              Shift+Enter
-            </kbd>{" "}
-            for new line
-            {speechSupported && (
-              <>
-                {" "}
-                • <FontAwesomeIcon icon={faMicrophone} className="mx-1" />
-                for voice
-                {isListening && (
-                  <span className="ml-2 text-[#ff6b6b] font-bold animate-pulse">
-                    🔴 LISTENING
-                  </span>
-                )}
-              </>
-            )}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--dil-color-muted-text)]">
+            <span>
+              <kbd className="portfolio-mono px-1.5 py-0.5 rounded bg-[var(--dil-color-surface-subtle)] border border-[var(--dil-color-border)] text-[11px]">
+                Enter
+              </kbd>{" "}
+              to send &middot;{" "}
+              <kbd className="portfolio-mono px-1.5 py-0.5 rounded bg-[var(--dil-color-surface-subtle)] border border-[var(--dil-color-border)] text-[11px]">
+                Shift+Enter
+              </kbd>{" "}
+              for new line
+            </span>
+            {isListening ? (
+              <Badge
+                variant="secondary"
+                className="animate-pulse normal-case tracking-normal"
+              >
+                Listening
+              </Badge>
+            ) : null}
           </div>
-
-          {/* Corner decorations */}
-          <div className="absolute -top-1 -left-1 w-4 h-4 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-          <div className="absolute -top-1 -right-1 w-4 h-4 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-          <div className="absolute -bottom-1 -left-1 w-4 h-4 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-          <div className="absolute -bottom-1 -right-1 w-4 h-4 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-        </div>
+        </Card>
       </div>
     </div>
   );

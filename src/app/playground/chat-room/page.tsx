@@ -3,19 +3,49 @@
 import { useEffect, useState, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faTerminal,
-  faArrowLeft,
-  faCircle,
-  faPaperPlane,
-  faDice,
-  faSignal,
   faArrowRightFromBracket,
-  faGamepad,
+  faCheck,
+  faCircle,
   faComment,
+  faComments,
+  faDice,
+  faGamepad,
+  faPaperPlane,
+  faSignal,
+  faTerminal,
 } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
+import { Alert, Badge, Button, Card, IconButton, Input, Label } from "dil-ui";
 
-export default function Page() {
+import PlaygroundShell from "../components/PlaygroundShell";
+
+const AVAILABLE_ROOMS = [
+  {
+    id: 1,
+    name: "General",
+    description: "General discussion",
+    icon: faComment,
+  },
+  {
+    id: 2,
+    name: "Tech Talk",
+    description: "Technology discussions",
+    icon: faTerminal,
+  },
+  {
+    id: 3,
+    name: "Random",
+    description: "Random conversations",
+    icon: faDice,
+  },
+  {
+    id: 4,
+    name: "Gaming",
+    description: "Gaming discussions",
+    icon: faGamepad,
+  },
+] as const;
+
+export default function ChatRoomPage() {
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [messages, setMessages] = useState<string[]>([]);
   const [inputMessage, setInputMessage] = useState("");
@@ -27,59 +57,25 @@ export default function Page() {
   const [connectionError, setConnectionError] = useState<string>("");
   const wsRef = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Predefined rooms
-  const availableRooms = [
-    {
-      id: 1,
-      name: "General",
-      description: "General discussion",
-      icon: <FontAwesomeIcon icon={faComment} />,
-    },
-    {
-      id: 2,
-      name: "Tech Talk",
-      description: "Technology discussions",
-      icon: <FontAwesomeIcon icon={faTerminal} />,
-    },
-    {
-      id: 3,
-      name: "Random",
-      description: "Random conversations",
-      icon: <FontAwesomeIcon icon={faDice} />,
-    },
-    {
-      id: 4,
-      name: "Gaming",
-      description: "Gaming discussions",
-      icon: <FontAwesomeIcon icon={faGamepad} />,
-    },
-  ];
-
-  // Auto scroll to bottom of messages
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   const connectWebSocket = () => {
     if (!selectedRoom || !userName.trim()) return;
 
-    // Clear any existing reconnection timeout
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
     }
 
-    // Close existing connection if any
     if (wsRef.current) {
       wsRef.current.close();
     }
 
-    // Clear previous connection error
     setConnectionError("");
 
     const wsUrl = `${process.env.NEXT_PUBLIC_WEB_SOCKET_URL}/${selectedRoom}`;
@@ -87,27 +83,22 @@ export default function Page() {
     try {
       const websocket = new WebSocket(wsUrl);
 
-      // Set a connection timeout
       const connectionTimeout = setTimeout(() => {
         if (websocket.readyState === WebSocket.CONNECTING) {
           websocket.close();
           const errorMsg =
             "Connection timeout - WebSocket server is not responding";
           setConnectionError(errorMsg);
-          // alert(
-          //   `❌ Connection Failed\n\n${errorMsg}\n\nPlease check if the WebSocket server is running at:\n${wsUrl}`
-          // );
-          setMessages((prev) => [...prev, `${errorMsg}`]);
+          setMessages((prev) => [...prev, errorMsg]);
         }
-      }, 10000); // 10 second timeout
+      }, 10000);
 
       websocket.onopen = () => {
         clearTimeout(connectionTimeout);
         setIsConnected(true);
         setConnectionError("");
-        setMessages((prev) => [...prev, "🟢 Connected to WebSocket server"]);
+        setMessages((prev) => [...prev, "Connected to WebSocket server"]);
 
-        // Send join room message
         const joinMessage = {
           type: "join",
           room: selectedRoom,
@@ -117,7 +108,7 @@ export default function Page() {
         websocket.send(JSON.stringify(joinMessage));
         setMessages((prev) => [
           ...prev,
-          `📨 ${userName} joining room ${selectedRoom}...`,
+          `${userName} joining room ${selectedRoom}...`,
         ]);
         setIsInRoom(true);
       };
@@ -125,42 +116,36 @@ export default function Page() {
       websocket.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-
-          // Handle different message types
           switch (data.type) {
             case "message":
               setMessages((prev) => [
                 ...prev,
-                `💬 ${data.sender}: ${data.content}`,
+                `${data.sender}: ${data.content}`,
               ]);
               break;
             case "join":
-              setMessages((prev) => [
-                ...prev,
-                `👋 ${data.user} joined the room`,
-              ]);
+              setMessages((prev) => [...prev, `${data.user} joined the room`]);
               break;
             case "leave":
-              setMessages((prev) => [...prev, `👋 ${data.user} left the room`]);
+              setMessages((prev) => [...prev, `${data.user} left the room`]);
               break;
             case "ping":
-              setMessages((prev) => [...prev, `🏓 ${data.user} sent a ping`]);
+              setMessages((prev) => [...prev, `${data.user} sent a ping`]);
               break;
             case "user_list":
               setMessages((prev) => [
                 ...prev,
-                `👥 Users in room: ${data.users.join(", ")}`,
+                `Users in room: ${data.users.join(", ")}`,
               ]);
               break;
             case "error":
-              setMessages((prev) => [...prev, `❌ Error: ${data.message}`]);
+              setMessages((prev) => [...prev, `Error: ${data.message}`]);
               break;
             default:
-              setMessages((prev) => [...prev, `📩 ${JSON.stringify(data)}`]);
+              setMessages((prev) => [...prev, JSON.stringify(data)]);
           }
         } catch (error) {
-          // If it's not JSON, just display the raw message
-          setMessages((prev) => [...prev, `📩 Raw: ${event.data}`]);
+          setMessages((prev) => [...prev, `Raw: ${event.data}`]);
           console.error("Failed to parse message:", error);
         }
       };
@@ -169,52 +154,33 @@ export default function Page() {
         clearTimeout(connectionTimeout);
         setIsConnected(false);
 
-        let closeReason = "";
-        switch (event.code) {
-          case 1000:
-            closeReason = "Normal closure";
-            break;
-          case 1001:
-            closeReason = "Going away";
-            break;
-          case 1002:
-            closeReason = "Protocol error";
-            break;
-          case 1003:
-            closeReason = "Unsupported data type";
-            break;
-          case 1006:
-            closeReason = "Connection lost (no close frame)";
-            break;
-          case 1011:
-            closeReason = "Server error";
-            break;
-          case 1012:
-            closeReason = "Service restart";
-            break;
-          default:
-            closeReason = event.reason || "Unknown reason";
-        }
+        const reasons: Record<number, string> = {
+          1000: "Normal closure",
+          1001: "Going away",
+          1002: "Protocol error",
+          1003: "Unsupported data type",
+          1006: "Connection lost (no close frame)",
+          1011: "Server error",
+          1012: "Service restart",
+        };
+        const closeReason =
+          reasons[event.code] || event.reason || "Unknown reason";
 
-        const disconnectMsg = `🔴 Connection closed (Code: ${event.code} - ${closeReason})`;
-        setMessages((prev) => [...prev, disconnectMsg]);
+        setMessages((prev) => [
+          ...prev,
+          `Connection closed (Code: ${event.code} - ${closeReason})`,
+        ]);
 
-        // Show alert for unexpected disconnections
         if (event.code !== 1000 && isConnected) {
-          const errorMsg = `Connection lost unexpectedly!\n\nCode: ${event.code}\nReason: ${closeReason}`;
-          setConnectionError(errorMsg);
-          // alert(
-          //   `❌ Connection Lost\n\n${errorMsg}\n\n${
-          //     shouldReconnect ? "Will attempt to reconnect..." : ""
-          //   }`
-          // );
+          setConnectionError(
+            `Connection lost unexpectedly (Code ${event.code}: ${closeReason}).`
+          );
         }
 
-        // Only auto-reconnect if we should and we're still in the room
         if (shouldReconnect && isInRoom && selectedRoom && userName.trim()) {
           setMessages((prev) => [
             ...prev,
-            "🔄 Attempting to reconnect in 3 seconds...",
+            "Attempting to reconnect in 3 seconds...",
           ]);
           reconnectTimeoutRef.current = setTimeout(() => {
             connectWebSocket();
@@ -225,10 +191,9 @@ export default function Page() {
       websocket.onerror = (error) => {
         clearTimeout(connectionTimeout);
         console.error("WebSocket error:", error);
-
-        const errorMsg = "Server is offline";
+        const errorMsg = "WebSocket server is offline";
         setConnectionError(errorMsg);
-        setMessages((prev) => [...prev, `❌ ${errorMsg}`]);
+        setMessages((prev) => [...prev, errorMsg]);
       };
 
       setWs(websocket);
@@ -236,15 +201,11 @@ export default function Page() {
     } catch (error) {
       const errorMsg = `Failed to create WebSocket connection: ${error}`;
       setConnectionError(errorMsg);
-      // alert(
-      //   `❌ WebSocket Creation Failed\n\n${errorMsg}\n\nPlease check the WebSocket URL configuration.`
-      // );
-      setMessages((prev) => [...prev, `❌ ${errorMsg}`]);
+      setMessages((prev) => [...prev, errorMsg]);
     }
   };
 
   useEffect(() => {
-    // Cleanup on unmount
     return () => {
       setShouldReconnect(false);
       if (reconnectTimeoutRef.current) {
@@ -273,14 +234,15 @@ export default function Page() {
     }
 
     if (ws && ws.readyState === WebSocket.OPEN) {
-      const leaveMessage = {
-        type: "leave",
-        room: selectedRoom,
-        user: userName,
-        timestamp: new Date().toISOString(),
-      };
-      ws.send(JSON.stringify(leaveMessage));
-      setMessages((prev) => [...prev, "👋 You left the room"]);
+      ws.send(
+        JSON.stringify({
+          type: "leave",
+          room: selectedRoom,
+          user: userName,
+          timestamp: new Date().toISOString(),
+        })
+      );
+      setMessages((prev) => [...prev, "You left the room"]);
     }
 
     if (wsRef.current) {
@@ -299,15 +261,15 @@ export default function Page() {
 
   const sendMessage = () => {
     if (ws && ws.readyState === WebSocket.OPEN && inputMessage.trim()) {
-      const message = {
-        type: "message",
-        room: selectedRoom,
-        content: inputMessage,
-        timestamp: new Date().toISOString(),
-        sender: userName,
-      };
-
-      ws.send(JSON.stringify(message));
+      ws.send(
+        JSON.stringify({
+          type: "message",
+          room: selectedRoom,
+          content: inputMessage,
+          timestamp: new Date().toISOString(),
+          sender: userName,
+        })
+      );
       setInputMessage("");
     }
   };
@@ -321,19 +283,15 @@ export default function Page() {
 
   const sendPing = () => {
     if (ws && ws.readyState === WebSocket.OPEN) {
-      const pingMessage = {
-        type: "ping",
-        room: selectedRoom,
-        user: userName,
-        timestamp: new Date().toISOString(),
-      };
-      ws.send(JSON.stringify(pingMessage));
+      ws.send(
+        JSON.stringify({
+          type: "ping",
+          room: selectedRoom,
+          user: userName,
+          timestamp: new Date().toISOString(),
+        })
+      );
     }
-  };
-
-  const retryConnection = () => {
-    setConnectionError("");
-    connectWebSocket();
   };
 
   const getConnectionStatus = () => {
@@ -361,327 +319,210 @@ export default function Page() {
     setUserName(`${randomAdj}${randomNoun}${randomNum}`);
   };
 
-  // If not in a room, show room selection
+  const activeRoomMeta = AVAILABLE_ROOMS.find((r) => r.id === selectedRoom);
+
   if (!isInRoom) {
     return (
-      <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] p-4 relative">
-        {/* Scanlines effect */}
-        <div className="scanlines pointer-events-none" />
+      <PlaygroundShell
+        title="Chat Room Lobby"
+        retroTitle="[CHAT_ROOM_LOBBY]"
+        subtitle="Join a realtime WebSocket channel by picking a username and room."
+        retroCommand="./connect --room"
+        icon={faComments}
+        maxWidth="2xl"
+      >
+        <Card padding="none" className="portfolio-card p-6 md:p-8 space-y-6">
+          {connectionError ? (
+            <Alert variant="danger" title="Connection Error">
+              {connectionError}
+            </Alert>
+          ) : null}
 
-        {/* Retro grid background */}
-        <div className="absolute inset-0 opacity-5">
-          <div
-            className="h-full w-full"
-            style={{
-              backgroundImage: `
-                linear-gradient(rgba(0, 255, 65, 0.3) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 65, 0.3) 1px, transparent 1px)
-              `,
-              backgroundSize: "50px 50px",
-            }}
-          />
-        </div>
-
-        <div className="max-w-2xl mx-auto relative">
-          {/* Back button */}
-          <Link
-            href="/playground"
-            className="group inline-flex items-center gap-2 mb-6 px-3 py-2 border-2 border-neutral-900 dark:border-accent-green bg-white dark:bg-[#1a1a1a] font-mono text-sm transition-all hover:translate-x-1 hover:-translate-y-1 relative"
-          >
-            <div className="absolute inset-0 border-2 border-neutral-900 dark:border-accent-green translate-x-1 translate-y-1 -z-10 opacity-0 group-hover:opacity-100 transition-opacity" />
-            <FontAwesomeIcon
-              icon={faArrowLeft}
-              className="text-neutral-900 dark:text-accent-green group-hover:animate-pulse"
-            />
-            <span className="text-neutral-900 dark:text-[#e0e0e0] font-bold tracking-wide">
-              BACK
-            </span>
-          </Link>
-
-          <div className="vintage-card bg-white dark:bg-[#1a1a1a] border-2 border-neutral-900 dark:border-accent-green p-6 md:p-8 relative">
-            {/* Terminal header */}
-            <div className="flex items-center gap-3 mb-6 border-b-2 border-neutral-300 dark:border-accent-green pb-4">
-              <FontAwesomeIcon
-                icon={faTerminal}
-                className="text-2xl text-neutral-900 dark:text-accent-green terminal-glow"
+          <div className="space-y-2">
+            <Label htmlFor="chat-username" className="text-xs font-bold">
+              Username
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                id="chat-username"
+                type="text"
+                value={userName}
+                onChange={(e) => setUserName(e.target.value)}
+                placeholder="Enter your display name..."
+                className="flex-1 bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
               />
-              <div>
-                <h1 className="text-2xl md:text-3xl font-mono font-bold text-neutral-900 dark:text-[#e0e0e0]">
-                  [CHAT_ROOM_LOBBY]
-                </h1>
-                <p className="text-xs font-mono text-neutral-600 dark:text-[#999] mt-1">
-                  <span className="text-[#ffb000]">$</span> ./connect --room
-                </p>
-              </div>
+              <IconButton
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={generateRandomUser}
+                aria-label="Generate random username"
+                title="Generate random name"
+                icon={<FontAwesomeIcon icon={faDice} className="w-4 h-4" />}
+              />
             </div>
-
-            {/* Connection Error Alert */}
-            {connectionError && (
-              <div className="mb-6 p-4 border-2 border-[#ff6b6b] bg-red-50 dark:bg-[#ff6b6b]/10 vintage-card">
-                <div className="flex items-center gap-3">
-                  <FontAwesomeIcon
-                    icon={faCircle}
-                    className="text-[#ff6b6b] animate-pulse"
-                  />
-                  <div className="flex-1">
-                    <p className="text-sm font-mono font-bold text-[#ff6b6b] mb-1">
-                      [CONNECTION_ERROR]
-                    </p>
-                    <p className="text-xs font-mono text-neutral-700 dark:text-[#c0c0c0]">
-                      {connectionError}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* User Name Input */}
-            <div className="mb-6">
-              <label className="block text-sm font-mono font-bold text-neutral-900 dark:text-accent-green mb-3">
-                <span className="text-neutral-500 dark:text-[#999]">►</span>{" "}
-                USERNAME:
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  placeholder="Enter_your_name..."
-                  className="flex-1 px-4 py-3 border-2 border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green transition-colors"
-                />
-                <button
-                  onClick={generateRandomUser}
-                  className="px-4 py-3 border-2 border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-[#1a1a1a] hover:bg-neutral-200 dark:hover:bg-[#2a2a2a] transition-colors"
-                  title="Generate random name"
-                >
-                  <FontAwesomeIcon
-                    icon={faDice}
-                    className="text-neutral-900 dark:text-accent-green"
-                  />
-                </button>
-              </div>
-            </div>
-
-            {/* Room Selection */}
-            <div className="mb-6">
-              <label className="block text-sm font-mono font-bold text-neutral-900 dark:text-accent-green mb-3">
-                <span className="text-neutral-500 dark:text-[#999]">►</span>{" "}
-                SELECT_ROOM:
-              </label>
-              <div className="space-y-3">
-                {availableRooms.map((room) => (
-                  <div
-                    key={room.id}
-                    className={`group relative p-4 border-2 cursor-pointer transition-all font-mono ${
-                      selectedRoom === room.id
-                        ? "border-neutral-900 dark:border-accent-green bg-neutral-50 dark:bg-[#1a1a1a] translate-x-1 -translate-y-1"
-                        : "border-neutral-300 dark:border-neutral-700 hover:border-neutral-900 dark:hover:border-accent-green"
-                    }`}
-                    onClick={() => setSelectedRoom(room.id)}
-                  >
-                    {/* Shadow effect */}
-                    {selectedRoom === room.id && (
-                      <div className="absolute inset-0 border-2 border-neutral-900 dark:border-accent-green translate-x-1 translate-y-1 -z-10" />
-                    )}
-
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="room"
-                        value={room.id}
-                        checked={selectedRoom === room.id}
-                        onChange={() => setSelectedRoom(room.id)}
-                        className="w-4 h-4 accent-neutral-900 dark:accent-accent-green"
-                      />
-                      <span className="text-2xl">{room.icon}</span>
-                      <div className="flex-1">
-                        <h3 className="font-bold text-neutral-900 dark:text-[#e0e0e0] mb-1">
-                          {String(room.id).padStart(2, "0")}. [
-                          {room.name.toUpperCase()}]
-                        </h3>
-                        <p className="text-xs text-neutral-600 dark:text-[#999]">
-                          {room.description}
-                        </p>
-                      </div>
-                      {selectedRoom === room.id && (
-                        <span className="text-neutral-900 dark:text-accent-green font-bold">
-                          ✓
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Join Button */}
-            <button
-              onClick={joinRoom}
-              disabled={!selectedRoom || !userName.trim()}
-              className="w-full px-4 py-3 border-2 border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a] font-mono font-bold hover:bg-neutral-800 dark:hover:bg-[#00ff41] disabled:bg-neutral-300 dark:disabled:bg-neutral-700 disabled:border-neutral-300 dark:disabled:border-neutral-700 disabled:text-neutral-500 dark:disabled:text-neutral-500 disabled:cursor-not-allowed transition-all uppercase tracking-wider cursor-pointer"
-            >
-              {selectedRoom && userName.trim()
-                ? "► CONNECT_TO_ROOM"
-                : "► ENTER_CREDENTIALS"}
-            </button>
-
-            {/* Selected Info */}
-            {selectedRoom && userName && (
-              <div className="mt-4 p-3 border-l-4 border-neutral-900 dark:border-accent-green bg-neutral-50 dark:bg-[#1a1a1a]">
-                <p className="text-xs font-mono text-neutral-700 dark:text-[#c0c0c0]">
-                  <span className="text-neutral-900 dark:text-accent-green font-bold">
-                    [READY]
-                  </span>{" "}
-                  <strong className="text-neutral-900 dark:text-[#e0e0e0]">
-                    {userName}
-                  </strong>{" "}
-                  →{" "}
-                  <strong className="text-neutral-900 dark:text-[#e0e0e0]">
-                    {availableRooms.find((r) => r.id === selectedRoom)?.name}
-                  </strong>
-                </p>
-              </div>
-            )}
-
-            {/* Corner decorations */}
-            <div className="absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -top-2 -right-2 w-6 h-6 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -bottom-2 -left-2 w-6 h-6 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green" />
-            <div className="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green" />
           </div>
-        </div>
-      </div>
+
+          <fieldset className="space-y-3">
+            <legend className="text-xs font-bold text-[var(--dil-color-text)]">
+              Select Room
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {AVAILABLE_ROOMS.map((room) => {
+                const isSelected = selectedRoom === room.id;
+                return (
+                  <button
+                    key={room.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedRoom(room.id)}
+                    className={`text-left p-4 rounded-[var(--dil-radius-md)] border-2 cursor-pointer flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dil-color-primary-text)] ${
+                      isSelected
+                        ? "border-[var(--dil-color-primary-text)] bg-[var(--dil-color-surface-subtle)] shadow-[var(--dil-shadow-sm)]"
+                        : "border-[var(--dil-color-border)] bg-[var(--dil-color-surface)]"
+                    }`}
+                  >
+                    <div className="w-9 h-9 rounded-[var(--dil-radius-sm)] bg-[var(--dil-color-surface-subtle)] border border-[var(--dil-color-border)] flex items-center justify-center shrink-0">
+                      <FontAwesomeIcon
+                        icon={room.icon}
+                        className="text-base text-[var(--dil-color-primary-text)]"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-sm text-[var(--dil-color-text)]">
+                        {room.name}
+                      </p>
+                      <p className="text-xs text-[var(--dil-color-muted-text)] truncate">
+                        {room.description}
+                      </p>
+                    </div>
+                    {isSelected ? (
+                      <FontAwesomeIcon
+                        icon={faCheck}
+                        className="text-[var(--dil-color-primary-text)] shrink-0"
+                      />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            onClick={joinRoom}
+            disabled={!selectedRoom || !userName.trim()}
+            className="w-full font-bold"
+          >
+            {selectedRoom && userName.trim()
+              ? "Connect to Room"
+              : "Enter Username & Pick a Room"}
+          </Button>
+
+          {selectedRoom && userName.trim() ? (
+            <Alert variant="info" className="text-xs">
+              Ready to join <strong>{activeRoomMeta?.name}</strong> as{" "}
+              <strong>{userName}</strong>.
+            </Alert>
+          ) : null}
+        </Card>
+      </PlaygroundShell>
     );
   }
 
-  // Chat interface when in a room
   return (
-    <div className="min-h-screen bg-[#f5f5f0] dark:bg-[#0a0a0a] p-4 relative">
-      {/* Scanlines effect */}
-      <div className="scanlines pointer-events-none" />
-
-      {/* Retro grid background */}
-      <div className="absolute inset-0 opacity-5">
-        <div
-          className="h-full w-full"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(0, 255, 65, 0.3) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(0, 255, 65, 0.3) 1px, transparent 1px)
-            `,
-            backgroundSize: "50px 50px",
-          }}
-        />
-      </div>
-
-      <div className="max-w-4xl mx-auto relative">
-        <div className="vintage-card bg-white dark:bg-[#1a1a1a] border-2 border-neutral-900 dark:border-accent-green relative">
-          {/* Header with room info */}
-          <div className="border-b-2 border-neutral-300 dark:border-accent-green p-4 md:p-6">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div className="flex items-center gap-3">
-                <FontAwesomeIcon
-                  icon={faTerminal}
-                  className="text-xl text-neutral-900 dark:text-accent-green terminal-glow"
-                />
-                <div>
-                  <h1 className="text-xl md:text-2xl font-mono font-bold text-neutral-900 dark:text-[#e0e0e0]">
-                    [
-                    {availableRooms
-                      .find((r) => r.id === selectedRoom)
-                      ?.name.toUpperCase()}
-                    ]
-                  </h1>
-                  <p className="text-xs font-mono text-neutral-600 dark:text-[#999]">
-                    <span className="text-[#ffb000]">$</span> user:{" "}
-                    <strong className="text-neutral-900 dark:text-[#e0e0e0]">
-                      {userName}
-                    </strong>
-                  </p>
-                </div>
+    <main className="portfolio-page-shell min-h-screen py-8 px-4">
+      <div className="max-w-4xl mx-auto">
+        <Card padding="none" className="portfolio-card overflow-hidden">
+          {/* Room Header */}
+          <div className="border-b border-[var(--dil-color-border)] p-4 md:p-6 flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <FontAwesomeIcon
+                icon={activeRoomMeta?.icon ?? faComments}
+                className="text-xl text-[var(--dil-color-primary-text)]"
+              />
+              <div>
+                <h1 className="portfolio-heading text-xl md:text-2xl font-bold text-[var(--dil-color-text)]">
+                  {activeRoomMeta?.name ?? "Chat Room"}
+                </h1>
+                <p className="text-xs text-[var(--dil-color-muted-text)]">
+                  Signed in as <strong>{userName}</strong>
+                </p>
               </div>
-              <button
-                onClick={leaveRoom}
-                className="group inline-flex items-center gap-2 px-3 py-2 border-2 border-[#ff6b6b] bg-white dark:bg-[#1a1a1a] hover:bg-[#ff6b6b] hover:text-white transition-all font-mono text-xs"
-              >
-                <FontAwesomeIcon
-                  icon={faArrowRightFromBracket}
-                  className="text-[#ff6b6b] group-hover:text-white"
-                />
-                <span className="text-[#ff6b6b] group-hover:text-white font-bold">
-                  DISCONNECT
-                </span>
-              </button>
             </div>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              onClick={leaveRoom}
+              className="font-semibold"
+            >
+              <FontAwesomeIcon
+                icon={faArrowRightFromBracket}
+                className="w-3.5 h-3.5"
+              />
+              <span>Disconnect</span>
+            </Button>
           </div>
 
-          {/* Connection Error Banner */}
-          {connectionError && (
-            <div className="m-4 p-4 border-2 border-[#ff6b6b] bg-red-50 dark:bg-[#ff6b6b]/10 vintage-card">
-              <div className="flex items-center justify-between gap-4 flex-wrap">
-                <div className="flex items-center gap-3">
-                  <FontAwesomeIcon
-                    icon={faCircle}
-                    className="text-[#ff6b6b] animate-pulse"
-                  />
-                  <div>
-                    <p className="text-sm font-mono font-bold text-[#ff6b6b] mb-1">
-                      [CONNECTION_ERROR]
-                    </p>
-                    <p className="text-xs font-mono text-neutral-700 dark:text-[#c0c0c0]">
-                      {connectionError}
-                    </p>
-                  </div>
+          {connectionError ? (
+            <div className="p-4">
+              <Alert variant="danger" title="Connection Error">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span>{connectionError}</span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      setConnectionError("");
+                      connectWebSocket();
+                    }}
+                  >
+                    Retry
+                  </Button>
                 </div>
-                <button
-                  onClick={retryConnection}
-                  className="px-3 py-2 border-2 border-[#ff6b6b] bg-white dark:bg-[#1a1a1a] hover:bg-[#ff6b6b] hover:text-white transition-all font-mono text-xs text-[#ff6b6b] font-bold"
-                >
-                  RETRY
-                </button>
-              </div>
+              </Alert>
             </div>
-          )}
+          ) : null}
 
-          {/* Connection Status Bar */}
-          <div className="border-b-2 border-neutral-300 dark:border-neutral-700 p-4 bg-neutral-50 dark:bg-[#0a0a0a]">
-            <div className="flex items-center gap-4 flex-wrap text-xs font-mono">
-              <div className="flex items-center gap-2">
-                <FontAwesomeIcon
-                  icon={faCircle}
-                  className={`text-xs ${
-                    isConnected
-                      ? "text-accent-green animate-pulse"
-                      : "text-[#ff6b6b]"
-                  }`}
-                />
-                <span className="text-neutral-700 dark:text-[#c0c0c0]">
-                  {isConnected ? "CONNECTED" : "DISCONNECTED"}
-                </span>
-              </div>
-              <div className="text-neutral-600 dark:text-[#999]">
-                <FontAwesomeIcon icon={faSignal} className="mr-2" />
-                {getConnectionStatus()}
-              </div>
-              <button
-                onClick={sendPing}
-                disabled={!isConnected}
-                className="px-2 py-1 border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#1a1a1a] hover:bg-neutral-100 dark:hover:bg-[#2a2a2a] disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-neutral-900 dark:text-[#e0e0e0]"
+          {/* Status bar */}
+          <div className="border-b border-[var(--dil-color-border)] px-4 py-3 bg-[var(--dil-color-surface-subtle)] flex items-center justify-between flex-wrap gap-3 text-xs">
+            <div className="flex items-center gap-3">
+              <Badge
+                variant={isConnected ? "primary" : "outline"}
+                className={`inline-flex items-center gap-1.5 normal-case tracking-normal ${
+                  isConnected ? "" : "text-[var(--dil-color-danger-text)]"
+                }`}
               >
-                🏓 PING
-              </button>
+                <FontAwesomeIcon icon={faCircle} className="w-2 h-2" />
+                <span>{isConnected ? "Connected" : "Disconnected"}</span>
+              </Badge>
+              <span className="inline-flex items-center gap-1.5 text-[var(--dil-color-muted-text)]">
+                <FontAwesomeIcon icon={faSignal} className="w-3 h-3" />
+                <span>{getConnectionStatus()}</span>
+              </span>
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={sendPing}
+              disabled={!isConnected}
+            >
+              Send Ping
+            </Button>
           </div>
 
-          {/* Messages Display */}
-          <div className="h-96 overflow-y-auto bg-neutral-50 dark:bg-[#0a0a0a] p-4 md:p-6 font-mono text-sm border-b-2 border-neutral-300 dark:border-neutral-700 scrollbar-thin scrollbar-thumb-neutral-300 dark:scrollbar-thumb-neutral-700">
+          {/* Messages */}
+          <div className="h-96 overflow-y-auto bg-[var(--dil-color-surface-subtle)] p-4 md:p-6 portfolio-mono text-sm border-b border-[var(--dil-color-border)]">
             {messages.length === 0 ? (
               <div className="h-full flex items-center justify-center text-center">
-                <p className="text-neutral-500 dark:text-[#666] italic">
-                  <span className="text-neutral-900 dark:text-accent-green">
-                    ►
-                  </span>{" "}
-                  No messages yet... Start the conversation!
+                <p className="text-[var(--dil-color-muted-text)] text-xs">
+                  No messages yet. Start the conversation below.
                 </p>
               </div>
             ) : (
@@ -689,14 +530,12 @@ export default function Page() {
                 {messages.map((message, index) => (
                   <div
                     key={index}
-                    className="text-neutral-700 dark:text-[#c0c0c0] wrap-break-words"
+                    className="text-[var(--dil-color-text)] wrap-break-words"
                   >
-                    <span className="text-neutral-500 dark:text-[#666] text-xs mr-2">
+                    <span className="text-[var(--dil-color-muted-text)] text-xs mr-2">
                       [{new Date().toLocaleTimeString()}]
                     </span>
-                    <span className="text-neutral-900 dark:text-[#e0e0e0]">
-                      {message}
-                    </span>
+                    <span>{message}</span>
                   </div>
                 ))}
                 <div ref={messagesEndRef} />
@@ -704,35 +543,30 @@ export default function Page() {
             )}
           </div>
 
-          {/* Input Area */}
-          <div className="p-4 md:p-6 bg-white dark:bg-[#1a1a1a]">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder={`Message_as_${userName}...`}
-                className="flex-1 px-4 py-3 border-2 border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#0a0a0a] text-neutral-900 dark:text-[#e0e0e0] font-mono focus:outline-none focus:border-neutral-900 dark:focus:border-accent-green disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                disabled={!isConnected}
-              />
-              <button
-                onClick={sendMessage}
-                disabled={!isConnected || !inputMessage.trim()}
-                className="px-6 py-3 border-2 border-neutral-900 dark:border-accent-green bg-neutral-900 dark:bg-accent-green text-white dark:text-[#0a0a0a] font-mono font-bold hover:bg-neutral-800 dark:hover:bg-[#00ff41] disabled:bg-neutral-300 dark:disabled:bg-neutral-700 disabled:border-neutral-300 dark:disabled:border-neutral-700 disabled:text-neutral-500 disabled:cursor-not-allowed transition-all"
-              >
-                <FontAwesomeIcon icon={faPaperPlane} />
-              </button>
-            </div>
+          {/* Input */}
+          <div className="p-4 md:p-5 bg-[var(--dil-color-surface)] flex gap-2">
+            <Input
+              aria-label="Chat message"
+              type="text"
+              value={inputMessage}
+              onChange={(e) => setInputMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder={`Message as ${userName}...`}
+              className="flex-1 bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
+              disabled={!isConnected}
+            />
+            <IconButton
+              type="button"
+              variant="primary"
+              size="md"
+              onClick={sendMessage}
+              disabled={!isConnected || !inputMessage.trim()}
+              aria-label="Send message"
+              icon={<FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />}
+            />
           </div>
-
-          {/* Corner decorations */}
-          <div className="absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green pointer-events-none" />
-          <div className="absolute -top-2 -right-2 w-6 h-6 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green pointer-events-none" />
-          <div className="absolute -bottom-2 -left-2 w-6 h-6 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green pointer-events-none" />
-          <div className="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green pointer-events-none" />
-        </div>
+        </Card>
       </div>
-    </div>
+    </main>
   );
 }
