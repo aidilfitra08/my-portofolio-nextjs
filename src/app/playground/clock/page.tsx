@@ -3,19 +3,24 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faExpand,
-  faCompress,
   faArrowLeft,
   faClock,
+  faCompress,
+  faExpand,
 } from "@fortawesome/free-solid-svg-icons";
+import { Badge, Button, Card, Spinner } from "dil-ui";
 import Link from "next/link";
 
+import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+
 export default function ClockPage() {
+  const { appearance } = usePortfolioAppearance();
+  const isRetro = appearance.theme === "retroterminal";
+
   const [time, setTime] = useState<Date | null>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [showControls, setShowControls] = useState<boolean>(true);
 
-  // Memoized time formatting for better performance
   const formattedTime = useMemo(() => {
     if (!time) return "00:00:00";
     return time.toLocaleTimeString("en-US", {
@@ -42,13 +47,11 @@ export default function ClockPage() {
   }, [time]);
 
   useEffect(() => {
-    // Use requestAnimationFrame for better performance
     let animationFrameId: number;
     let lastUpdate = 0;
 
     const updateTime = () => {
       const now = Date.now();
-      // Update every 10ms for smooth milliseconds display
       if (now - lastUpdate >= 10) {
         setTime(new Date());
         lastUpdate = now;
@@ -61,13 +64,11 @@ export default function ClockPage() {
   }, []);
 
   useEffect(() => {
-    // Check fullscreen state changes
     const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
+      setIsFullscreen(Boolean(document.fullscreenElement));
     };
 
-    // Hide controls after 3 seconds of inactivity
-    let controlsTimeout: NodeJS.Timeout;
+    let controlsTimeout: ReturnType<typeof setTimeout>;
     const handleUserActivity = () => {
       setShowControls(true);
       clearTimeout(controlsTimeout);
@@ -104,176 +105,115 @@ export default function ClockPage() {
 
   if (!time) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#f5f5f0] dark:bg-[#0a0a0a]">
-        <div className="text-neutral-900 dark:text-accent-green text-2xl font-mono animate-pulse">
-          Loading...
+      <div className="portfolio-page-shell h-dvh w-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <Spinner size="lg" label="Loading clock..." />
+          <p className="text-sm text-[var(--dil-color-muted-text)]">
+            Syncing clock...
+          </p>
         </div>
       </div>
     );
   }
 
+  const utcOffsetHours = time.getTimezoneOffset() / -60;
+  const utcLabel = `UTC${utcOffsetHours >= 0 ? "+" : ""}${utcOffsetHours}`;
+
   return (
-    <>
-      <style jsx global>{`
-        html,
-        body {
-          margin: 0;
-          padding: 0;
-          overflow: hidden;
-          height: 100vh;
-          height: 100dvh;
-        }
-
-        @media (display-mode: standalone) {
-          body {
-            height: 100vh;
-            height: 100dvh;
-          }
-        }
-
-        /* Hide scrollbar */
-        ::-webkit-scrollbar {
-          display: none;
-        }
-
-        /* Prevent text selection */
-        .clock-display {
-          -webkit-user-select: none;
-          -moz-user-select: none;
-          -ms-user-select: none;
-          user-select: none;
-          -webkit-tap-highlight-color: transparent;
-        }
-      `}</style>
-
-      <main
-        className="h-dvh w-screen flex flex-col items-center justify-center overflow-hidden inset-0 bg-[#f5f5f0] dark:bg-[#0a0a0a] relative"
-        style={{
-          minHeight: "100dvh",
-          touchAction: "manipulation",
-        }}
+    <main
+      className="portfolio-page-shell h-dvh w-screen flex flex-col items-center justify-center overflow-hidden relative select-none"
+      style={{ touchAction: "manipulation" }}
+    >
+      {/* Top Controls */}
+      <div
+        className={`absolute top-0 left-0 right-0 z-10 transition-opacity duration-500 ${
+          showControls ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
       >
-        {/* Scanlines effect */}
-        <div className="scanlines pointer-events-none opacity-30" />
+        <div className="flex items-center justify-between p-4 md:p-6">
+          <Button as={Link} href="/playground" variant="outline" size="sm">
+            <FontAwesomeIcon icon={faArrowLeft} className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Back to Playground</span>
+          </Button>
 
-        {/* Retro grid background */}
-        <div className="absolute inset-0 opacity-5">
-          <div
-            className="h-full w-full"
-            style={{
-              backgroundImage: `
-                linear-gradient(rgba(0, 255, 65, 0.3) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 65, 0.3) 1px, transparent 1px)
-              `,
-              backgroundSize: "50px 50px",
-            }}
-          />
-        </div>
-
-        {/* Controls - fade in/out */}
-        <div
-          className={`absolute top-0 left-0 right-0 z-10 transition-opacity duration-500 ${
-            showControls ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <div className="flex items-center justify-between p-4 md:p-6 bg-linear-to-b from-[#f5f5f0] dark:from-[#0a0a0a] to-transparent">
-            {/* Back button */}
-            <Link
-              href="/playground"
-              className="group inline-flex items-center gap-2 px-3 py-2 border-2 border-neutral-900 dark:border-accent-green bg-white dark:bg-[#1a1a1a] font-mono text-xs md:text-sm transition-all hover:bg-neutral-900 dark:hover:bg-accent-green hover:text-white dark:hover:text-[#0a0a0a]"
-            >
-              <FontAwesomeIcon
-                icon={faArrowLeft}
-                className="text-neutral-900 dark:text-accent-green group-hover:text-white dark:group-hover:text-[#0a0a0a]"
-              />
-              <span className="text-neutral-900 dark:text-accent-green group-hover:text-white dark:group-hover:text-[#0a0a0a] hidden sm:inline">
-                BACK
-              </span>
-            </Link>
-
-            {/* Fullscreen button */}
-            <button
-              onClick={toggleFullscreen}
-              className="group inline-flex items-center gap-2 px-3 py-2 border-2 border-neutral-900 dark:border-accent-green font-mono text-xs md:text-sm transition-all hover:bg-neutral-900 dark:hover:bg-accent-green hover:text-white dark:hover:text-[#0a0a0a] cursor-pointer"
-              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            >
-              <FontAwesomeIcon
-                icon={isFullscreen ? faCompress : faExpand}
-                className="text-neutral-900 dark:text-accent-green group-hover:text-white dark:group-hover:text-[#0a0a0a]"
-              />
-              <span className="text-neutral-900 dark:text-accent-green group-hover:text-white dark:group-hover:text-[#0a0a0a] hidden sm:inline">
-                {isFullscreen ? "EXIT" : "FULLSCREEN"}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* Clock Display */}
-        <div className="clock-display text-center relative z-0 px-4">
-          {/* Terminal header */}
-          <div className="flex items-center justify-center gap-3 mb-6 md:mb-8">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          >
             <FontAwesomeIcon
-              icon={faClock}
-              className="text-2xl md:text-3xl text-neutral-900 dark:text-accent-green terminal-glow animate-pulse"
+              icon={isFullscreen ? faCompress : faExpand}
+              className="w-3.5 h-3.5"
             />
-            <div className="text-sm md:text-base font-mono text-neutral-600 dark:text-[#999]">
-              <span className="text-[#ffb000]">$</span> ./clock --realtime
-            </div>
-          </div>
+            <span className="hidden sm:inline">
+              {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            </span>
+          </Button>
+        </div>
+      </div>
 
-          {/* Main time display */}
-          <div className="relative mb-4 md:mb-6">
-            {/* Glow effect background */}
-            <div className="absolute inset-0 blur-3xl opacity-20 bg-neutral-900 dark:bg-accent-green rounded-full" />
-
-            <h1 className="relative text-6xl sm:text-7xl md:text-9xl lg:text-[12rem] font-mono font-bold tracking-wider text-neutral-900 dark:text-accent-green terminal-glow leading-none">
-              {formattedTime}
-            </h1>
-          </div>
-
-          {/* Milliseconds display */}
-          <div className="text-2xl md:text-4xl font-mono text-[#ffb000] mb-6 md:mb-8 tabular-nums">
-            .{milliseconds}
-          </div>
-
-          {/* Date display */}
-          <div className="vintage-card inline-block px-6 py-3 md:px-8 md:py-4 border-2 border-neutral-900 dark:border-accent-green bg-white dark:bg-[#1a1a1a] bg-opacity-90 dark:bg-opacity-50 backdrop-blur-sm">
-            <p className="text-sm md:text-lg font-mono text-neutral-700 dark:text-[#c0c0c0] tracking-wide">
-              <span className="text-neutral-900 dark:text-accent-green">[</span>
-              {formattedDate}
-              <span className="text-neutral-900 dark:text-accent-green">]</span>
-            </p>
-          </div>
-
-          {/* System info */}
-          <div className="mt-8 md:mt-12 text-xs md:text-sm font-mono text-neutral-500 dark:text-[#666] space-y-1">
-            <p>
-              <span className="text-neutral-900 dark:text-accent-green">►</span>{" "}
-              SYSTEM_TIME: UTC
-              {time
-                ? `${time.getTimezoneOffset() / -60 >= 0 ? "+" : ""}${
-                    time.getTimezoneOffset() / -60
-                  }`
-                : ""}
-            </p>
-            <p>
-              <span className="text-neutral-900 dark:text-accent-green">►</span>{" "}
-              PRECISION: 10ms
-            </p>
-            <p className="opacity-50 mt-4">
-              {showControls
-                ? "Controls visible"
-                : "Move mouse to show controls"}
-            </p>
-          </div>
+      {/* Main Clock Display */}
+      <div className="text-center relative z-0 px-4 max-w-full">
+        <div className="flex items-center justify-center gap-2.5 mb-5 md:mb-7">
+          <FontAwesomeIcon
+            icon={faClock}
+            className="text-xl md:text-2xl text-[var(--dil-color-primary-text)]"
+          />
+          {isRetro ? (
+            <span className="portfolio-mono text-sm md:text-base text-[var(--dil-color-muted-text)]">
+              <span className="text-[var(--dil-color-secondary-text)]">$</span>{" "}
+              ./clock --realtime
+            </span>
+          ) : (
+            <span className="text-xs md:text-sm font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
+              Realtime System Clock
+            </span>
+          )}
         </div>
 
-        {/* Corner decorations */}
-        <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-neutral-900 dark:border-accent-green opacity-50 pointer-events-none" />
-        <div className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-neutral-900 dark:border-accent-green opacity-50 pointer-events-none" />
-        <div className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-neutral-900 dark:border-accent-green opacity-50 pointer-events-none" />
-        <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-neutral-900 dark:border-accent-green opacity-50 pointer-events-none" />
-      </main>
-    </>
+        <h1 className="portfolio-mono text-6xl sm:text-7xl md:text-9xl lg:text-[10rem] font-bold tracking-wider text-[var(--dil-color-primary-text)] terminal-glow leading-none tabular-nums">
+          {formattedTime}
+        </h1>
+
+        <div className="portfolio-mono text-2xl md:text-4xl font-semibold text-[var(--dil-color-secondary-text)] mt-3 mb-6 md:mb-8 tabular-nums">
+          .{milliseconds}
+        </div>
+
+        <Card padding="none" className="portfolio-card inline-block px-6 py-3 md:px-8 md:py-4">
+          <p className="portfolio-heading text-sm md:text-lg font-semibold text-[var(--dil-color-text)] tracking-wide">
+            {isRetro ? `[ ${formattedDate} ]` : formattedDate}
+          </p>
+        </Card>
+
+        <div className="mt-6 md:mt-8 flex flex-wrap items-center justify-center gap-2">
+          <Badge variant="outline" className="normal-case tracking-normal">
+            {`System Time: ${utcLabel}`}
+          </Badge>
+          <Badge variant="outline" className="normal-case tracking-normal">
+            Precision: 10ms
+          </Badge>
+        </div>
+      </div>
+
+      {/* Retro-only corner decorations */}
+      <div
+        className="portfolio-retro-only absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-[var(--dil-color-primary)] opacity-50 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div
+        className="portfolio-retro-only absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-[var(--dil-color-primary)] opacity-50 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div
+        className="portfolio-retro-only absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-[var(--dil-color-primary)] opacity-50 pointer-events-none"
+        aria-hidden="true"
+      />
+      <div
+        className="portfolio-retro-only absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-[var(--dil-color-primary)] opacity-50 pointer-events-none"
+        aria-hidden="true"
+      />
+    </main>
   );
 }
