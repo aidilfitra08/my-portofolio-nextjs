@@ -1,29 +1,18 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Format Converter | Playground",
+  title: "Format Converter",
   description:
-    "Convert between CSV, JSON, YAML, XML, TSV, and Toon with a vintage-futuristic, terminal-inspired interface.",
-  openGraph: {
-    title: "Format Converter | Playground",
-    description:
-      "Convert between CSV, JSON, YAML, XML, TSV, and Toon with a vintage-futuristic, terminal-inspired interface.",
-    // url: "https://your-domain.com/playground/format-converter",
-    siteName: "My Playground",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Format Converter | Playground",
-    description:
-      "Convert between CSV, JSON, YAML, XML, TSV, and Toon with a vintage-futuristic, terminal-inspired interface.",
+    "Convert structured data between CSV, JSON, YAML, XML, TSV, and TOON locally in your browser with token estimates.",
+  alternates: {
+    canonical: "/playground/format-converter",
   },
 };
 
 export default function FormatConverterLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return children;
 }
