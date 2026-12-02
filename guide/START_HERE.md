@@ -25,10 +25,10 @@ Keep the homepage data loader on the server path. Add client boundaries where st
 
 ## Verification
 
-Run `npm run lint`, `npm run typecheck` and `npm run build`. The typecheck script generates Next.js route types and runs the TypeScript 7 compiler. ESLint 10 runs directly with the Next.js flat config. Its TypeScript parser uses the TypeScript 6 compatibility API supplied by the lockfile. See the [migration plan](DIL_UI_MIGRATION.md) for the current lint baseline.
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The typecheck script generates Next.js route types and runs the TypeScript 7 compiler. ESLint 10 runs directly with the Next.js flat config. Its TypeScript parser uses the TypeScript 6 compatibility API supplied by the lockfile.
 
 For interface changes, check desktop and mobile in light and dark. For admin changes, verify validation and save behavior locally with disposable data. Vercel admin writes can commit to the configured GitHub repository. Use a test repository for end-to-end write checks.
 
 ## Working on shared UI
 
-Start with the [dil-ui migration plan](DIL_UI_MIGRATION.md). Use existing app components until the package and coverage gates pass. Keep route-specific layout and workflows here. When a primitive is introduced into dil-ui, verify it in all six built-in theme and mode combinations before replacing the local implementation.
+Shared primitives and theme presets live in [`dil-ui`](https://github.com/aidilfitra08/dil-ui) (`node_modules/dil-ui/llms.txt` lists all exports, props, and `--dil-*` tokens). Keep route-specific layout and workflows in this repository, and implement reusable UI primitives directly in `dil-ui` rather than duplicating tokens or components here. See the [consumer migration history](https://github.com/aidilfitra08/dil-ui/blob/main/docs/consumer-migration-history.md) in `dil-ui` for historical rollout notes.

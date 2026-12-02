@@ -65,7 +65,7 @@ public/
 ├── data/                          # portfolio.json, cv.pdf, assets
 └── favicon*.{ico,svg}, icon-192.png, apple-touch-icon.png
 scripts/                           # Portfolio migration CLI & unit tests, auth hash helpers
-guide/                             # START_HERE.md, ENV_TEMPLATE.md, DIL_UI_MIGRATION.md
+guide/                             # START_HERE.md, ENV_TEMPLATE.md
 supabase/migrations/               # 001_portfolio_documents.sql
 ```
 
@@ -73,8 +73,8 @@ supabase/migrations/               # 001_portfolio_documents.sql
 
 - [Start here (`guide/START_HERE.md`)](guide/START_HERE.md) — local setup, architecture entry points, and verification workflow
 - [Environment variables (`guide/ENV_TEMPLATE.md`)](guide/ENV_TEMPLATE.md) — Admin auth, GitHub, Supabase, custom backend, and Playground config
-- [Migration tracker (`guide/DIL_UI_MIGRATION.md`)](guide/DIL_UI_MIGRATION.md) — `dil-ui` rollout history, Playground inventory, and backlog
 - [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)
+- [`dil-ui` rollout & consumer history](https://github.com/aidilfitra08/dil-ui/blob/main/docs/consumer-migration-history.md) — archived in the `dil-ui` repository after `dil-ui@1.0.0` shipped
 
 ## Author
 
