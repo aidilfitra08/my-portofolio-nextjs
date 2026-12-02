@@ -25,10 +25,10 @@ Keep the homepage data loader on the server path. Add client boundaries where st
 
 ## Verification
 
-Run `npm run lint`, `npm run typecheck` and `npm run build`. The typecheck script generates Next.js route types and runs the TypeScript 7 compiler. ESLint 10 runs directly with the Next.js flat config. Its TypeScript parser uses the TypeScript 6 compatibility API supplied by the lockfile. See the [migration plan](DIL_UI_MIGRATION.md) for the current lint baseline.
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The typecheck script generates Next.js route types and runs the TypeScript 7 compiler. ESLint 10 runs directly with the Next.js flat config. Its TypeScript parser uses the TypeScript 6 compatibility API supplied by the lockfile.
 
 For interface changes, check desktop and mobile in light and dark. For admin changes, verify validation and save behavior locally with disposable data. Vercel admin writes can commit to the configured GitHub repository. Use a test repository for end-to-end write checks.
 
-## Working on shared UI
+## UI & Theming
 
-Start with the [dil-ui migration plan](DIL_UI_MIGRATION.md). Use existing app components until the package and coverage gates pass. Keep route-specific layout and workflows here. When a primitive is introduced into dil-ui, verify it in all six built-in theme and mode combinations before replacing the local implementation.
+UI primitives and theme presets are consumed from the `dil-ui` npm package (`node_modules/dil-ui/llms.txt` lists available components and `--dil-*` tokens). Keep route-specific layouts and custom styling tied to `--dil-*` CSS variables rather than hardcoding theme palettes.

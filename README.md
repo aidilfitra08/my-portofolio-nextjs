@@ -4,7 +4,7 @@ Personal portfolio, admin CMS, and interactive developer playground for **Aidil 
 
 ## Highlights
 
-- **Dynamic `dil-ui` Themes & Typography:** Switch site-wide between `Retro Terminal` (JetBrains Mono), `Neo-Brutalism` (Lexend), and `Glassmorphism` (Source Serif 4 + Geist Sans) in `system`, `light`, or `dark` mode from the Admin dashboard—complete with theme-authentic section framing and a live browser-tab favicon driven directly by `dil-ui` tokens.
+- **Dynamic Themes & Typography:** Switch site-wide between `Editorial`, `Retro Terminal`, `Neo-Brutalism`, and `Glassmorphism` in `system`, `light`, or `dark` mode from the Admin dashboard—complete with theme-authentic section framing and a live browser-tab favicon driven by theme tokens.
 - **Admin Dashboard (`/admin`):** Manage Appearance, Header & Hero Snapshot (including CV PDF upload), Skills, Education, Experience, Projects (with multi-image uploads & visibility toggles), and Playground Bingo.
 - **Injection-Safe Rich-Text Authoring:** Restricted Markdown formatting (**bold**, *italic*, `` `code` ``, allowlisted `http:`/`https:`/`mailto:` links, bullet & numbered lists) rendered via pure React AST (zero `dangerouslySetInnerHTML`) with server-side validation and full SSR crawlability.
 - **Pluggable Portfolio Storage + Migration CLI:** Defaults to local/GitHub JSON (`public/data/portfolio.json`), with first-class support for Supabase (`PORTFOLIO_DATA_SOURCE=supabase`) or a custom REST backend (`PORTFOLIO_DATA_SOURCE=backend`), plus `npm run migrate:data` for push/pull/SQL seed exports.
@@ -65,7 +65,7 @@ public/
 ├── data/                          # portfolio.json, cv.pdf, assets
 └── favicon*.{ico,svg}, icon-192.png, apple-touch-icon.png
 scripts/                           # Portfolio migration CLI & unit tests, auth hash helpers
-guide/                             # START_HERE.md, ENV_TEMPLATE.md, DIL_UI_MIGRATION.md
+guide/                             # START_HERE.md, ENV_TEMPLATE.md
 supabase/migrations/               # 001_portfolio_documents.sql
 ```
 
@@ -73,7 +73,6 @@ supabase/migrations/               # 001_portfolio_documents.sql
 
 - [Start here (`guide/START_HERE.md`)](guide/START_HERE.md) — local setup, architecture entry points, and verification workflow
 - [Environment variables (`guide/ENV_TEMPLATE.md`)](guide/ENV_TEMPLATE.md) — Admin auth, GitHub, Supabase, custom backend, and Playground config
-- [Migration tracker (`guide/DIL_UI_MIGRATION.md`)](guide/DIL_UI_MIGRATION.md) — `dil-ui` rollout history, Playground inventory, and backlog
 - [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md)
 
 ## Author
