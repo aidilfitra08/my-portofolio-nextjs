@@ -29,6 +29,6 @@ Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The ty
 
 For interface changes, check desktop and mobile in light and dark. For admin changes, verify validation and save behavior locally with disposable data. Vercel admin writes can commit to the configured GitHub repository. Use a test repository for end-to-end write checks.
 
-## Working on shared UI
+## UI & Theming
 
-Shared primitives and theme presets live in [`dil-ui`](https://github.com/aidilfitra08/dil-ui) (`node_modules/dil-ui/llms.txt` lists all exports, props, and `--dil-*` tokens). Keep route-specific layout and workflows in this repository, and implement reusable UI primitives directly in `dil-ui` rather than duplicating tokens or components here. See the [consumer migration history](https://github.com/aidilfitra08/dil-ui/blob/main/docs/consumer-migration-history.md) in `dil-ui` for historical rollout notes.
+UI primitives and theme presets are consumed from the `dil-ui` npm package (`node_modules/dil-ui/llms.txt` lists available components and `--dil-*` tokens). Keep route-specific layouts and custom styling tied to `--dil-*` CSS variables rather than hardcoding theme palettes.

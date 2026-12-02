@@ -39,7 +39,7 @@ Example: `feat: add dark mode toggle to navigation`
 1. Update the README.md if needed
 2. Ensure your code follows the project's style guidelines
 3. Run the [verification checks](guide/START_HERE.md#verification) and report any baseline failures
-4. Describe the change and include light and dark screenshots for visual updates. For shared UI primitives or design tokens, contribute upstream to [`dil-ui`](https://github.com/aidilfitra08/dil-ui) (`node_modules/dil-ui/llms.txt`).
+4. Describe the change and include light and dark screenshots for visual updates.
 
 ## 🐛 Bug Reports
 
