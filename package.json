@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --cache --cache-location .next/cache/eslint/",
     "generate-hash": "node scripts/generate-password-hash.js",
     "test-auth": "node scripts/test-auth-setup.js",
     "migrate:data": "node scripts/migrate-portfolio-data.mjs",
