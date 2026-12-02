@@ -1,29 +1,18 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "LLM Token Counter | Playground",
+  title: "LLM Token Counter",
   description:
-    "Estimate LLM tokens and cost with a vintage-futuristic, terminal-inspired interface.",
-  openGraph: {
-    title: "LLM Token Counter | Playground",
-    description:
-      "Estimate LLM tokens and cost with a vintage-futuristic, terminal-inspired interface.",
-    // url: "https://your-domain.com/playground/llm-token-counter",
-    siteName: "My Playground",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "LLM Token Counter | Playground",
-    description:
-      "Estimate LLM tokens and cost with a vintage-futuristic, terminal-inspired interface.",
+    "Estimate prompt and completion token counts alongside per-million API pricing for popular LLM models.",
+  alternates: {
+    canonical: "/playground/llm-token-counter",
   },
 };
 
-export default function TokenCounterLayout({
+export default function LlmTokenCounterLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return children;
 }

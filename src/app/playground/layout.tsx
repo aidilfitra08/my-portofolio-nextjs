@@ -1,29 +1,21 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Playground | Vintage Futuristic Experiments",
-  description:
-    "A collection of experimental playgrounds with a minimalist, typewriter, vintage-yet-futuristic aesthetic.",
-  openGraph: {
-    title: "Playground | Vintage Futuristic Experiments",
-    description:
-      "Explore experimental tools with a retro-terminal, holographic vibe.",
-    url: "https://your-domain.com/playground",
-    siteName: "aidildev Playground",
-    type: "website",
+  title: {
+    default: "Playground",
+    template: "%s | AidilDev",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Playground | Vintage Futuristic Experiments",
-    description:
-      "Explore experimental tools with a retro-terminal, holographic vibe.",
+  description:
+    "Interactive developer tools and web experiments by Aidil Fitra — Format Converter, LLM Token Counter, Secret Generator, IP Checker, HTML Viewer, and more.",
+  alternates: {
+    canonical: "/playground",
   },
 };
 
 export default function PlaygroundLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return children;
 }

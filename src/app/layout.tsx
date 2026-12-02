@@ -13,6 +13,12 @@ import {
   normalizePortfolioAppearance,
   type PortfolioAppearance,
 } from "@/lib/portfolio-theme";
+import type { PortfolioData } from "@/lib/portfolio-types";
+import {
+  buildPortfolioStructuredData,
+  getSiteUrl,
+  serializeJsonLd,
+} from "@/lib/site-config";
 
 config.autoAddCss = false;
 
@@ -39,12 +45,21 @@ const sourceSerif = Source_Serif_4({
   weight: ["400", "600", "700"],
 });
 
-async function loadInitialAppearance(): Promise<PortfolioAppearance> {
+async function loadLayoutData(): Promise<{
+  data: PortfolioData | null;
+  appearance: PortfolioAppearance;
+}> {
   try {
     const data = await readPortfolioDataFromStore();
-    return normalizePortfolioAppearance(data?.appearance);
+    return {
+      data,
+      appearance: normalizePortfolioAppearance(data?.appearance),
+    };
   } catch {
-    return DEFAULT_PORTFOLIO_APPEARANCE;
+    return {
+      data: null,
+      appearance: DEFAULT_PORTFOLIO_APPEARANCE,
+    };
   }
 }
 
@@ -53,8 +68,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const initialAppearance = await loadInitialAppearance();
+  const { data, appearance: initialAppearance } = await loadLayoutData();
   const ssrMode = initialAppearance.mode === "dark" ? "dark" : "light";
+  const structuredData = buildPortfolioStructuredData(data);
 
   return (
     <html
@@ -63,6 +79,10 @@ export default async function RootLayout({
       data-dil-mode={ssrMode}
     >
       <body className="antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+        />
         <PortfolioThemeProvider initialAppearance={initialAppearance}>
           {children}
         </PortfolioThemeProvider>
@@ -71,19 +91,19 @@ export default async function RootLayout({
   );
 }
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "https://www.aidildev.space");
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "AidilDev — Aidil Fitra | Backend Software Engineer",
+  title: {
+    default: "AidilDev — Aidil Fitra | Backend Software Engineer",
+    template: "%s | AidilDev",
+  },
   description:
-    "Aidil Fitra — Backend Software Engineer building Java & Spring Boot microservices, Go REST APIs, and full-stack web applications.",
+    "Aidil Fitra (AidilDev) — Backend Software Engineer in Indonesia building Java & Spring Boot microservices, Go REST APIs, and full-stack web applications.",
+  alternates: {
+    canonical: "/",
+  },
 
   openGraph: {
     title: "AidilDev — Aidil Fitra | Backend Software Engineer",
