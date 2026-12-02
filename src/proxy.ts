@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import {
+  HONEYPOT_HEADERS,
+  HONEYPOT_PATH,
+  buildBotDecoy,
+  classifyClient,
+  isSensitivePath,
+  sanitizeProbePath,
+} from "@/lib/honeypot";
+
 // Add your IP address here - you can find it by visiting https://whatismyipaddress.com/
 const ALLOWED_IPS = [
   "127.0.0.1", // localhost
@@ -9,13 +18,18 @@ const ALLOWED_IPS = [
   // 'YOUR_IP_ADDRESS_HERE'
 ];
 
+function applyHoneypotHeaders(response: NextResponse): NextResponse {
+  for (const [key, value] of Object.entries(HONEYPOT_HEADERS)) {
+    response.headers.set(key, value);
+  }
+  return response;
+}
+
 export function proxy(request: NextRequest) {
-  // // Only apply IP restriction to the clock page
   if (request.nextUrl.pathname.startsWith("/playground/vscode-clone")) {
     const clientIP = getClientIP(request);
 
     if (!ALLOWED_IPS.includes(clientIP)) {
-      // Return 403 Forbidden for unauthorized IPs
       return new NextResponse("Access Denied: Unauthorized IP", {
         status: 403,
         headers: {
@@ -25,33 +39,38 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const pathname = request.nextUrl.pathname.toLowerCase();
+  const pathname = request.nextUrl.pathname;
 
-  // Allow the redirect target itself
-  if (pathname.startsWith("/rickrolled")) {
-    return NextResponse.next();
+  if (pathname.toLowerCase().startsWith(HONEYPOT_PATH)) {
+    return applyHoneypotHeaders(NextResponse.next());
   }
 
-  // Split into path segments and test exact segment matches
-  const segments = pathname.split("/").filter(Boolean);
+  if (isSensitivePath(pathname)) {
+    if (classifyClient(request.headers) === "bot") {
+      const decoy = buildBotDecoy(pathname);
+      return new NextResponse(decoy.body, {
+        status: decoy.status,
+        headers: {
+          "Content-Type": decoy.contentType,
+          ...HONEYPOT_HEADERS,
+        },
+      });
+    }
 
-  const isSensitive = segments.some((seg) => sensitiveNames.includes(seg));
-
-  if (isSensitive) {
-    return NextResponse.redirect(new URL("/rickrolled", request.url));
+    const redirectUrl = new URL(HONEYPOT_PATH, request.url);
+    redirectUrl.searchParams.set("probe", sanitizeProbePath(pathname));
+    return applyHoneypotHeaders(NextResponse.redirect(redirectUrl));
   }
 
   return NextResponse.next();
 }
 
 function getClientIP(request: NextRequest): string {
-  // Try different headers to get the real client IP
   const forwardedFor = request.headers.get("x-forwarded-for");
   const realIP = request.headers.get("x-real-ip");
   const clientIP = request.headers.get("x-client-ip");
 
   if (forwardedFor) {
-    // x-forwarded-for can contain multiple IPs, take the first one
     return forwardedFor.split(",")[0].trim();
   }
 
@@ -63,7 +82,6 @@ function getClientIP(request: NextRequest): string {
     return clientIP;
   }
 
-  // Fallback for unknown IP
   return "unknown";
 }
 
@@ -73,18 +91,3 @@ export const config = {
     "/((?!api|_next/static|_next/image|favicon.ico).*)",
   ],
 };
-
-const sensitiveNames = [
-  ".env",
-  ".env.local",
-  ".env.development",
-  ".env.production",
-  "credentials",
-  "config.json",
-  "secrets",
-  ".git",
-  "package.json",
-  "package-lock.json",
-  ".npmrc",
-  "yarn.lock",
-];
