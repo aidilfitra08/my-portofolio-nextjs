@@ -112,7 +112,8 @@ body {
   position: relative;
 }
 
-[data-dil-theme="glassmorphism"] .portfolio-card {
+[data-dil-theme="glassmorphism"] .portfolio-card,
+[data-dil-theme="editorial"] .portfolio-card {
   border-width: 1px;
 }
 

@@ -94,7 +94,7 @@ export default function EditAppearance({
         <legend className="text-sm font-bold text-[var(--dil-color-text)]">
           Theme Preset &amp; Typography
         </legend>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {PORTFOLIO_THEME_OPTIONS.map((option) => {
             const isSelected = value.theme === option.id;
             const preset = themeRegistry[option.id];

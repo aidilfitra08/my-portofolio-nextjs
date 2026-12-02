@@ -2,6 +2,7 @@ export const PORTFOLIO_THEME_NAMES = [
   "retroterminal",
   "neobrutalism",
   "glassmorphism",
+  "editorial",
 ] as const;
 
 export type PortfolioThemeName = (typeof PORTFOLIO_THEME_NAMES)[number];
@@ -53,6 +54,13 @@ export const PORTFOLIO_THEME_OPTIONS: ReadonlyArray<PortfolioThemeOption> = [
     label: "Glassmorphism",
     tagline:
       "Frosted translucent layers, airy depth, and editorial serif headings.",
+    typography: "Source Serif 4 + Geist Sans",
+  },
+  {
+    id: "editorial",
+    label: "Editorial",
+    tagline:
+      "Neutral Swiss publication aesthetic with warm paper, hairline borders, and calm contrast.",
     typography: "Source Serif 4 + Geist Sans",
   },
 ];

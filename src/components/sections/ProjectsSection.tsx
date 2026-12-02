@@ -3,15 +3,12 @@
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import {
   faArrowUpRightFromSquare,
-  faChevronLeft,
-  faChevronRight,
   faFolder,
   faLaptopCode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge, Button, Card, IconButton } from "dil-ui";
+import { Badge, Button, Card, MediaCarousel } from "dil-ui";
 import Image from "next/image";
-import { useState, type KeyboardEvent } from "react";
 
 import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import SafeRichText from "@/components/shared/SafeRichText";
@@ -41,35 +38,18 @@ function ProjectCard({
       ? [project.image]
       : [];
 
+  const carouselItems = displayImages.map((src, imgIndex) => ({
+    id: `${project.name}-img-${imgIndex}`,
+    src,
+    alt: `${project.name} screenshot ${imgIndex + 1} of ${displayImages.length}`,
+  }));
+
   const techItems = project.tech
     ? project.tech
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean)
     : [];
-
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % displayImages.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) =>
-      prev === 0 ? displayImages.length - 1 : prev - 1
-    );
-  };
-
-  const handleCarouselKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (displayImages.length <= 1) return;
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      prevImage();
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      nextImage();
-    }
-  };
 
   const hasGithub = isExternalUrl(project.github);
   const hasLive = isExternalUrl(project.live);
@@ -175,70 +155,25 @@ function ProjectCard({
           )}
         </h3>
 
-        {/* Project image carousel */}
-        {displayImages.length > 0 && (
-          <div
-            className="mb-4 rounded-[var(--dil-radius-sm)] overflow-hidden border border-[var(--dil-color-border)] relative group/carousel"
-            onKeyDown={handleCarouselKeyDown}
-          >
-            <Image
-              src={displayImages[currentImageIndex]}
-              alt={`${project.name} screenshot ${currentImageIndex + 1} of ${displayImages.length}`}
-              width={1000}
-              height={1000}
-              className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            />
-
-            {displayImages.length > 1 && (
-              <>
-                <IconButton
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={prevImage}
-                  icon={
-                    <FontAwesomeIcon icon={faChevronLeft} className="w-4 h-4" />
-                  }
-                  className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/75 text-white border-white/40 hover:bg-black opacity-100 md:opacity-0 md:group-hover/carousel:opacity-100 md:group-focus-within/carousel:opacity-100 transition-opacity duration-200"
-                  aria-label="Previous image"
-                />
-                <IconButton
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={nextImage}
-                  icon={
-                    <FontAwesomeIcon
-                      icon={faChevronRight}
-                      className="w-4 h-4"
-                    />
-                  }
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/75 text-white border-white/40 hover:bg-black opacity-100 md:opacity-0 md:group-hover/carousel:opacity-100 md:group-focus-within/carousel:opacity-100 transition-opacity duration-200"
-                  aria-label="Next image"
-                />
-
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 bg-black/50 px-2 py-1 rounded-full">
-                  {displayImages.map((_, idx) => (
-                    <button
-                      type="button"
-                      key={idx}
-                      onClick={() => setCurrentImageIndex(idx)}
-                      className={`h-2 rounded-full transition-all duration-200 ${
-                        idx === currentImageIndex
-                          ? "bg-[var(--dil-color-primary)] w-4"
-                          : "bg-white/60 w-2 hover:bg-white"
-                      }`}
-                      aria-label={`Go to image ${idx + 1}`}
-                      aria-current={
-                        idx === currentImageIndex ? "true" : undefined
-                      }
-                    />
-                  ))}
-                </div>
-              </>
+        {/* Project image carousel (dil-ui MediaCarousel primitive) */}
+        {carouselItems.length > 0 && (
+          <MediaCarousel
+            items={carouselItems}
+            label={`${project.name} screenshots`}
+            previousLabel="Previous image"
+            nextLabel="Next image"
+            className="mb-4 rounded-[var(--dil-radius-sm)]"
+            renderSlide={(item) => (
+              <Image
+                src={item.src}
+                alt={item.alt}
+                width={1000}
+                height={1000}
+                className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300 motion-reduce:transition-none"
+                loading="lazy"
+              />
             )}
-          </div>
+          />
         )}
 
         <div className="text-[var(--dil-color-text)] mb-5 leading-relaxed text-sm md:text-base flex-1">

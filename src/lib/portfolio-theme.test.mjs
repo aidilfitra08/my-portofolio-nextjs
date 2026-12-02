@@ -15,6 +15,7 @@ test("theme and mode guards accept only supported dil-ui presets and modes", () 
   assert.equal(isPortfolioThemeName("retroterminal"), true);
   assert.equal(isPortfolioThemeName("neobrutalism"), true);
   assert.equal(isPortfolioThemeName("glassmorphism"), true);
+  assert.equal(isPortfolioThemeName("editorial"), true);
   assert.equal(isPortfolioThemeName("minimal"), false);
   assert.equal(isPortfolioThemeName(""), false);
   assert.equal(isPortfolioThemeName(null), false);
@@ -97,7 +98,7 @@ test("validatePortfolioAppearance allows undefined for backward compatibility an
 test("theme and mode metadata options expose all supported choices", () => {
   assert.deepEqual(
     PORTFOLIO_THEME_OPTIONS.map((option) => option.id),
-    ["retroterminal", "neobrutalism", "glassmorphism"]
+    ["retroterminal", "neobrutalism", "glassmorphism", "editorial"]
   );
   assert.deepEqual(
     PORTFOLIO_MODE_OPTIONS.map((option) => option.id),
