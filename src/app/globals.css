@@ -160,6 +160,70 @@ body {
   }
 }
 
+/* ==========================================================================
+   404 page — theme-authentic numeral + a single, reduced-motion-safe entrance
+   ========================================================================== */
+.portfolio-404-numeral {
+  font-family: var(--dil-font-heading, var(--dil-font-family));
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--dil-color-primary-text);
+  user-select: none;
+}
+
+[data-dil-theme="neobrutalism"] .portfolio-404-numeral {
+  color: var(--dil-color-primary);
+  -webkit-text-stroke: 4px var(--dil-color-border);
+  paint-order: stroke fill;
+  text-shadow: 8px 8px 0 var(--dil-color-border);
+}
+
+[data-dil-theme="glassmorphism"] .portfolio-404-numeral {
+  font-weight: 700;
+  background-image: linear-gradient(
+    135deg,
+    var(--dil-color-primary),
+    var(--dil-color-info)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-dil-theme="neobrutalism"] .portfolio-404-destination:hover {
+  transform: translate(-2px, -2px);
+}
+
+.portfolio-404-enter {
+  animation: portfolio-404-enter 400ms ease-out both;
+}
+
+.portfolio-404-cursor {
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes portfolio-404-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-404-enter,
+  .portfolio-404-cursor {
+    animation: none;
+  }
+  [data-dil-theme="neobrutalism"] .portfolio-404-destination:hover {
+    transform: none;
+  }
+}
+
 /* Typewriter effect */
 @keyframes blink {
   0%,
