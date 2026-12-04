@@ -61,6 +61,16 @@ function withLoadedFonts(themeName: PortfolioThemeName): Theme {
       headingFontFamily: `var(--font-source-serif), Georgia, Cambria, serif`,
       monoFontFamily: `var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace`,
     },
+    minimal: {
+      fontFamily: `var(--font-geist-sans), ${base.light.typography.fontFamily}`,
+      headingFontFamily: `var(--font-geist-sans), ${base.light.typography.headingFontFamily}`,
+      monoFontFamily: `var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace`,
+    },
+    nordic: {
+      fontFamily: `var(--font-geist-sans), ${base.light.typography.fontFamily}`,
+      headingFontFamily: `var(--font-geist-sans), ${base.light.typography.headingFontFamily}`,
+      monoFontFamily: `var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace`,
+    },
   };
 
   const fonts = fontOverrides[themeName];

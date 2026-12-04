@@ -3,6 +3,8 @@ export const PORTFOLIO_THEME_NAMES = [
   "neobrutalism",
   "glassmorphism",
   "editorial",
+  "minimal",
+  "nordic",
 ] as const;
 
 export type PortfolioThemeName = (typeof PORTFOLIO_THEME_NAMES)[number];
@@ -62,6 +64,20 @@ export const PORTFOLIO_THEME_OPTIONS: ReadonlyArray<PortfolioThemeOption> = [
     tagline:
       "Neutral Swiss publication aesthetic with warm paper, hairline borders, and calm contrast.",
     typography: "Source Serif 4 + Geist Sans",
+  },
+  {
+    id: "minimal",
+    label: "Minimal",
+    tagline:
+      "Monochrome zinc & slate surfaces with sharp ink contrast and clean hairline borders.",
+    typography: "Geist Sans + JetBrains Mono",
+  },
+  {
+    id: "nordic",
+    label: "Nordic",
+    tagline:
+      "Calm Scandinavian stone-mist surfaces, deep spruce primary, and warm clay secondary.",
+    typography: "Geist Sans + JetBrains Mono",
   },
 ];
 

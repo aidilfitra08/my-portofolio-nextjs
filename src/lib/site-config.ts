@@ -1,4 +1,8 @@
+import { stripRichTextSyntax } from "dil-ui/rich-text";
+
 import type { PortfolioData } from "./portfolio-types";
+
+export { stripRichTextSyntax };
 
 export const CANONICAL_SITE_URL = "https://www.aidildev.space";
 
@@ -11,18 +15,6 @@ export function getSiteUrl(): string {
       ? `https://${process.env.VERCEL_URL}`
       : CANONICAL_SITE_URL);
   return configured.replace(/\/+$/, "");
-}
-
-export function stripRichTextSyntax(input: string): string {
-  return input
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1")
-    .replace(/`([^`]+)`/g, "$1")
-    .replace(/^\s*[-*]\s+/gm, "")
-    .replace(/^\s*\d+\.\s+/gm, "")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export function buildPortfolioStructuredData(data: PortfolioData | null) {
