@@ -9,7 +9,7 @@ import {
   faTools,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge, Card } from "dil-ui";
+import { Badge, Card, Marquee } from "dil-ui";
 
 import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import type { Skill } from "@/lib/portfolio-types";
@@ -53,6 +53,10 @@ export default function SkillCards({ skills }: SkillCardsProps) {
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
 
+  const marqueeItems = Array.from(
+    new Set(skills.flatMap((group) => group.items).filter(Boolean))
+  );
+
   return (
     <section
       className="py-4 px-4 sm:px-6 lg:px-8 scroll-mt-20"
@@ -83,6 +87,23 @@ export default function SkillCards({ skills }: SkillCardsProps) {
             </div>
           )}
         </div>
+
+        {/* Subtle capability strip powered by dil-ui Marquee */}
+        {marqueeItems.length > 0 ? (
+          <div className="mb-6 rounded-[var(--dil-radius-md)] border border-[var(--dil-color-border)] bg-[var(--dil-color-surface-subtle)] py-3 overflow-hidden">
+            <Marquee duration={28} pauseOnHover>
+              {marqueeItems.map((item) => (
+                <Badge
+                  key={item}
+                  variant="outline"
+                  className="whitespace-nowrap shrink-0 normal-case tracking-normal"
+                >
+                  {item}
+                </Badge>
+              ))}
+            </Marquee>
+          </div>
+        ) : null}
 
         {/* Skills grid */}
         <div

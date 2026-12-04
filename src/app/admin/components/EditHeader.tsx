@@ -150,6 +150,23 @@ export default function EditHeader({ data, onChange }: EditHeaderProps) {
             </p>
           </div>
 
+          <div className="space-y-2">
+            <Label
+              htmlFor="header-avatar-url"
+              className="text-sm font-bold text-[var(--dil-color-info-text)]"
+            >
+              Avatar URL (optional)
+            </Label>
+            <Input
+              id="header-avatar-url"
+              type="text"
+              value={data.avatarUrl ?? ""}
+              onChange={(e) => handleChange("avatarUrl", e.target.value)}
+              placeholder="/avatar.png or https://... (leave blank for monogram fallback)"
+              className="bg-[var(--dil-color-surface-subtle)] border-2 border-[var(--dil-color-border)] text-sm"
+            />
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label

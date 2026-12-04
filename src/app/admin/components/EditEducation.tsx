@@ -3,7 +3,11 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import { Button, Input, Label } from "dil-ui";
+import { Button, Input, Label, MonthPicker } from "dil-ui";
+import {
+  formatMonthIsoToLabel,
+  parseLabelToMonthIso,
+} from "@/lib/portfolio-extras";
 import AccordionItem from "./AccordionItem";
 
 import type { Education } from "@/lib/portfolio-types";
@@ -137,16 +141,28 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                   >
                     Start Date
                   </Label>
-                  <Input
-                    id={`edu-start-${index}`}
-                    type="text"
-                    value={edu.startDate}
-                    onChange={(e) =>
-                      handleFieldChange(index, "startDate", e.target.value)
-                    }
-                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
-                    placeholder="August 2019"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id={`edu-start-${index}`}
+                      type="text"
+                      value={edu.startDate}
+                      onChange={(e) =>
+                        handleFieldChange(index, "startDate", e.target.value)
+                      }
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
+                      placeholder="August 2019"
+                    />
+                    <div className="w-36 shrink-0">
+                      <MonthPicker
+                        aria-label={`Pick start month for education ${index + 1}`}
+                        value={parseLabelToMonthIso(edu.startDate)}
+                        onChange={(e) => {
+                          const label = formatMonthIsoToLabel(e.target.value);
+                          if (label) handleFieldChange(index, "startDate", label);
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-1">
@@ -156,16 +172,28 @@ export default function EditEducation({ data, onChange }: EditEducationProps) {
                   >
                     End Date
                   </Label>
-                  <Input
-                    id={`edu-end-${index}`}
-                    type="text"
-                    value={edu.endDate}
-                    onChange={(e) =>
-                      handleFieldChange(index, "endDate", e.target.value)
-                    }
-                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
-                    placeholder="August 2024"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id={`edu-end-${index}`}
+                      type="text"
+                      value={edu.endDate}
+                      onChange={(e) =>
+                        handleFieldChange(index, "endDate", e.target.value)
+                      }
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
+                      placeholder="August 2024"
+                    />
+                    <div className="w-36 shrink-0">
+                      <MonthPicker
+                        aria-label={`Pick end month for education ${index + 1}`}
+                        value={parseLabelToMonthIso(edu.endDate)}
+                        onChange={(e) => {
+                          const label = formatMonthIsoToLabel(e.target.value);
+                          if (label) handleFieldChange(index, "endDate", label);
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -21,7 +21,7 @@ import {
   faTerminal,
   faX,
 } from "@fortawesome/free-solid-svg-icons";
-import { Alert, Badge, Button, Card, Spinner } from "dil-ui";
+import { Alert, Badge, Button, Card, Spinner, ToastProvider, useToast } from "dil-ui";
 import EditAppearance from "../components/EditAppearance";
 import EditHeader from "../components/EditHeader";
 import EditSkills from "../components/EditSkills";
@@ -29,10 +29,12 @@ import EditEducation from "../components/EditEducation";
 import EditExperience from "../components/EditExperience";
 import EditBingo from "../components/EditBingo";
 import EditProjects from "../components/EditProjects";
+import EditProfileExtras from "../components/EditProfileExtras";
 
 type TabType =
   | "appearance"
   | "header"
+  | "extras"
   | "skills"
   | "education"
   | "experience"
@@ -44,6 +46,7 @@ const emptyBingo: BingoData = { texts: [] };
 const ADMIN_TABS: ReadonlyArray<{ id: TabType; label: string }> = [
   { id: "appearance", label: "Appearance" },
   { id: "header", label: "Header / About" },
+  { id: "extras", label: "Metrics · FAQ · Certs" },
   { id: "skills", label: "Skills" },
   { id: "education", label: "Education" },
   { id: "experience", label: "Experience" },
@@ -51,8 +54,9 @@ const ADMIN_TABS: ReadonlyArray<{ id: TabType; label: string }> = [
   { id: "bingo", label: "Bingo" },
 ];
 
-export default function AdminDashboard() {
+function AdminDashboardInner() {
   const router = useRouter();
+  const { toast } = useToast();
   const {
     appearance,
     savedAppearance,
@@ -149,19 +153,34 @@ export default function AdminDashboard() {
         }
         setSaveStatus("success");
         setSaveMessage("Portfolio data saved successfully!");
+        toast({
+          variant: "success",
+          title: "Portfolio saved",
+          description: "Changes have been persisted and revalidated.",
+        });
         setTimeout(() => setSaveStatus("idle"), 3000);
       } else {
         const errorBody = await response.json().catch(() => ({}));
-        setSaveStatus("error");
-        setSaveMessage(
+        const message =
           typeof errorBody.error === "string"
             ? errorBody.error
-            : "Failed to save portfolio data"
-        );
+            : "Failed to save portfolio data";
+        setSaveStatus("error");
+        setSaveMessage(message);
+        toast({
+          variant: "error",
+          title: "Save failed",
+          description: message,
+        });
       }
     } catch (error) {
       setSaveStatus("error");
       setSaveMessage("Error saving data");
+      toast({
+        variant: "error",
+        title: "Save error",
+        description: "Network or server error while saving portfolio data.",
+      });
       console.error(error);
     } finally {
       setIsSaving(false);
@@ -348,6 +367,20 @@ export default function AdminDashboard() {
                     onChange={(updated) => handleDataChange("header", updated)}
                   />
                 )}
+                {activeTab === "extras" && (
+                  <EditProfileExtras
+                    metrics={data.metrics ?? []}
+                    faqs={data.faqs ?? []}
+                    certifications={data.certifications ?? []}
+                    onMetricsChange={(updated) =>
+                      handleDataChange("metrics", updated)
+                    }
+                    onFaqsChange={(updated) => handleDataChange("faqs", updated)}
+                    onCertificationsChange={(updated) =>
+                      handleDataChange("certifications", updated)
+                    }
+                  />
+                )}
                 {activeTab === "skills" && (
                   <EditSkills
                     data={data.skills}
@@ -390,5 +423,13 @@ export default function AdminDashboard() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function AdminDashboard() {
+  return (
+    <ToastProvider position="bottom-right">
+      <AdminDashboardInner />
+    </ToastProvider>
   );
 }

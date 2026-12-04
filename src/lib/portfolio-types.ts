@@ -17,6 +17,27 @@ export interface HeaderData {
   strengths?: string;
   highlights?: string[];
   cvUrl?: string;
+  avatarUrl?: string;
+}
+
+export interface PortfolioMetric {
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  note?: string;
+}
+
+export interface PortfolioFaq {
+  question: string;
+  answer: string;
+}
+
+export interface PortfolioCertification {
+  name: string;
+  issuer: string;
+  date: string;
+  credentialUrl?: string;
 }
 
 export interface Skill {
@@ -70,5 +91,8 @@ export interface PortfolioData {
   education: Education | Education[];
   experience: Experience[];
   projects: Project[];
+  metrics?: PortfolioMetric[];
+  faqs?: PortfolioFaq[];
+  certifications?: PortfolioCertification[];
   bingo?: BingoData;
 }

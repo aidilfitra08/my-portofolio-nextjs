@@ -219,4 +219,33 @@ test("validatePortfolioRichTextFields validates header bio, experience items, an
   const invalidProjectUrlResult =
     validatePortfolioRichTextFields(invalidProjectUrl);
   assert.equal(invalidProjectUrlResult.ok, false);
+
+  const validWithExtras = validatePortfolioRichTextFields({
+    ...validPayload,
+    header: { ...validPayload.header, avatarUrl: "/avatar.png" },
+    metrics: [{ label: "Shipped Projects", value: 7, suffix: "+" }],
+    faqs: [{ question: "Stack?", answer: "Built with **Java** & `Go`." }],
+    certifications: [
+      {
+        name: "Cloud Cert",
+        issuer: "AWS",
+        date: "2026",
+        credentialUrl: "https://example.com/cert",
+      },
+    ],
+  });
+  assert.equal(validWithExtras.ok, true);
+
+  const invalidCertUrl = validatePortfolioRichTextFields({
+    ...validPayload,
+    certifications: [
+      {
+        name: "Bad Cert",
+        issuer: "Bad",
+        date: "2026",
+        credentialUrl: "javascript:alert(1)",
+      },
+    ],
+  });
+  assert.equal(invalidCertUrl.ok, false);
 });

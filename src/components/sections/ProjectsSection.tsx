@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import {
   faArrowUpRightFromSquare,
@@ -7,11 +8,15 @@ import {
   faLaptopCode,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Badge, Button, Card, MediaCarousel } from "dil-ui";
+import { Alert, Badge, Button, Card, MediaCarousel, MultiSelect } from "dil-ui";
 import Image from "next/image";
 
 import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import SafeRichText from "@/components/shared/SafeRichText";
+import {
+  extractUniqueTechTags,
+  filterProjectsByTech,
+} from "@/lib/portfolio-extras";
 import type { Project } from "@/lib/portfolio-types";
 
 interface ProjectsProps {
@@ -212,8 +217,21 @@ export default function Projects({ projects }: ProjectsProps) {
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
 
-  const visibleProjects = projects.filter(
-    (project) => project.visible !== false
+  const [selectedTech, setSelectedTech] = useState<string[]>([]);
+
+  const techOptions = useMemo(
+    () => extractUniqueTechTags(projects),
+    [projects]
+  );
+
+  const visibleProjects = useMemo(
+    () => filterProjectsByTech(projects, selectedTech),
+    [projects, selectedTech]
+  );
+
+  const totalVisible = useMemo(
+    () => projects.filter((project) => project.visible !== false).length,
+    [projects]
   );
 
   return (
@@ -222,39 +240,94 @@ export default function Projects({ projects }: ProjectsProps) {
       id="projects"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          {isRetro ? (
-            <div className="flex items-center gap-3">
-              <FontAwesomeIcon
-                icon={faLaptopCode}
-                className="text-2xl md:text-3xl text-[var(--dil-color-danger-text)]"
+        <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            {isRetro ? (
+              <div className="flex items-center gap-3">
+                <FontAwesomeIcon
+                  icon={faLaptopCode}
+                  className="text-2xl md:text-3xl text-[var(--dil-color-danger-text)]"
+                />
+                <h2 className="portfolio-heading text-2xl md:text-3xl font-bold text-[var(--dil-color-danger-text)]">
+                  Recent Projects
+                </h2>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
+                  {isBrutalist ? "04 / SELECTED WORK" : "Selected Work"}
+                </p>
+                <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
+                  Recent Projects
+                </h2>
+              </div>
+            )}
+          </div>
+
+          {techOptions.length > 0 ? (
+            <div className="w-full lg:max-w-md space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[var(--dil-color-muted-text)]">
+                  Filter by technology
+                </span>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="normal-case tracking-normal">
+                    {visibleProjects.length} / {totalVisible} shown
+                  </Badge>
+                  {selectedTech.length > 0 ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => setSelectedTech([])}
+                    >
+                      Clear
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              <MultiSelect
+                options={techOptions}
+                value={selectedTech}
+                searchable
+                placeholder="Filter stack (Go, React, PostgreSQL...)"
+                onChange={(event) => {
+                  const raw = event.target.value;
+                  setSelectedTech(
+                    raw ? raw.split(",").map((s) => s.trim()).filter(Boolean) : []
+                  );
+                }}
               />
-              <h2 className="portfolio-heading text-2xl md:text-3xl font-bold text-[var(--dil-color-danger-text)]">
-                Recent Projects
-              </h2>
             </div>
-          ) : (
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                {isBrutalist ? "04 / SELECTED WORK" : "Selected Work"}
-              </p>
-              <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
-                Recent Projects
-              </h2>
-            </div>
-          )}
+          ) : null}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {visibleProjects.map((project, index) => (
-            <ProjectCard
-              key={`${project.name}-${index}`}
-              project={project}
-              index={index}
-              isRetro={isRetro}
-            />
-          ))}
-        </div>
+        {visibleProjects.length === 0 ? (
+          <Alert variant="info" title="No matching projects">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>No projects match the selected technology filter.</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => setSelectedTech([])}
+              >
+                Reset filter
+              </Button>
+            </div>
+          </Alert>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {visibleProjects.map((project, index) => (
+              <ProjectCard
+                key={`${project.name}-${index}`}
+                project={project}
+                index={index}
+                isRetro={isRetro}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
