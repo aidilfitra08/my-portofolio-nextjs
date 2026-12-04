@@ -5,10 +5,14 @@ import { faHandshake, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Card } from "dil-ui";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 
 export default function ContactMe() {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const theme = appearance.theme;
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
@@ -38,10 +42,10 @@ export default function ContactMe() {
             ) : (
               <>
                 <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                  {isBrutalist ? "GET IN TOUCH" : "Contact"}
+                  {isBrutalist ? "GET IN TOUCH" : t.contactEyebrow}
                 </p>
                 <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
-                  Let&apos;s build something dependable together.
+                  {t.contactHeading}
                 </h2>
               </>
             )}
@@ -57,9 +61,7 @@ export default function ContactMe() {
                 &gt;&gt;
               </span>
             ) : null}
-            I&apos;m open to backend engineering roles, architecture reviews,
-            and thoughtful collaborations. Reach out by email or connect on
-            GitHub and LinkedIn.
+            {t.contactSubtitle}
           </p>
 
           {/* Contact Buttons: 1 primary CTA + 2 secondary links */}
@@ -72,7 +74,7 @@ export default function ContactMe() {
               className="w-full sm:w-auto font-semibold"
             >
               <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
-              <span>Email Me</span>
+              <span>{t.contactEmailMe}</span>
             </Button>
 
             <Button

@@ -7,11 +7,20 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { ThemeProvider, themeRegistry, useTheme, type Theme } from "dil-ui";
 
 import { buildThemeFaviconDataUri } from "@/lib/dynamic-favicon";
+import {
+  DEFAULT_PORTFOLIO_LOCALE,
+  PORTFOLIO_LOCALE_STORAGE_KEY,
+  getPortfolioMessages,
+  parseStoredPortfolioLocale,
+  type PortfolioLocale,
+  type PortfolioMessages,
+} from "@/lib/i18n";
 import {
   DEFAULT_PORTFOLIO_APPEARANCE,
   normalizePortfolioAppearance,
@@ -28,8 +37,20 @@ interface PortfolioAppearanceContextValue {
   resetAppearance: () => void;
 }
 
+interface PortfolioLocaleContextValue {
+  locale: PortfolioLocale;
+  setLocale: (next: PortfolioLocale) => void;
+  t: PortfolioMessages;
+}
+
 const PortfolioAppearanceContext =
   createContext<PortfolioAppearanceContextValue | null>(null);
+
+const PortfolioLocaleContext = createContext<PortfolioLocaleContextValue>({
+  locale: DEFAULT_PORTFOLIO_LOCALE,
+  setLocale: () => {},
+  t: getPortfolioMessages(DEFAULT_PORTFOLIO_LOCALE),
+});
 
 /**
  * Enhances the built-in dil-ui preset with the app's self-hosted next/font
@@ -114,8 +135,6 @@ function PortfolioThemeBridge({
     document.body.style.color = tokens.colors.text;
     document.body.style.fontFamily = tokens.typography.fontFamily;
 
-    // Sync live browser tab favicon dynamically to active dil-ui theme tokens
-    // (works for Admin defaults, OS light/dark changes, and future user theme pickers).
     const dataUri = buildThemeFaviconDataUri(tokens, resolvedMode);
     let dynamicLink = document.head.querySelector<HTMLLinkElement>(
       'link[data-dil-dynamic-favicon="true"]'
@@ -128,7 +147,6 @@ function PortfolioThemeBridge({
       dynamicLink.setAttribute("data-dil-dynamic-favicon", "true");
     }
     dynamicLink.href = dataUri;
-    // Place first in <head> so Chromium/Edge/Firefox prioritize the live theme icon.
     if (document.head.firstChild !== dynamicLink) {
       document.head.prepend(dynamicLink);
     }
@@ -165,6 +183,35 @@ interface PortfolioThemeProviderProps {
   children: ReactNode;
 }
 
+const localeListeners = new Set<() => void>();
+
+function subscribeLocale(listener: () => void) {
+  localeListeners.add(listener);
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", listener);
+  }
+  return () => {
+    localeListeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", listener);
+    }
+  };
+}
+
+function getClientLocaleSnapshot(): PortfolioLocale {
+  try {
+    return parseStoredPortfolioLocale(
+      window.localStorage.getItem(PORTFOLIO_LOCALE_STORAGE_KEY)
+    );
+  } catch {
+    return DEFAULT_PORTFOLIO_LOCALE;
+  }
+}
+
+function getServerLocaleSnapshot(): PortfolioLocale {
+  return DEFAULT_PORTFOLIO_LOCALE;
+}
+
 export function PortfolioThemeProvider({
   initialAppearance,
   children,
@@ -178,6 +225,26 @@ export function PortfolioThemeProvider({
     useState<PortfolioAppearance>(normalizedInitial);
   const [appearance, setAppearanceState] =
     useState<PortfolioAppearance>(normalizedInitial);
+  const locale = useSyncExternalStore(
+    subscribeLocale,
+    getClientLocaleSnapshot,
+    getServerLocaleSnapshot
+  );
+
+  const setLocale = useCallback((next: PortfolioLocale) => {
+    try {
+      window.localStorage.setItem(PORTFOLIO_LOCALE_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors.
+    }
+    for (const listener of localeListeners) {
+      listener();
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const resolvedTheme = useMemo(
     () => withLoadedFonts(appearance.theme),
@@ -198,18 +265,29 @@ export function PortfolioThemeProvider({
     setAppearanceState(savedAppearance);
   }, [savedAppearance]);
 
+  const localeContextValue = useMemo<PortfolioLocaleContextValue>(
+    () => ({
+      locale,
+      setLocale,
+      t: getPortfolioMessages(locale),
+    }),
+    [locale, setLocale]
+  );
+
   return (
-    <ThemeProvider theme={resolvedTheme} mode={appearance.mode}>
-      <PortfolioThemeBridge
-        appearance={appearance}
-        savedAppearance={savedAppearance}
-        setAppearance={setAppearance}
-        commitAppearance={commitAppearance}
-        resetAppearance={resetAppearance}
-      >
-        {children}
-      </PortfolioThemeBridge>
-    </ThemeProvider>
+    <PortfolioLocaleContext.Provider value={localeContextValue}>
+      <ThemeProvider theme={resolvedTheme} mode={appearance.mode}>
+        <PortfolioThemeBridge
+          appearance={appearance}
+          savedAppearance={savedAppearance}
+          setAppearance={setAppearance}
+          commitAppearance={commitAppearance}
+          resetAppearance={resetAppearance}
+        >
+          {children}
+        </PortfolioThemeBridge>
+      </ThemeProvider>
+    </PortfolioLocaleContext.Provider>
   );
 }
 
@@ -226,4 +304,8 @@ export function usePortfolioAppearance(): PortfolioAppearanceContextValue {
     };
   }
   return context;
+}
+
+export function usePortfolioLocale(): PortfolioLocaleContextValue {
+  return useContext(PortfolioLocaleContext);
 }

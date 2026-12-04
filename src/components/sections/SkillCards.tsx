@@ -11,7 +11,10 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Card, Marquee } from "dil-ui";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 import type { Skill } from "@/lib/portfolio-types";
 
 const iconMap: Record<string, IconDefinition | undefined> = {
@@ -49,6 +52,7 @@ interface SkillCardsProps {
 
 export default function SkillCards({ skills }: SkillCardsProps) {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const theme = appearance.theme;
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
@@ -79,10 +83,10 @@ export default function SkillCards({ skills }: SkillCardsProps) {
           ) : (
             <div className="space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                {isBrutalist ? "01 / TECHNICAL STACK" : "Capabilities"}
+                {isBrutalist ? "01 / TECHNICAL STACK" : t.skillsEyebrow}
               </p>
               <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
-                Skills &amp; Stack
+                {t.skillsHeading}
               </h2>
             </div>
           )}

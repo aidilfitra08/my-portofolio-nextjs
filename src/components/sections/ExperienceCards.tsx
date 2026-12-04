@@ -8,7 +8,10 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Badge, Card, Timeline, TimelineItem } from "dil-ui";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 import SafeRichText from "@/components/shared/SafeRichText";
 import type { Experience } from "@/lib/portfolio-types";
 
@@ -18,6 +21,7 @@ interface ExperienceCardsProps {
 
 export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const theme = appearance.theme;
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
@@ -43,10 +47,10 @@ export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
           ) : (
             <div className="space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                {isBrutalist ? "02 / CAREER TIMELINE" : "Career History"}
+                {isBrutalist ? "02 / CAREER TIMELINE" : t.experienceEyebrow}
               </p>
               <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
-                Experience
+                {t.experienceHeading}
               </h2>
             </div>
           )}
@@ -102,7 +106,7 @@ export default function ExperienceCards({ experiences }: ExperienceCardsProps) {
                     <div className="flex flex-wrap items-center gap-2 shrink-0 self-start">
                       {isCurrent ? (
                         <Badge variant="success" className="whitespace-nowrap shrink-0">
-                          Current
+                          {t.experienceCurrent}
                         </Badge>
                       ) : null}
                       <Badge

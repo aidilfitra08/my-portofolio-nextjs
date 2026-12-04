@@ -7,7 +7,11 @@ import { Button } from "dil-ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
+import LocaleSwitcher from "@/components/shared/LocaleSwitcher";
 import RetroSurfaceDecor from "@/components/shared/RetroSurfaceDecor";
 
 interface PlaygroundShellProps {
@@ -35,12 +39,14 @@ export default function PlaygroundShell({
   retroCommand,
   icon,
   backHref = "/playground",
-  backLabel = "Back to Playground",
+  backLabel,
   maxWidth = "4xl",
   children,
 }: PlaygroundShellProps) {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const isRetro = appearance.theme === "retroterminal";
+  const resolvedBackLabel = backLabel ?? t.playgroundBack;
 
   return (
     <main className="portfolio-page-shell min-h-screen py-10 md:py-14 px-4 sm:px-6 relative">
@@ -52,10 +58,11 @@ export default function PlaygroundShell({
             <FontAwesomeIcon icon={faArrowLeft} className="w-3.5 h-3.5" />
             <span>
               {isRetro
-                ? `[${backLabel.toUpperCase().replace(/\s+/g, "_")}]`
-                : backLabel}
+                ? `[${resolvedBackLabel.toUpperCase().replace(/\s+/g, "_")}]`
+                : resolvedBackLabel}
             </span>
           </Button>
+          <LocaleSwitcher />
         </div>
 
         <header className="mb-8 pb-5 border-b-2 border-[var(--dil-color-border)]">

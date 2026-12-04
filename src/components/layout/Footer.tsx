@@ -1,4 +1,10 @@
+"use client";
+
+import { usePortfolioLocale } from "@/components/providers/PortfolioThemeProvider";
+
 export default function Footer() {
+  const { t } = usePortfolioLocale();
+
   return (
     <footer
       id="footer"
@@ -10,7 +16,7 @@ export default function Footer() {
           href="#about-me"
           className="font-semibold text-[var(--dil-color-text)] hover:text-[var(--dil-color-primary-text)] underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dil-color-primary-text)] rounded-xs"
         >
-          Back to top
+          {t.footerBackToTop}
         </a>
       </div>
     </footer>

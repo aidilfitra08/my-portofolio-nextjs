@@ -11,7 +11,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Alert, Badge, Button, Card, MediaCarousel, MultiSelect } from "dil-ui";
 import Image from "next/image";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 import SafeRichText from "@/components/shared/SafeRichText";
 import {
   extractUniqueTechTags,
@@ -213,6 +216,7 @@ function ProjectCard({
 
 export default function Projects({ projects }: ProjectsProps) {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const theme = appearance.theme;
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
@@ -255,10 +259,10 @@ export default function Projects({ projects }: ProjectsProps) {
             ) : (
               <div className="space-y-1.5">
                 <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                  {isBrutalist ? "04 / SELECTED WORK" : "Selected Work"}
+                  {isBrutalist ? "04 / SELECTED WORK" : t.projectsEyebrow}
                 </p>
                 <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
-                  Recent Projects
+                  {t.projectsHeading}
                 </h2>
               </div>
             )}
@@ -268,11 +272,11 @@ export default function Projects({ projects }: ProjectsProps) {
             <div className="w-full lg:max-w-md space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-[var(--dil-color-muted-text)]">
-                  Filter by technology
+                  {t.projectsFilterLabel}
                 </span>
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="normal-case tracking-normal">
-                    {visibleProjects.length} / {totalVisible} shown
+                    {visibleProjects.length} / {totalVisible} {t.projectsShownLabel}
                   </Badge>
                   {selectedTech.length > 0 ? (
                     <Button
@@ -281,7 +285,7 @@ export default function Projects({ projects }: ProjectsProps) {
                       size="xs"
                       onClick={() => setSelectedTech([])}
                     >
-                      Clear
+                      {t.projectsClearFilter}
                     </Button>
                   ) : null}
                 </div>
@@ -290,7 +294,7 @@ export default function Projects({ projects }: ProjectsProps) {
                 options={techOptions}
                 value={selectedTech}
                 searchable
-                placeholder="Filter stack (Go, React, PostgreSQL...)"
+                placeholder={t.projectsFilterPlaceholder}
                 onChange={(event) => {
                   const raw = event.target.value;
                   setSelectedTech(
@@ -303,16 +307,16 @@ export default function Projects({ projects }: ProjectsProps) {
         </div>
 
         {visibleProjects.length === 0 ? (
-          <Alert variant="info" title="No matching projects">
+          <Alert variant="info" title={t.projectsNoMatchTitle}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span>No projects match the selected technology filter.</span>
+              <span>{t.projectsNoMatchBody}</span>
               <Button
                 type="button"
                 variant="outline"
                 size="xs"
                 onClick={() => setSelectedTech([])}
               >
-                Reset filter
+                {t.projectsResetFilter}
               </Button>
             </div>
           </Alert>

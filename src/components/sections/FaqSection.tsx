@@ -10,7 +10,10 @@ import {
   Card,
 } from "dil-ui";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 import SafeRichText from "@/components/shared/SafeRichText";
 import type { PortfolioFaq } from "@/lib/portfolio-types";
 
@@ -20,6 +23,7 @@ interface FaqSectionProps {
 
 export default function FaqSection({ faqs = [] }: FaqSectionProps) {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const isRetro = appearance.theme === "retroterminal";
   const isBrutalist = appearance.theme === "neobrutalism";
 
@@ -44,10 +48,10 @@ export default function FaqSection({ faqs = [] }: FaqSectionProps) {
           ) : (
             <div className="space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                {isBrutalist ? "ENGINEERING PRINCIPLES" : "How I Work"}
+                {isBrutalist ? "ENGINEERING PRINCIPLES" : t.faqEyebrow}
               </p>
               <h2 className="portfolio-heading text-3xl md:text-4xl font-bold text-[var(--dil-color-text)]">
-                Engineering Notes &amp; FAQ
+                {t.faqHeading}
               </h2>
             </div>
           )}

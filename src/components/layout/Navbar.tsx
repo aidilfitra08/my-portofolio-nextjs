@@ -6,7 +6,11 @@ import { NeoNavbar, type NeoNavbarItem } from "dil-ui";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
+import LocaleSwitcher from "@/components/shared/LocaleSwitcher";
 
 const SECTION_OFFSET = 100;
 
@@ -19,6 +23,7 @@ const SECTION_ITEMS = [
 
 export default function Navbar() {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const theme = appearance.theme;
   const isRetro = theme === "retroterminal";
   const isGlass = theme === "glassmorphism";
@@ -57,29 +62,29 @@ export default function Navbar() {
   const navItems: NeoNavbarItem[] = [
     {
       href: "#about-me",
-      label: "About",
+      label: t.navAbout,
       active: activeSection === "about-me",
       onClick: () => setActiveSection("about-me"),
     },
     {
       href: "#skill",
-      label: "Skills",
+      label: t.navSkills,
       active: activeSection === "skill",
       onClick: () => setActiveSection("skill"),
     },
     {
       href: "#projects",
-      label: "Projects",
+      label: t.navProjects,
       active: activeSection === "projects",
       onClick: () => setActiveSection("projects"),
     },
     {
       href: "/playground",
-      label: "Playground",
+      label: t.navPlayground,
     },
     {
       href: "#contact-me",
-      label: "Contact",
+      label: t.navContact,
       active: activeSection === "contact-me",
       onClick: () => setActiveSection("contact-me"),
     },
@@ -130,7 +135,9 @@ export default function Navbar() {
       <NeoNavbar
         brand={brand}
         items={navItems}
-        menuLabel="Open menu"
+        actions={<LocaleSwitcher />}
+        mobileActions={<LocaleSwitcher />}
+        menuLabel={t.navOpenMenu}
         menuOpen={menuOpen}
         onMenuOpenChange={setMenuOpen}
         className={`min-h-16 md:min-h-20 px-4 sm:px-6 lg:px-10 backdrop-blur-md transition-shadow duration-200 ${

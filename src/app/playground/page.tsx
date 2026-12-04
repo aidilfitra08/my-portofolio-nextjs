@@ -21,7 +21,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Alert, Badge, Card } from "dil-ui";
 
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 import { HoloHelp } from "@/components/shared/HoloHelp";
 import {
   PLAYGROUND_MENU_ITEMS,
@@ -47,18 +50,19 @@ const PLAYGROUND_ICONS: Record<PlaygroundIconKey, IconDefinition> = {
 
 export default function PlaygroundIndex() {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const isRetro = appearance.theme === "retroterminal";
 
   return (
     <>
       <PlaygroundShell
-        title="Playground"
+        title={t.playgroundTitle}
         retroTitle="[PLAYGROUND_INDEX]"
-        subtitle="Small tools, interactive experiments, and UI prototypes built alongside the portfolio."
+        subtitle={t.playgroundSubtitle}
         retroCommand="./experimental_projects.list()"
         icon={faTerminal}
         backHref="/"
-        backLabel="Return Home"
+        backLabel={t.playgroundReturnHome}
         maxWidth="4xl"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -114,12 +118,10 @@ export default function PlaygroundIndex() {
 
         <Alert
           variant="info"
-          title={isRetro ? "[INFO]" : "Experimental Lab"}
+          title={isRetro ? "[INFO]" : t.playgroundInfoTitle}
           className="mt-8 text-xs"
         >
-          These tools and mini-apps are interactive experiments and prototypes.
-          Some features (like the AI Agent and Chat Room) connect to optional
-          external APIs configured in your environment.
+          {t.playgroundInfoBody}
         </Alert>
       </PlaygroundShell>
       <HoloHelp />

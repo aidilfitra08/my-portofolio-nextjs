@@ -22,7 +22,10 @@ import {
   Typewriter,
   type TerminalLine,
 } from "dil-ui";
-import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import {
+  usePortfolioAppearance,
+  usePortfolioLocale,
+} from "@/components/providers/PortfolioThemeProvider";
 import PDFViewer from "@/components/shared/PDFViewer";
 import SafeRichText from "@/components/shared/SafeRichText";
 
@@ -68,6 +71,7 @@ export default function HeroSection({
   data: { header?: HeaderData; skills?: Skill[] } | null;
 }) {
   const { appearance } = usePortfolioAppearance();
+  const { t } = usePortfolioLocale();
   const theme = appearance.theme;
   const isRetro = theme === "retroterminal";
   const isBrutalist = theme === "neobrutalism";
@@ -385,7 +389,7 @@ export default function HeroSection({
                   className="font-semibold"
                 >
                   <FontAwesomeIcon icon={faFileLines} className="w-4 h-4" />
-                  <span>View CV</span>
+                  <span>{t.heroViewCv}</span>
                 </Button>
                 <Button
                   as="a"
@@ -394,7 +398,7 @@ export default function HeroSection({
                   href="#projects"
                   className="font-semibold"
                 >
-                  <span>Selected Projects</span>
+                  <span>{t.heroSelectedProjects}</span>
                   <FontAwesomeIcon icon={faArrowRight} className="w-3.5 h-3.5" />
                 </Button>
                 <div className="inline-flex items-center gap-2 text-sm text-[var(--dil-color-muted-text)] ml-1">
@@ -452,10 +456,10 @@ export default function HeroSection({
                       />
                       <div className="min-w-0">
                         <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                          {isBrutalist ? "PROFILE // AT A GLANCE" : "At a Glance"}
+                          {isBrutalist ? "PROFILE // AT A GLANCE" : t.heroSnapshotLabel}
                         </p>
                         <h2 className="portfolio-heading text-lg font-bold text-[var(--dil-color-text)] mt-0.5 leading-tight">
-                          Engineering Snapshot
+                          {t.heroSnapshotHeading}
                         </h2>
                       </div>
                     </div>
@@ -471,7 +475,7 @@ export default function HeroSection({
                     {focusLabel ? (
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="text-[var(--dil-color-muted-text)] shrink-0">
-                          Focus
+                          {t.heroFocus}
                         </dt>
                         <dd className="font-semibold text-[var(--dil-color-text)] text-right">
                           {focusLabel}
@@ -480,7 +484,7 @@ export default function HeroSection({
                     ) : null}
                     <div className="flex items-baseline justify-between gap-4">
                       <dt className="text-[var(--dil-color-muted-text)] shrink-0">
-                        Base
+                        {t.heroBase}
                       </dt>
                       <dd className="font-semibold text-[var(--dil-color-text)] text-right">
                         {headerData.location || "Indonesia"}
@@ -489,7 +493,7 @@ export default function HeroSection({
                     {strengthsLabel ? (
                       <div className="flex items-baseline justify-between gap-4">
                         <dt className="text-[var(--dil-color-muted-text)] shrink-0">
-                          Strengths
+                          {t.heroStrengths}
                         </dt>
                         <dd className="font-semibold text-[var(--dil-color-text)] text-right">
                           {strengthsLabel}
