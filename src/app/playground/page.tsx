@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowsRotate,
@@ -22,88 +23,27 @@ import { Alert, Badge, Card } from "dil-ui";
 
 import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
 import { HoloHelp } from "@/components/shared/HoloHelp";
+import {
+  PLAYGROUND_MENU_ITEMS,
+  type PlaygroundIconKey,
+} from "@/lib/playground-links";
 import PlaygroundShell from "./components/PlaygroundShell";
 
-const playgroundLinks = [
-  {
-    name: "Clock Playground",
-    url: "/playground/clock",
-    icon: faClock,
-    category: "Utility",
-  },
-  {
-    name: "Favicon Test",
-    url: "/playground/favicon-test",
-    icon: faImage,
-    category: "Tool",
-  },
-  {
-    name: "IP Checker",
-    url: "/playground/ip-checker",
-    icon: faGlobe,
-    category: "Network",
-  },
-  {
-    name: "Trial Input Box",
-    url: "/playground/trial-input-box",
-    icon: faSquare,
-    category: "UI Lab",
-  },
-  {
-    name: "Simple AI Agent",
-    url: "/playground/simple-ai-agent",
-    icon: faRobot,
-    category: "AI",
-  },
-  {
-    name: "Chat Room",
-    url: "/playground/chat-room",
-    icon: faComments,
-    category: "Realtime",
-  },
-  {
-    name: "HTML Viewer",
-    url: "/playground/html-viewer",
-    icon: faFileCode,
-    category: "Editor",
-  },
-  {
-    name: "LLM Token Counter",
-    url: "/playground/llm-token-counter",
-    icon: faCalculator,
-    category: "AI Tool",
-  },
-  {
-    name: "Format Converter",
-    url: "/playground/format-converter",
-    icon: faArrowsRotate,
-    category: "Data",
-  },
-  {
-    name: "Code Test",
-    url: "/playground/code-test",
-    icon: faLaptopCode,
-    category: "Editor",
-  },
-  {
-    name: "Secret Generator",
-    url: "/playground/secret-generator",
-    icon: faLock,
-    category: "Security",
-  },
-  {
-    name: "Easter Egg Hunt",
-    url: "/playground/easter-egg-game",
-    icon: faGift,
-    category: "Game",
-  },
-  {
-    name: "Bingo Game",
-    url: "/playground/bingo-game",
-    icon: faBorderAll,
-    category: "Game",
-  },
-] as const;
+const PLAYGROUND_ICONS: Record<PlaygroundIconKey, IconDefinition> = {
+  clock: faClock,
+  image: faImage,
+  globe: faGlobe,
+  square: faSquare,
+  robot: faRobot,
+  comments: faComments,
+  fileCode: faFileCode,
+  calculator: faCalculator,
+  arrowsRotate: faArrowsRotate,
+  laptopCode: faLaptopCode,
+  lock: faLock,
+  gift: faGift,
+  borderAll: faBorderAll,
+};
 
 export default function PlaygroundIndex() {
   const { appearance } = usePortfolioAppearance();
@@ -122,30 +62,30 @@ export default function PlaygroundIndex() {
         maxWidth="4xl"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {playgroundLinks.map((link, index) => (
+          {PLAYGROUND_MENU_ITEMS.map((link, index) => (
             <Link
               key={link.url}
               href={link.url}
-              className="group block rounded-[var(--dil-radius-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dil-color-primary-text)]"
+              className="group block h-full w-full cursor-pointer rounded-[var(--dil-radius-md)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--dil-color-primary-text)]"
             >
               <Card
                 padding="none"
-                className="portfolio-card portfolio-card-interactive p-4 flex items-center gap-4 h-full group-hover:-translate-y-0.5"
+                className="portfolio-card portfolio-card-interactive p-4 flex items-center gap-4 h-full w-full cursor-pointer group-hover:-translate-y-0.5 group-active:translate-y-0 group-hover:border-[var(--dil-color-primary)] group-hover:bg-[var(--dil-color-surface-subtle)] motion-reduce:group-hover:translate-y-0"
               >
-                <span className="portfolio-mono text-xs font-bold text-[var(--dil-color-muted-text)] w-6 shrink-0">
+                <span className="portfolio-mono text-xs font-bold text-[var(--dil-color-muted-text)] group-hover:text-[var(--dil-color-primary-text)] transition-colors w-6 shrink-0">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <div className="w-9 h-9 rounded-[var(--dil-radius-sm)] bg-[var(--dil-color-surface-subtle)] border border-[var(--dil-color-border)] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-[var(--dil-radius-sm)] bg-[var(--dil-color-surface-subtle)] group-hover:bg-[var(--dil-color-surface)] border border-[var(--dil-color-border)] group-hover:border-[var(--dil-color-primary)] transition-colors flex items-center justify-center shrink-0">
                   <FontAwesomeIcon
-                    icon={link.icon}
+                    icon={PLAYGROUND_ICONS[link.iconKey]}
                     className="text-base text-[var(--dil-color-primary-text)]"
                   />
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <p
-                    className={`font-semibold text-sm text-[var(--dil-color-text)] group-hover:text-[var(--dil-color-primary-text)] truncate ${
+                    className={`font-semibold text-sm text-[var(--dil-color-text)] group-hover:text-[var(--dil-color-primary-text)] transition-colors truncate ${
                       isRetro ? "uppercase tracking-wide" : ""
                     }`}
                   >
@@ -154,7 +94,7 @@ export default function PlaygroundIndex() {
                   <div className="mt-1">
                     <Badge
                       variant="outline"
-                      className="text-[10px] normal-case tracking-normal"
+                      className="text-[10px] normal-case tracking-normal cursor-pointer"
                     >
                       {link.category}
                     </Badge>
@@ -162,7 +102,7 @@ export default function PlaygroundIndex() {
                 </div>
 
                 <span
-                  className="text-[var(--dil-color-muted-text)] group-hover:text-[var(--dil-color-primary-text)] font-bold shrink-0"
+                  className="text-[var(--dil-color-muted-text)] group-hover:text-[var(--dil-color-primary-text)] font-bold shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                   aria-hidden="true"
                 >
                   &rarr;
@@ -172,7 +112,11 @@ export default function PlaygroundIndex() {
           ))}
         </div>
 
-        <Alert variant="info" title={isRetro ? "[INFO]" : "Experimental Lab"} className="mt-8 text-xs">
+        <Alert
+          variant="info"
+          title={isRetro ? "[INFO]" : "Experimental Lab"}
+          className="mt-8 text-xs"
+        >
           These tools and mini-apps are interactive experiments and prototypes.
           Some features (like the AI Agent and Chat Room) connect to optional
           external APIs configured in your environment.
