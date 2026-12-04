@@ -10,6 +10,7 @@ import {
   faTerminal,
 } from "@fortawesome/free-solid-svg-icons";
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -441,14 +442,22 @@ export default function HeroSection({
                 </div>
               ) : (
                 <Card padding="none" className="portfolio-card p-6 space-y-6">
-                  <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--dil-color-border)]">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
-                        {isBrutalist ? "PROFILE // AT A GLANCE" : "At a Glance"}
-                      </p>
-                      <h2 className="portfolio-heading text-lg font-bold text-[var(--dil-color-text)] mt-1">
-                        Engineering Snapshot
-                      </h2>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--dil-color-border)]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Avatar
+                        size="md"
+                        src={headerData.avatarUrl || undefined}
+                        alt={headerData.name || "Profile"}
+                        fallback={(headerData.name || "AF").slice(0, 2).toUpperCase()}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold uppercase tracking-widest text-[var(--dil-color-muted-text)]">
+                          {isBrutalist ? "PROFILE // AT A GLANCE" : "At a Glance"}
+                        </p>
+                        <h2 className="portfolio-heading text-lg font-bold text-[var(--dil-color-text)] mt-0.5 leading-tight">
+                          Engineering Snapshot
+                        </h2>
+                      </div>
                     </div>
                     <Badge
                       variant="secondary"

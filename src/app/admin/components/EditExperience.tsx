@@ -10,8 +10,12 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import { Button, IconButton, Input, Label } from "dil-ui";
+import { Button, IconButton, Input, Label, MonthPicker } from "dil-ui";
 import SafeRichText from "@/components/shared/SafeRichText";
+import {
+  formatMonthIsoToLabel,
+  parseLabelToMonthIso,
+} from "@/lib/portfolio-extras";
 import AccordionItem from "./AccordionItem";
 import FormattedTextEditor from "./FormattedTextEditor";
 
@@ -200,33 +204,67 @@ export default function EditExperience({
                   >
                     Start Date
                   </Label>
-                  <Input
-                    id={`exp-start-${index}`}
-                    type="text"
-                    value={exp.startDate}
-                    onChange={(e) =>
-                      handleFieldChange(index, "startDate", e.target.value)
-                    }
-                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id={`exp-start-${index}`}
+                      type="text"
+                      value={exp.startDate}
+                      onChange={(e) =>
+                        handleFieldChange(index, "startDate", e.target.value)
+                      }
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
+                    />
+                    <div className="w-36 shrink-0">
+                      <MonthPicker
+                        aria-label={`Pick start month for experience ${index + 1}`}
+                        value={parseLabelToMonthIso(exp.startDate)}
+                        onChange={(e) => {
+                          const label = formatMonthIsoToLabel(e.target.value);
+                          if (label) handleFieldChange(index, "startDate", label);
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-1">
-                  <Label
-                    htmlFor={`exp-end-${index}`}
-                    className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
-                  >
-                    End Date
-                  </Label>
-                  <Input
-                    id={`exp-end-${index}`}
-                    type="text"
-                    value={exp.endDate}
-                    onChange={(e) =>
-                      handleFieldChange(index, "endDate", e.target.value)
-                    }
-                    className="h-9 text-sm bg-[var(--dil-color-surface)]"
-                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <Label
+                      htmlFor={`exp-end-${index}`}
+                      className="text-xs font-bold text-[var(--dil-color-secondary-text)]"
+                    >
+                      End Date
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => handleFieldChange(index, "endDate", "Present")}
+                    >
+                      Set Present
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      id={`exp-end-${index}`}
+                      type="text"
+                      value={exp.endDate}
+                      onChange={(e) =>
+                        handleFieldChange(index, "endDate", e.target.value)
+                      }
+                      className="h-9 text-sm bg-[var(--dil-color-surface)]"
+                    />
+                    <div className="w-36 shrink-0">
+                      <MonthPicker
+                        aria-label={`Pick end month for experience ${index + 1}`}
+                        value={parseLabelToMonthIso(exp.endDate)}
+                        onChange={(e) => {
+                          const label = formatMonthIsoToLabel(e.target.value);
+                          if (label) handleFieldChange(index, "endDate", label);
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 

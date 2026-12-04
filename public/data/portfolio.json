@@ -223,6 +223,46 @@
       "visible": true
     }
   ],
+  "metrics": [
+    {
+      "label": "Engineering Roles",
+      "value": 4,
+      "note": "Enterprise banking backend, full-stack contract, freelance, and internship roles"
+    },
+    {
+      "label": "Shipped Projects",
+      "value": 7,
+      "suffix": "+",
+      "note": "Production microservices, full-stack platforms, and open-source packages"
+    },
+    {
+      "label": "Core Technologies",
+      "value": 25,
+      "suffix": "+",
+      "note": "Java, Spring Boot, Go, TypeScript, PostgreSQL, MySQL, Redis, RabbitMQ, Docker & observability"
+    },
+    {
+      "label": "API Latency Cut",
+      "value": 75,
+      "suffix": "%",
+      "note": "Reduced Go API response time from ~700 ms to 100-200 ms through backend optimization"
+    }
+  ],
+  "certifications": [],
+  "faqs": [
+    {
+      "question": "What backend stack and engineering problems do you focus on?",
+      "answer": "I focus on **Java & Spring Boot** microservices and **Go** REST APIs backed by **PostgreSQL** and **MySQL**, with hands-on strengths in SQL query tuning, asynchronous workflows (`RabbitMQ` & `Redis`), RBAC, and production observability (`Prometheus`, `Grafana`, `Tempo`, `Loki`)."
+    },
+    {
+      "question": "What open-source UI work powers this portfolio?",
+      "answer": "This site is powered by [dil-ui](https://www.npmjs.com/package/dil-ui), my multi-theme React 19 component library published on npm with scoped CSS isolation, WCAG AA contrast tokens, and live docs at [dil-ui-showcase.vercel.app](https://dil-ui-showcase.vercel.app/)."
+    },
+    {
+      "question": "Are you open to engineering discussions or collaboration?",
+      "answer": "Yes — feel free to reach out via [email](mailto:aidil.fitra.work@gmail.com) or connect on [LinkedIn](https://www.linkedin.com/in/aidil-fitra) for backend architecture discussions, engineering roles, or open-source collaborations."
+    }
+  ],
   "bingo": {
     "title": "Playground Bingo",
     "subtitle": "Click the matching tiles as you find them. Complete any row, column, or diagonal to win.",

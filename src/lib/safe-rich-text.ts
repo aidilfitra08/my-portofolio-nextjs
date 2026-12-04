@@ -314,6 +314,30 @@ function validateOptionalProjectUrl(
   return { ok: true, value: trimmed };
 }
 
+function validateOptionalAssetUrl(
+  value: unknown,
+  fieldName: string
+): RichTextValidationResult {
+  if (typeof value !== "string") {
+    return { ok: false, error: `Invalid ${fieldName}: expected a string.` };
+  }
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return { ok: true, value: "" };
+  }
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !ANY_CONTROL_CHARS.test(trimmed)) {
+    return { ok: true, value: trimmed };
+  }
+  const safe = sanitizeSafeUrl(trimmed);
+  if (!safe) {
+    return {
+      ok: false,
+      error: `Invalid ${fieldName}: unsafe URL "${trimmed}". Only relative paths (/...) or http://, https:// URLs are allowed.`,
+    };
+  }
+  return { ok: true, value: trimmed };
+}
+
 export type PortfolioRichTextValidationResult =
   | { ok: true; data: PortfolioData }
   | { ok: false; error: string };
@@ -416,6 +440,128 @@ export function validatePortfolioRichTextFields(
     });
   }
 
+  let validatedAvatarUrl: string | undefined = undefined;
+  if (data.header?.avatarUrl !== undefined) {
+    const avatarCheck = validateOptionalAssetUrl(
+      data.header.avatarUrl,
+      "header.avatarUrl"
+    );
+    if (!avatarCheck.ok) return avatarCheck;
+    validatedAvatarUrl = avatarCheck.value;
+  }
+
+  let validatedMetrics = data.metrics;
+  if (data.metrics !== undefined) {
+    if (!Array.isArray(data.metrics)) {
+      return { ok: false, error: "Invalid metrics: expected an array." };
+    }
+    validatedMetrics = [];
+    for (let i = 0; i < data.metrics.length; i++) {
+      const m = data.metrics[i];
+      const labelCheck = validateSafeRichText(m?.label ?? "", {
+        fieldName: `metrics[${i}].label`,
+        maxLength: 80,
+      });
+      if (!labelCheck.ok) return labelCheck;
+      if (typeof m?.value !== "number" || !Number.isFinite(m.value)) {
+        return {
+          ok: false,
+          error: `Invalid metrics[${i}].value: expected a finite number.`,
+        };
+      }
+      const prefixCheck =
+        m.prefix !== undefined
+          ? validateSafeRichText(m.prefix, {
+              fieldName: `metrics[${i}].prefix`,
+              maxLength: 16,
+            })
+          : { ok: true as const, value: "" };
+      if (!prefixCheck.ok) return prefixCheck;
+      const suffixCheck =
+        m.suffix !== undefined
+          ? validateSafeRichText(m.suffix, {
+              fieldName: `metrics[${i}].suffix`,
+              maxLength: 24,
+            })
+          : { ok: true as const, value: "" };
+      if (!suffixCheck.ok) return suffixCheck;
+      const noteCheck =
+        m.note !== undefined
+          ? validateSafeRichText(m.note, {
+              fieldName: `metrics[${i}].note`,
+              maxLength: 200,
+            })
+          : { ok: true as const, value: "" };
+      if (!noteCheck.ok) return noteCheck;
+      validatedMetrics.push({
+        label: labelCheck.value,
+        value: m.value,
+        ...(prefixCheck.value ? { prefix: prefixCheck.value } : {}),
+        ...(suffixCheck.value ? { suffix: suffixCheck.value } : {}),
+        ...(noteCheck.value ? { note: noteCheck.value } : {}),
+      });
+    }
+  }
+
+  let validatedFaqs = data.faqs;
+  if (data.faqs !== undefined) {
+    if (!Array.isArray(data.faqs)) {
+      return { ok: false, error: "Invalid faqs: expected an array." };
+    }
+    validatedFaqs = [];
+    for (let i = 0; i < data.faqs.length; i++) {
+      const faq = data.faqs[i];
+      const qCheck = validateSafeRichText(faq?.question ?? "", {
+        fieldName: `faqs[${i}].question`,
+        maxLength: 240,
+      });
+      if (!qCheck.ok) return qCheck;
+      const aCheck = validateSafeRichText(faq?.answer ?? "", {
+        fieldName: `faqs[${i}].answer`,
+        maxLength: 2500,
+      });
+      if (!aCheck.ok) return aCheck;
+      validatedFaqs.push({ question: qCheck.value, answer: aCheck.value });
+    }
+  }
+
+  let validatedCertifications = data.certifications;
+  if (data.certifications !== undefined) {
+    if (!Array.isArray(data.certifications)) {
+      return { ok: false, error: "Invalid certifications: expected an array." };
+    }
+    validatedCertifications = [];
+    for (let i = 0; i < data.certifications.length; i++) {
+      const cert = data.certifications[i];
+      const nameCheck = validateSafeRichText(cert?.name ?? "", {
+        fieldName: `certifications[${i}].name`,
+        maxLength: 160,
+      });
+      if (!nameCheck.ok) return nameCheck;
+      const issuerCheck = validateSafeRichText(cert?.issuer ?? "", {
+        fieldName: `certifications[${i}].issuer`,
+        maxLength: 120,
+      });
+      if (!issuerCheck.ok) return issuerCheck;
+      const dateCheck = validateSafeRichText(cert?.date ?? "", {
+        fieldName: `certifications[${i}].date`,
+        maxLength: 60,
+      });
+      if (!dateCheck.ok) return dateCheck;
+      const urlCheck = validateOptionalProjectUrl(
+        cert?.credentialUrl ?? "",
+        `certifications[${i}].credentialUrl`
+      );
+      if (!urlCheck.ok) return urlCheck;
+      validatedCertifications.push({
+        name: nameCheck.value,
+        issuer: issuerCheck.value,
+        date: dateCheck.value,
+        ...(urlCheck.value ? { credentialUrl: urlCheck.value } : {}),
+      });
+    }
+  }
+
   return {
     ok: true,
     data: {
@@ -426,9 +572,17 @@ export function validatePortfolioRichTextFields(
         ...(validatedHighlights !== undefined
           ? { highlights: validatedHighlights }
           : {}),
+        ...(validatedAvatarUrl !== undefined
+          ? { avatarUrl: validatedAvatarUrl }
+          : {}),
       },
       experience: validatedExperience,
       projects: validatedProjects,
+      ...(validatedMetrics !== undefined ? { metrics: validatedMetrics } : {}),
+      ...(validatedFaqs !== undefined ? { faqs: validatedFaqs } : {}),
+      ...(validatedCertifications !== undefined
+        ? { certifications: validatedCertifications }
+        : {}),
     },
   };
 }
