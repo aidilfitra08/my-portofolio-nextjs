@@ -8,6 +8,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { usePortfolioAppearance } from "@/components/providers/PortfolioThemeProvider";
+import RetroSurfaceDecor from "@/components/shared/RetroSurfaceDecor";
 
 interface PlaygroundShellProps {
   title: string;
@@ -43,12 +44,7 @@ export default function PlaygroundShell({
 
   return (
     <main className="portfolio-page-shell min-h-screen py-10 md:py-14 px-4 sm:px-6 relative">
-      <div
-        className="portfolio-retro-only fixed inset-0 pointer-events-none z-40 opacity-[0.03]"
-        aria-hidden="true"
-      >
-        <div className="absolute inset-0 bg-linear-to-b from-transparent via-black to-transparent animate-pulse" />
-      </div>
+      <RetroSurfaceDecor showCorners={false} />
 
       <div className={`${maxWidthClasses[maxWidth]} mx-auto relative z-10`}>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

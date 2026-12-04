@@ -113,7 +113,9 @@ body {
 }
 
 [data-dil-theme="glassmorphism"] .portfolio-card,
-[data-dil-theme="editorial"] .portfolio-card {
+[data-dil-theme="editorial"] .portfolio-card,
+[data-dil-theme="minimal"] .portfolio-card,
+[data-dil-theme="nordic"] .portfolio-card {
   border-width: 1px;
 }
 
