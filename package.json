@@ -25,7 +25,7 @@
     "@toon-format/toon": "^2.3.1",
     "bcryptjs": "^3.0.3",
     "dayjs": "^1.11.23",
-    "dil-ui": "^1.0.0",
+    "dil-ui": "^1.1.0",
     "monaco-editor": "^0.57.0",
     "next": "16.4.6",
     "papaparse": "^5.7.0",
